@@ -1,0 +1,6 @@
+{
+  "summary":  "Implementation plan to connect real Stripe and PayPal merchant accounts via an in-app Admin Payment Gateways panel in Live Production mode with embedded checkout and direct payout routing.",
+  "updatedAt":  "2026-10-25T11:17:35.320094425Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}

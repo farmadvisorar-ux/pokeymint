@@ -1,0 +1,199 @@
+import React from 'react';
+import { X, ShieldCheck, PieChart, Coins, Scale, Sparkles, Award } from 'lucide-react';
+import { UserWallet } from '../types/pokemon';
+
+interface EconomicsOddsModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  wallet: UserWallet;
+}
+
+export const EconomicsOddsModal: React.FC<EconomicsOddsModalProps> = ({
+  isOpen,
+  onClose,
+  wallet,
+}) => {
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+      <div className="relative w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
+              <Scale className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-lg font-black text-white font-display">
+                PokéMint Fairness & Verified Drop Odds
+              </h2>
+              <span className="text-xs text-slate-400">
+                Official card drop probabilities & instant buyback mechanics
+              </span>
+            </div>
+          </div>
+
+          <button
+            onClick={onClose}
+            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto py-5 space-y-6 text-xs text-slate-300">
+          {/* Key Metric Highlights */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+              <span className="text-[11px] text-slate-500 block">Instant Coin Buyback</span>
+              <span className="text-2xl font-black font-mono text-emerald-400">100%</span>
+              <span className="text-[10px] text-slate-400 block mt-0.5">
+                Direct to your wallet anytime
+              </span>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+              <span className="text-[11px] text-slate-500 block">Physical Inventory Held</span>
+              <span className="text-2xl font-black font-mono text-amber-400">0 Cards</span>
+              <span className="text-[10px] text-slate-400 block mt-0.5">
+                100% digital API drops
+              </span>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+              <span className="text-[11px] text-slate-500 block">Physical Cards Mailed</span>
+              <span className="text-2xl font-black font-mono text-indigo-400">0.0%</span>
+              <span className="text-[10px] text-slate-400 block mt-0.5">
+                Zero shipping or fulfillment
+              </span>
+            </div>
+          </div>
+
+          {/* Section: What Selling Cards Actually Does */}
+          <div className="space-y-2 p-4 rounded-xl bg-gradient-to-r from-amber-500/10 via-slate-950 to-amber-500/5 border border-amber-500/30">
+            <div className="flex items-center gap-2 font-bold text-sm text-amber-300">
+              <Coins className="w-4 h-4 text-amber-400" />
+              <span>What Selling Cards Actually Does: Instant Coin Recycling</span>
+            </div>
+            <p className="leading-relaxed text-slate-300 text-[11px]">
+              When you sell cards from your digital collection, you receive <strong className="text-amber-400">PokéCoins</strong> directly into your virtual account balance so you can unlock and rip more booster packs. <strong className="text-white">There are zero cash withdrawals, no fiat money accumulated, and no physical mail-outs.</strong> Real money deposits purchase coins to play, and selling back cards recycles them into coins for further rips.
+            </p>
+          </div>
+
+          {/* Drop Rates Table */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between font-bold text-sm text-white px-1">
+              <span className="flex items-center gap-1.5">
+                <PieChart className="w-4 h-4 text-emerald-400" />
+                Calibrated Drop Odds & Strict $15 Maximum Value Cap
+              </span>
+              <span className="text-[11px] text-slate-400 font-mono">1 in 500 Hit Rate</span>
+            </div>
+
+            <div className="border border-slate-800 rounded-xl overflow-hidden bg-slate-950/70">
+              <table className="w-full text-left font-mono text-xs">
+                <thead className="bg-slate-900/90 text-slate-400 text-[11px] border-b border-slate-800">
+                  <tr>
+                    <th className="py-2.5 px-3">Pull Category</th>
+                    <th className="py-2.5 px-3">Drop Probability</th>
+                    <th className="py-2.5 px-3">Market Ref Cap</th>
+                    <th className="py-2.5 px-3">Typical Coin Buyback</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/60 text-slate-300">
+                  <tr>
+                    <td className="py-2.5 px-3 font-sans font-medium text-slate-300">
+                      Low-Value Bulk (Common / Basic)
+                    </td>
+                    <td className="py-2.5 px-3 text-white font-bold">95.0% (475 / 500)</td>
+                    <td className="py-2.5 px-3 text-slate-400">$0.10 - $0.35</td>
+                    <td className="py-2.5 px-3 text-amber-400">110 - 180 Coins</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 px-3 font-sans font-medium text-blue-300">
+                      Mid Bulk (Uncommon / Stage 1)
+                    </td>
+                    <td className="py-2.5 px-3 text-white font-bold">4.8% (24 / 500)</td>
+                    <td className="py-2.5 px-3 text-slate-400">$0.40 - $0.80</td>
+                    <td className="py-2.5 px-3 text-amber-400">240 - 450 Coins</td>
+                  </tr>
+                  <tr className="bg-amber-950/30">
+                    <td className="py-2.5 px-3 font-sans font-bold text-amber-300 flex items-center gap-1">
+                      <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                      <span>Capped Top Hit (Umbreon V / Charizard ex)</span>
+                    </td>
+                    <td className="py-2.5 px-3 text-amber-300 font-bold">0.2% (Strictly 1 in 500)</td>
+                    <td className="py-2.5 px-3 text-amber-300 font-bold">Max $15.00 Cap</td>
+                    <td className="py-2.5 px-3 text-amber-300 font-bold">8,500 - 14,500 Coins</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p className="text-[10px] text-slate-500 italic px-1">
+              * Minimal pack cost: $15.00 (15,000 Coins). Minimal deposit: $25.00 (25,000 Coins). Rate: 1,000 Coins / $1.00 USD.
+            </p>
+          </div>
+
+          {/* Legal Compliance & TCG Funds Conversion */}
+          <div className="space-y-2 p-4 rounded-xl bg-slate-950/70 border border-slate-800/80">
+            <div className="flex items-center gap-2 font-bold text-sm text-emerald-400">
+              <ShieldCheck className="w-4 h-4" />
+              <span>Legal Entertainment Architecture & TCG Funds</span>
+            </div>
+            <ul className="space-y-1.5 list-disc list-inside text-slate-400 text-[11px] leading-relaxed">
+              <li>
+                <strong>TCG Funds Leaderboard:</strong> All ripped cards carry authentic TCG market value that elevates your position on the Premier Leaderboard.
+              </li>
+              <li>
+                <strong>Spend TCG Funds:</strong> You can convert your accumulated TCG portfolio funds directly into PokéCoins (at 1,000 Coins / $1.00) to keep ripping packs!
+              </li>
+              <li>
+                <strong>95% Platform Retention:</strong> Calibrated bulk odds ensure consistent coin depletion with periodic big hits to power the global race to #1.
+              </li>
+              <li>
+                <strong>No Physical Shipping:</strong> Zero inventory is held and no physical cards are ever mailed out, eliminating delivery wait times and fulfillment friction.
+              </li>
+            </ul>
+          </div>
+
+          {/* User Session Statistics */}
+          <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
+            <div className="flex items-center justify-between text-xs font-bold text-white">
+              <span>Your Session Statistics</span>
+              <span className="text-amber-400 font-mono">
+                {wallet.packsOpened} Packs Ripped
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1 font-mono text-[11px]">
+              <div className="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                <span className="text-slate-500 block text-[10px]">Coins Spent</span>
+                <span className="text-white font-bold">{wallet.totalCoinsSpent.toLocaleString()}</span>
+              </div>
+              <div className="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                <span className="text-slate-500 block text-[10px]">Coins Reclaimed</span>
+                <span className="text-amber-400 font-bold">{wallet.totalCoinsReclaimed.toLocaleString()}</span>
+              </div>
+              <div className="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                <span className="text-slate-500 block text-[10px]">Packs Ripped</span>
+                <span className="text-emerald-400 font-bold">{wallet.packsOpened.toLocaleString()}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="border-t border-slate-800 pt-4 flex justify-end">
+          <button
+            onClick={onClose}
+            className="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition-colors"
+          >
+            Close Overview
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
