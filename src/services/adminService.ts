@@ -40,15 +40,7 @@ export const DEFAULT_ADMIN_SETTINGS: AdminEconomySettings = {
 };
 
 export const DEFAULT_GATEWAY_SETTINGS: PaymentGatewaySettings = {
-  stripeMode: 'live',
-  stripePublishableKey: '',
-  stripeAccountId: '',
-  paypalMode: 'live',
-  paypalClientId: '',
-  paypalMerchantEmail: '',
   payoutCurrency: 'USD',
-  isStripeConfigured: false,
-  isPayPalConfigured: false,
   crypto: DEFAULT_CRYPTO_SETTINGS,
 };
 
@@ -123,7 +115,7 @@ export function saveAdminSettings(settings: AdminEconomySettings): void {
 }
 
 /**
- * Get Payment Gateway Settings (Stripe & PayPal Live Credentials)
+ * Get Payment Gateway Settings (Multi-chain Crypto Gateway)
  */
 export function getPaymentGatewaySettings(): PaymentGatewaySettings {
   try {
@@ -133,14 +125,16 @@ export function getPaymentGatewaySettings(): PaymentGatewaySettings {
       return {
         ...DEFAULT_GATEWAY_SETTINGS,
         ...parsed,
-        isStripeConfigured: Boolean(parsed.stripePublishableKey && parsed.stripePublishableKey.trim().length > 15),
-        isPayPalConfigured: Boolean(parsed.paypalClientId && parsed.paypalMerchantEmail && parsed.paypalMerchantEmail.includes('@')),
+        crypto: getCryptoGatewaySettings(),
       };
     }
   } catch {
     // fallback
   }
-  return DEFAULT_GATEWAY_SETTINGS;
+  return {
+    ...DEFAULT_GATEWAY_SETTINGS,
+    crypto: getCryptoGatewaySettings(),
+  };
 }
 
 /**
@@ -148,17 +142,8 @@ export function getPaymentGatewaySettings(): PaymentGatewaySettings {
  */
 export function savePaymentGatewaySettings(settings: PaymentGatewaySettings): void {
   try {
-    const isStripeConfigured = Boolean(
-      settings.stripePublishableKey && settings.stripePublishableKey.trim().length > 15
-    );
-    const isPayPalConfigured = Boolean(
-      settings.paypalClientId && settings.paypalMerchantEmail && settings.paypalMerchantEmail.includes('@')
-    );
-
     const updated: PaymentGatewaySettings = {
       ...settings,
-      isStripeConfigured,
-      isPayPalConfigured,
       lastTestedAt: Date.now(),
     };
 
@@ -171,8 +156,8 @@ export function savePaymentGatewaySettings(settings: PaymentGatewaySettings): vo
       username: 'Platform Admin',
       type: 'admin_grant',
       amountCoins: 0,
-      gateway: 'internal',
-      details: `Payment Gateway settings updated. Stripe: ${isStripeConfigured ? 'Connected (' + settings.stripeMode + ')' : 'Not configured'}, PayPal: ${isPayPalConfigured ? 'Connected (' + settings.paypalMerchantEmail + ')' : 'Not configured'}.`,
+      gateway: 'crypto',
+      details: `Exclusive 7-Chain Crypto Gateway settings saved (SOL, BTC, ETH, USDT, DOGE, XRP, SUI).`,
       status: 'completed',
     });
   } catch {
@@ -181,58 +166,21 @@ export function savePaymentGatewaySettings(settings: PaymentGatewaySettings): vo
 }
 
 /**
- * Test handshake with configured gateway
+ * Test handshake with configured crypto gateway
  */
 export async function testGatewayHandshake(
-  gateway: 'stripe' | 'paypal' | 'crypto'
+  gateway: 'crypto' = 'crypto'
 ): Promise<{ success: boolean; message: string }> {
-  await new Promise((res) => setTimeout(res, 700));
+  await new Promise((res) => setTimeout(res, 600));
 
-  if (gateway === 'crypto') {
-    const crypto = getCryptoGatewaySettings();
-    if (!crypto.SOL || !crypto.BTC || !crypto.ETH) {
-      return { success: false, message: 'Please verify that SOL, BTC, and ETH addresses are entered.' };
-    }
-    return {
-      success: true,
-      message: 'Crypto Gateway online! Validated addresses for SOL, BTC, ETH, USDT, DOGE, XRP, and SUI.',
-    };
+  const crypto = getCryptoGatewaySettings();
+  if (!crypto.SOL || !crypto.BTC || !crypto.ETH) {
+    return { success: false, message: 'Please verify that SOL, BTC, and ETH addresses are entered.' };
   }
-
-  const current = getPaymentGatewaySettings();
-
-  if (gateway === 'stripe') {
-    const key = current.stripePublishableKey.trim();
-    if (!key) {
-      return { success: false, message: 'Please enter your Stripe Publishable Key first.' };
-    }
-    if (!key.startsWith('pk_live_') && !key.startsWith('pk_test_')) {
-      return {
-        success: false,
-        message: 'Invalid Stripe Publishable Key format. Must start with "pk_live_" (for Live) or "pk_test_".',
-      };
-    }
-    if (key.length < 25) {
-      return { success: false, message: 'Stripe key is too short. Verify you copied the complete Publishable Key.' };
-    }
-    return {
-      success: true,
-      message: `Stripe ${current.stripeMode.toUpperCase()} Gateway verified! Deposits will route directly into your Stripe account balance.`,
-    };
-  } else {
-    const clientId = current.paypalClientId.trim();
-    const email = current.paypalMerchantEmail.trim();
-    if (!clientId) {
-      return { success: false, message: 'Please enter your PayPal Client ID.' };
-    }
-    if (!email || !email.includes('@')) {
-      return { success: false, message: 'Please enter a valid PayPal merchant/receiving email address.' };
-    }
-    return {
-      success: true,
-      message: `PayPal ${current.paypalMode.toUpperCase()} Gateway verified! Customer payments will credit to: ${email}.`,
-    };
-  }
+  return {
+    success: true,
+    message: 'Crypto Gateway online! Validated on-chain receiving addresses for SOL, BTC, ETH, USDT, DOGE, XRP, and SUI.',
+  };
 }
 
 

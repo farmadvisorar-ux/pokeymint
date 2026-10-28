@@ -170,17 +170,9 @@ export interface CryptoGatewaySettings {
 }
 
 export interface PaymentGatewaySettings {
-  stripeMode: 'live' | 'test';
-  stripePublishableKey: string;
-  stripeAccountId?: string;
-  paypalMode: 'live' | 'sandbox';
-  paypalClientId: string;
-  paypalMerchantEmail: string;
   payoutCurrency: string;
-  isStripeConfigured: boolean;
-  isPayPalConfigured: boolean;
+  crypto: CryptoGatewaySettings;
   lastTestedAt?: number;
-  crypto?: CryptoGatewaySettings;
 }
 
 export interface AuditLedgerEntry {
@@ -191,7 +183,7 @@ export interface AuditLedgerEntry {
   type: 'deposit' | 'pack_rip' | 'sellback' | 'admin_grant' | 'tcg_convert';
   amountUsd?: number;
   amountCoins: number;
-  gateway?: 'crypto' | 'stripe' | 'paypal' | 'internal';
+  gateway?: 'crypto' | 'internal';
   paymentReference?: string;
   details: string;
   status: 'completed' | 'refunded' | 'failed';
@@ -200,7 +192,7 @@ export interface AuditLedgerEntry {
 
 export interface PaymentReceipt {
   id: string;
-  paymentMethod: 'crypto' | 'stripe_card' | 'paypal';
+  paymentMethod: 'crypto';
   gatewayTransactionId: string;
   amountUsd: number;
   coinsCredited: number;
@@ -208,9 +200,6 @@ export interface PaymentReceipt {
   timestamp: number;
   userEmail: string;
   username: string;
-  last4?: string;
-  cardBrand?: string;
-  paypalPayerEmail?: string;
   merchantTarget?: string;
   cryptoSymbol?: CryptoSymbol;
   cryptoAmount?: string;
@@ -220,32 +209,5 @@ export interface PaymentReceipt {
   memoTag?: string;
   txHash?: string;
   explorerUrl?: string;
-}
-
-export interface StripeInvoiceItem {
-  id: string;
-  description: string;
-  quantity: number;
-  unitAmountUsd: number;
-  totalAmountUsd: number;
-}
-
-export interface StripeInvoice {
-  id: string;
-  invoiceNumber: string;
-  customerId: string;
-  customerName: string;
-  customerEmail: string;
-  billingZip?: string;
-  chargeId: string;
-  status: 'paid' | 'open' | 'void' | 'draft';
-  amountDueUsd: number;
-  amountPaidUsd: number;
-  currency: string;
-  createdAt: number;
-  paidAt: number;
-  lines: StripeInvoiceItem[];
-  coinsCredited: number;
-  merchantTarget?: string;
 }
 

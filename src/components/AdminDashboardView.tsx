@@ -20,13 +20,13 @@ import {
   Filter,
   Eye,
   EyeOff,
-  CreditCard,
   Flame,
   Key,
   ExternalLink,
   Check,
   RefreshCw,
-  FileText,
+  QrCode,
+  Copy,
 } from 'lucide-react';
 import {
   AdminEconomySettings,
@@ -34,7 +34,6 @@ import {
   UserProfile,
   PaymentGatewaySettings,
   CryptoGatewaySettings,
-  StripeInvoice,
 } from '../types/pokemon';
 import {
   getAdminSettings,
@@ -52,8 +51,6 @@ import {
   saveCryptoGatewaySettings,
   testGatewayHandshake,
 } from '../services/adminService';
-import { getStripeInvoices } from '../services/paymentService';
-import { StripeInvoiceModal } from './StripeInvoiceModal';
 import { sound } from '../utils/audio';
 
 interface AdminDashboardViewProps {
@@ -74,19 +71,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const [ledgerFilter, setLedgerFilter] = useState<'all' | 'deposit' | 'pack_rip' | 'sellback' | 'admin_grant'>('all');
   const [ledgerSearch, setLedgerSearch] = useState<string>('');
 
-  // Payment & Crypto Gateway Settings State
+  // Exclusive Multi-Chain Crypto Gateway Settings State (BTC, SOL, ETH, USDT, DOGE, XRP, SUI)
   const [gatewaySettings, setGatewaySettings] = useState<PaymentGatewaySettings>(() => getPaymentGatewaySettings());
   const [cryptoSettings, setCryptoSettings] = useState<CryptoGatewaySettings>(() => getCryptoGatewaySettings());
-  const [showStripeKey, setShowStripeKey] = useState<boolean>(false);
-  const [showPayPalClientId, setShowPayPalClientId] = useState<boolean>(false);
   const [gatewayFeedback, setGatewayFeedback] = useState<{ text: string; error?: boolean } | null>(null);
-  const [testingGateway, setTestingGateway] = useState<'stripe' | 'paypal' | 'crypto' | null>(null);
-  const [testResult, setTestResult] = useState<{ gateway: 'stripe' | 'paypal' | 'crypto'; success: boolean; message: string } | null>(null);
-
-  // Stripe Invoices State
-  const [invoices, setInvoices] = useState<StripeInvoice[]>(() => getStripeInvoices());
-  const [selectedInvoice, setSelectedInvoice] = useState<StripeInvoice | null>(null);
-  const [showInvoiceModal, setShowInvoiceModal] = useState<boolean>(false);
+  const [testingGateway, setTestingGateway] = useState<'crypto' | null>(null);
+  const [testResult, setTestResult] = useState<{ gateway: 'crypto'; success: boolean; message: string } | null>(null);
 
   // Selected user for coin adjustment modal
   const [selectedUserForCoins, setSelectedUserForCoins] = useState<UserAdminSummary | null>(null);
@@ -102,7 +92,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     setLedger(getAuditLedger());
     setGatewaySettings(getPaymentGatewaySettings());
     setCryptoSettings(getCryptoGatewaySettings());
-    setInvoices(getStripeInvoices());
   };
 
   useEffect(() => {
@@ -115,55 +104,45 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
     const handleGatewayUpdate = () => {
       setGatewaySettings(getPaymentGatewaySettings());
-    };
-
-    const handleInvoicesUpdate = () => {
-      setInvoices(getStripeInvoices());
+      setCryptoSettings(getCryptoGatewaySettings());
     };
 
     window.addEventListener('pokemint_ledger_updated', handleLedgerUpdate);
     window.addEventListener('pokemint_wallet_sync', handleLedgerUpdate);
     window.addEventListener('pokemint_gateway_settings_changed', handleGatewayUpdate);
-    window.addEventListener('pokemint_invoices_updated', handleInvoicesUpdate);
+    window.addEventListener('pokemint_crypto_settings_changed', handleGatewayUpdate);
     return () => {
       window.removeEventListener('pokemint_ledger_updated', handleLedgerUpdate);
       window.removeEventListener('pokemint_wallet_sync', handleLedgerUpdate);
       window.removeEventListener('pokemint_gateway_settings_changed', handleGatewayUpdate);
-      window.removeEventListener('pokemint_invoices_updated', handleInvoicesUpdate);
+      window.removeEventListener('pokemint_crypto_settings_changed', handleGatewayUpdate);
     };
   }, []);
 
-  // Save Gateway Settings
-  const handleSaveGateway = (e?: React.FormEvent) => {
+  // Save Crypto Gateway Settings
+  const handleSaveCryptoGateway = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    savePaymentGatewaySettings(gatewaySettings);
     saveCryptoGatewaySettings(cryptoSettings);
+    savePaymentGatewaySettings({
+      ...gatewaySettings,
+      crypto: cryptoSettings,
+    });
     sound.playCoins();
     setGatewayFeedback({
-      text: 'Gateway configuration and receiving wallet addresses saved successfully across all 7 crypto chains!',
+      text: 'Multi-Chain Crypto Gateway addresses saved successfully across all 7 chains!',
       error: false,
     });
     setTimeout(() => setGatewayFeedback(null), 4000);
   };
 
-  const handleSaveCryptoOnly = () => {
-    saveCryptoGatewaySettings(cryptoSettings);
-    sound.playCoins();
-    setGatewayFeedback({
-      text: 'Crypto receiving wallet addresses saved successfully across all 7 chains!',
-      error: false,
-    });
-    setTimeout(() => setGatewayFeedback(null), 4000);
-  };
-
-  // Run Test Handshake
-  const handleRunHandshake = async (gateway: 'stripe' | 'paypal' | 'crypto') => {
-    setTestingGateway(gateway);
+  // Run Test Crypto Handshake
+  const handleRunCryptoHandshake = async () => {
+    setTestingGateway('crypto');
     setTestResult(null);
     try {
-      const res = await testGatewayHandshake(gateway);
+      const res = await testGatewayHandshake('crypto');
       setTestResult({
-        gateway,
+        gateway: 'crypto',
         success: res.success,
         message: res.message,
       });
@@ -174,7 +153,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       }
     } catch (err: any) {
       setTestResult({
-        gateway,
+        gateway: 'crypto',
         success: false,
         message: err?.message || 'Handshake test failed',
       });
@@ -182,32 +161,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       setTestingGateway(null);
     }
   };
-
-  // Export Stripe Invoices to CSV
-  const handleExportInvoicesCsv = () => {
-    sound.playCardFlip();
-    const headers = ['Invoice Number', 'Date', 'Customer Name', 'Customer Email', 'Amount USD', 'Currency', 'Status', 'Charge ID', 'Coins Credited'];
-    const rows = invoices.map((i) => [
-      i.invoiceNumber,
-      new Date(i.createdAt).toISOString(),
-      `"${i.customerName}"`,
-      i.customerEmail,
-      i.amountPaidUsd.toFixed(2),
-      i.currency,
-      i.status,
-      i.chargeId,
-      i.coinsCredited,
-    ]);
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `stripe_invoices_export_${Date.now()}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
 
   // Save economy settings
   const handleSaveSettings = () => {
@@ -415,22 +368,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
               }`}
             >
-              <CreditCard className="w-4 h-4" />
-              <span>Gateways & Payouts</span>
-              <span
-                className={`ml-1 px-1.5 py-0.5 rounded-full text-xs font-mono ${
-                  gatewaySettings.isStripeConfigured && gatewaySettings.isPayPalConfigured
-                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                    : gatewaySettings.isStripeConfigured || gatewaySettings.isPayPalConfigured
-                    ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30'
-                    : 'bg-amber-500/20 text-amber-300'
-                }`}
-              >
-                {gatewaySettings.isStripeConfigured && gatewaySettings.isPayPalConfigured
-                  ? '2 Live'
-                  : gatewaySettings.isStripeConfigured || gatewaySettings.isPayPalConfigured
-                  ? '1 Live'
-                  : 'Setup'}
+              <Coins className="w-4 h-4" />
+              <span>Crypto Gateway & Wallets</span>
+              <span className="ml-1 px-1.5 py-0.5 rounded-full text-xs font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                7 Chains Active
               </span>
             </button>
           </div>
@@ -450,7 +391,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 </div>
                 <div className="mt-2 text-xs text-slate-400 flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Stripe Card & PayPal processed</span>
+                  <span>100% Crypto Direct Settlement (7 Chains)</span>
                 </div>
               </div>
 
@@ -499,14 +440,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                    <CreditCard className="w-5 h-5 text-emerald-400" />
-                    <span>Active Payment Gateways</span>
+                    <Coins className="w-5 h-5 text-amber-400" />
+                    <span>Multi-Chain Crypto Gateway (7 Chains)</span>
                   </h3>
                   <button
                     onClick={() => setActiveTab('gateways')}
                     className="text-xs font-bold text-amber-400 hover:text-amber-300 hover:underline flex items-center gap-1"
                   >
-                    <span>Configure Keys</span>
+                    <span>Manage Wallets</span>
                     <ExternalLink className="w-3 h-3" />
                   </button>
                 </div>
@@ -514,51 +455,35 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 <div className="space-y-3">
                   <div className="flex items-center justify-between p-3.5 bg-slate-950/60 rounded-xl border border-slate-800">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-indigo-600/20 text-indigo-400 flex items-center justify-center font-bold text-xs">
-                        STR
+                      <div className="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-xs font-mono">
+                        ₿
                       </div>
                       <div>
-                        <div className="text-sm font-semibold text-white">Stripe Card Elements</div>
-                        <div className="text-xs text-slate-400">
-                          {gatewaySettings.isStripeConfigured
-                            ? `Connected (${gatewaySettings.stripeMode.toUpperCase()} Mode: ${gatewaySettings.stripePublishableKey.slice(0, 11)}...)`
-                            : 'Visa, Mastercard, Amex, Discover (Luhn Verified)'}
+                        <div className="text-sm font-semibold text-white">BTC · SOL · ETH Direct Ingestion</div>
+                        <div className="text-xs text-slate-400 font-mono truncate max-w-xs">
+                          BTC: {cryptoSettings.BTC.slice(0, 10)}... · SOL: {cryptoSettings.SOL.slice(0, 8)}...
                         </div>
                       </div>
                     </div>
-                    <span
-                      className={`px-2.5 py-1 text-xs rounded-full font-mono font-semibold ${
-                        gatewaySettings.isStripeConfigured
-                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                          : 'bg-amber-500/20 text-amber-300'
-                      }`}
-                    >
-                      {gatewaySettings.isStripeConfigured ? 'LIVE CONNECTED' : 'PENDING KEYS'}
+                    <span className="px-2.5 py-1 text-xs rounded-full font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                      ON-CHAIN ACTIVE
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between p-3.5 bg-slate-950/60 rounded-xl border border-slate-800">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-sky-600/20 text-sky-400 flex items-center justify-center font-bold text-xs">
-                        PP
+                      <div className="w-8 h-8 rounded-lg bg-teal-500/20 text-teal-400 flex items-center justify-center font-bold text-xs font-mono">
+                        ₮
                       </div>
                       <div>
-                        <div className="text-sm font-semibold text-white">PayPal Express Checkout</div>
-                        <div className="text-xs text-slate-400">
-                          {gatewaySettings.isPayPalConfigured
-                            ? `Destination: ${gatewaySettings.paypalMerchantEmail}`
-                            : 'Instant Order Authorization & Settlement'}
+                        <div className="text-sm font-semibold text-white">USDT · DOGE · XRP · SUI Multi-Chain</div>
+                        <div className="text-xs text-slate-400 font-mono">
+                          XRP Destination Tag: {cryptoSettings.XRP_TAG || '108492'} · Instant Web3 Settlement
                         </div>
                       </div>
                     </div>
-                    <span
-                      className={`px-2.5 py-1 text-xs rounded-full font-mono font-semibold ${
-                        gatewaySettings.isPayPalConfigured
-                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                          : 'bg-amber-500/20 text-amber-300'
-                      }`}
-                    >
-                      {gatewaySettings.isPayPalConfigured ? 'LIVE CONNECTED' : 'PENDING KEYS'}
+                    <span className="px-2.5 py-1 text-xs rounded-full font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                      7 NETWORKS LIVE
                     </span>
                   </div>
                 </div>
@@ -671,7 +596,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3.5 py-2 text-white font-mono focus:outline-none focus:border-amber-400 text-sm"
                 />
                 <p className="text-xs text-slate-400">
-                  Strictly enforced minimum deposit for Stripe and PayPal payments ($25.00 floor).
+                  Strictly enforced minimum deposit for crypto payments ($25.00 floor).
                 </p>
               </div>
 
@@ -1096,33 +1021,33 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         {activeTab === 'gateways' && (
           <div className="space-y-6">
             {/* Top Gateway Info Banner */}
-            <div className="bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-indigo-500/30 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+            <div className="bg-gradient-to-r from-slate-900 via-amber-950/30 to-slate-900 border border-amber-500/30 rounded-2xl p-6 shadow-xl relative overflow-hidden">
               <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
                 <div>
                   <div className="flex items-center gap-2 mb-2">
                     <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                      Live Payout Direct Routing
+                      Multi-Chain Direct Settlement Active
                     </span>
-                    <span className="px-2 py-0.5 rounded text-[11px] font-mono text-slate-400 bg-slate-800 border border-slate-700">
-                      Currency: USD ($)
+                    <span className="px-2 py-0.5 rounded text-[11px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/30 font-semibold">
+                      7 Blockchains Supported (BTC, SOL, ETH, USDT, DOGE, XRP, SUI)
                     </span>
                   </div>
                   <h2 className="text-xl font-black text-white font-display">
-                    Stripe & PayPal Merchant Integrations
+                    Multi-Chain Crypto Gateway & Treasury Hub
                   </h2>
                   <p className="text-sm text-slate-300 max-w-2xl mt-1">
-                    Connect your real Stripe and PayPal credentials below. When players purchase PokéCoins ($25 minimum deposit), payments process immediately through your gateway and settle directly into your bank account or PayPal balance.
+                    Connect your real crypto addresses below. When players purchase PokéCoins ($25 minimum deposit floor), transactions settle directly on-chain into your personal or corporate cold-storage wallets with zero intermediary chargebacks or processor escrow holds.
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
                   <button
-                    onClick={handleSaveGateway}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition-all hover:scale-[1.02]"
+                    onClick={() => handleSaveCryptoGateway()}
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 shadow-lg shadow-amber-500/20 transition-all hover:scale-[1.02]"
                   >
                     <Save className="w-4 h-4" />
-                    <span>Save All Gateway Settings</span>
+                    <span>Save All 7 Crypto Wallets</span>
                   </button>
                 </div>
               </div>
@@ -1157,12 +1082,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 )}
                 <div className="flex-1">
                   <div className="font-bold text-sm">
-                    {testResult.gateway === 'crypto'
-                      ? 'Crypto Blockchain Gateway Handshake'
-                      : testResult.gateway === 'stripe'
-                      ? 'Stripe Gateway Handshake'
-                      : 'PayPal Gateway Handshake'}
-                    :{' '}
+                    Crypto Blockchain Gateway Handshake:{' '}
                     {testResult.success ? 'Ready & Verified' : 'Configuration Notice'}
                   </div>
                   <div className="text-xs mt-0.5 text-slate-300">{testResult.message}</div>
@@ -1202,7 +1122,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   <button
                     type="button"
                     disabled={testingGateway === 'crypto'}
-                    onClick={() => handleRunHandshake('crypto')}
+                    onClick={handleRunCryptoHandshake}
                     className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition-all disabled:opacity-50"
                   >
                     {testingGateway === 'crypto' ? (
@@ -1215,7 +1135,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
                   <button
                     type="button"
-                    onClick={handleSaveCryptoOnly}
+                    onClick={() => handleSaveCryptoGateway()}
                     className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 shadow-md shadow-amber-500/20 transition-all"
                   >
                     <Save className="w-3.5 h-3.5" />
@@ -1385,433 +1305,109 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               </div>
             </div>
 
-            {/* Two Side-by-Side Gateway Cards */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* CARD 1: STRIPE */}
-              <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
-                <div>
-                  {/* Header */}
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center">
-                        <CreditCard className="w-5 h-5 text-indigo-400" />
-                      </div>
-                      <div>
-                        <h3 className="font-bold text-white text-base flex items-center gap-2">
-                          Stripe Payments
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase ${
-                              gatewaySettings.isStripeConfigured
-                                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                                : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                            }`}
-                          >
-                            {gatewaySettings.isStripeConfigured ? 'Active & Receiving' : 'Needs Publishable Key'}
-                          </span>
-                        </h3>
-                        <p className="text-xs text-slate-400">Accepts Visa, Mastercard, Amex, and Discover cards</p>
-                      </div>
-                    </div>
-
-                    <a
-                      href="https://dashboard.stripe.com/apikeys"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1 text-xs font-semibold text-indigo-400 hover:text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 px-3 py-1.5 rounded-lg border border-indigo-500/30 transition-colors"
-                    >
-                      <span>Stripe Dashboard</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  </div>
-
-                  {/* Mode Selector */}
-                  <div className="mb-4 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
-                    <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-2">
-                      Stripe Gateway Environment
-                    </label>
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setGatewaySettings((prev) => ({ ...prev, stripeMode: 'live' }))
-                        }
-                        className={`py-2 px-3 rounded-lg text-xs font-bold transition-all ${
-                          gatewaySettings.stripeMode === 'live'
-                            ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
-                            : 'bg-slate-900 text-slate-400 hover:text-white'
-                        }`}
-                      >
-                        Live Mode (Real Money Payouts)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setGatewaySettings((prev) => ({ ...prev, stripeMode: 'test' }))
-                        }
-                        className={`py-2 px-3 rounded-lg text-xs font-bold transition-all ${
-                          gatewaySettings.stripeMode === 'test'
-                            ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
-                            : 'bg-slate-900 text-slate-400 hover:text-white'
-                        }`}
-                      >
-                        Test Mode (Stripe Sandbox)
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Publishable Key Input */}
-                  <div className="space-y-4 mb-6">
-                    <div>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                          <Key className="w-3.5 h-3.5 text-indigo-400" />
-                          <span>Stripe Publishable Key</span>
-                          <span className="text-rose-400">*</span>
-                        </label>
-                        <span className="text-[11px] font-mono text-slate-500">
-                          {gatewaySettings.stripeMode === 'live' ? 'Starts with pk_live_' : 'Starts with pk_test_'}
-                        </span>
-                      </div>
-                      <div className="relative">
-                        <input
-                          type={showStripeKey ? 'text' : 'password'}
-                          value={gatewaySettings.stripePublishableKey}
-                          onChange={(e) =>
-                            setGatewaySettings((prev) => ({
-                              ...prev,
-                              stripePublishableKey: e.target.value.trim(),
-                            }))
-                          }
-                          placeholder={
-                            gatewaySettings.stripeMode === 'live'
-                              ? 'pk_live_51...'
-                              : 'pk_test_51...'
-                          }
-                          className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-4 py-2.5 text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 pr-10"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowStripeKey(!showStripeKey)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
-                        >
-                          {showStripeKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Connected Account / Memo */}
-                    <div>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <label className="text-xs font-bold text-slate-300">
-                          Stripe Account ID or Memo (Optional)
-                        </label>
-                        <span className="text-[11px] text-slate-500">For Connect / Reference</span>
-                      </div>
-                      <input
-                        type="text"
-                        value={gatewaySettings.stripeAccountId || ''}
-                        onChange={(e) =>
-                          setGatewaySettings((prev) => ({
-                            ...prev,
-                            stripeAccountId: e.target.value.trim(),
-                          }))
-                        }
-                        placeholder="e.g. acct_1N..."
-                        className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-4 py-2.5 text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Step-by-Step Instructions */}
-                  <div className="bg-slate-950/80 border border-indigo-950/60 rounded-xl p-4 text-xs text-slate-300 space-y-2 mb-6">
-                    <div className="font-bold text-indigo-300 flex items-center gap-1.5 uppercase tracking-wide text-[11px]">
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>How to Connect Your Stripe Account:</span>
-                    </div>
-                    <ol className="list-decimal list-inside space-y-1.5 text-slate-400 pl-1">
-                      <li>
-                        Log in to <strong className="text-white">dashboard.stripe.com/apikeys</strong>.
-                      </li>
-                      <li>
-                        Ensure the top toggle says <strong className="text-emerald-400">Live</strong>.
-                      </li>
-                      <li>
-                        Under "Standard keys", copy your <strong className="text-white">Publishable key</strong> (starts with <code className="text-amber-300 font-mono">pk_live_</code>).
-                      </li>
-                      <li>
-                        Paste it above and click <strong className="text-white">Save Stripe Gateway</strong>.
-                      </li>
-                      <li>
-                        <strong className="text-emerald-400">Where money goes:</strong> Stripe automatically sends customer card deposits directly to your linked business bank account.
-                      </li>
-                    </ol>
-                  </div>
+            {/* Multi-Chain Liquidity & Cold-Storage Settlement Guide */}
+            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center">
+                  <Coins className="w-5 h-5 text-amber-400" />
                 </div>
-
-                {/* Card Actions */}
-                <div className="flex items-center gap-3 pt-4 border-t border-slate-800">
-                  <button
-                    type="button"
-                    disabled={testingGateway === 'stripe'}
-                    onClick={() => handleRunHandshake('stripe')}
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 transition-all disabled:opacity-50"
-                  >
-                    {testingGateway === 'stripe' ? (
-                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                    )}
-                    <span>Test Stripe Handshake</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleSaveGateway}
-                    className="px-4 py-2 rounded-xl text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 transition-all"
-                  >
-                    Save Stripe Config
-                  </button>
+                <div>
+                  <h3 className="font-bold text-white text-base">
+                    Direct Multi-Chain Settlement & Custody Engine
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Peer-to-peer on-chain architecture: all customer deposits settle directly into your designated wallets across all 7 chains.
+                  </p>
                 </div>
               </div>
 
-              {/* CARD 2: PAYPAL */}
-              <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
-                <div>
-                  {/* Header */}
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-sky-600/20 border border-sky-500/30 flex items-center justify-center">
-                        <DollarSign className="w-5 h-5 text-sky-400" />
-                      </div>
-                      <div>
-                        <h3 className="font-bold text-white text-base flex items-center gap-2">
-                          PayPal Express & Direct
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase ${
-                              gatewaySettings.isPayPalConfigured
-                                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                                : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                            }`}
-                          >
-                            {gatewaySettings.isPayPalConfigured ? 'Active & Receiving' : 'Needs Client ID & Email'}
-                          </span>
-                        </h3>
-                        <p className="text-xs text-slate-400">Direct wallet authorization and balance transfers</p>
-                      </div>
-                    </div>
-
-                    <a
-                      href="https://developer.paypal.com/dashboard/applications"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1 text-xs font-semibold text-sky-400 hover:text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 px-3 py-1.5 rounded-lg border border-sky-500/30 transition-colors"
-                    >
-                      <span>PayPal Portal</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
+                  <div className="font-bold text-amber-300 flex items-center gap-1.5 mb-1">
+                    <span className="w-2 h-2 rounded-full bg-[#F7931A]" />
+                    <span>Bitcoin Core (BTC)</span>
                   </div>
-
-                  {/* Mode Selector */}
-                  <div className="mb-4 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
-                    <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-2">
-                      PayPal Gateway Environment
-                    </label>
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setGatewaySettings((prev) => ({ ...prev, paypalMode: 'live' }))
-                        }
-                        className={`py-2 px-3 rounded-lg text-xs font-bold transition-all ${
-                          gatewaySettings.paypalMode === 'live'
-                            ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
-                            : 'bg-slate-900 text-slate-400 hover:text-white'
-                        }`}
-                      >
-                        Live Mode (Real PayPal Funds)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setGatewaySettings((prev) => ({ ...prev, paypalMode: 'sandbox' }))
-                        }
-                        className={`py-2 px-3 rounded-lg text-xs font-bold transition-all ${
-                          gatewaySettings.paypalMode === 'sandbox'
-                            ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
-                            : 'bg-slate-900 text-slate-400 hover:text-white'
-                        }`}
-                      >
-                        Sandbox Mode (Testing)
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Inputs */}
-                  <div className="space-y-4 mb-6">
-                    <div>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                          <DollarSign className="w-3.5 h-3.5 text-sky-400" />
-                          <span>PayPal Merchant / Receiving Email</span>
-                          <span className="text-rose-400">*</span>
-                        </label>
-                        <span className="text-[11px] text-slate-500">Your PayPal Account</span>
-                      </div>
-                      <input
-                        type="email"
-                        value={gatewaySettings.paypalMerchantEmail}
-                        onChange={(e) =>
-                          setGatewaySettings((prev) => ({
-                            ...prev,
-                            paypalMerchantEmail: e.target.value.trim(),
-                          }))
-                        }
-                        placeholder="e.g. merchant@yourbusiness.com"
-                        className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-4 py-2.5 text-sm font-sans text-white placeholder-slate-600 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
-                      />
-                    </div>
-
-                    <div>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                          <Key className="w-3.5 h-3.5 text-sky-400" />
-                          <span>PayPal Client ID</span>
-                          <span className="text-rose-400">*</span>
-                        </label>
-                        <span className="text-[11px] font-mono text-slate-500">From Developer Portal</span>
-                      </div>
-                      <div className="relative">
-                        <input
-                          type={showPayPalClientId ? 'text' : 'password'}
-                          value={gatewaySettings.paypalClientId}
-                          onChange={(e) =>
-                            setGatewaySettings((prev) => ({
-                              ...prev,
-                              paypalClientId: e.target.value.trim(),
-                            }))
-                          }
-                          placeholder="e.g. A21AAJ..."
-                          className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-4 py-2.5 text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 pr-10"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPayPalClientId(!showPayPalClientId)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
-                        >
-                          {showPayPalClientId ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Step-by-Step Instructions */}
-                  <div className="bg-slate-950/80 border border-sky-950/60 rounded-xl p-4 text-xs text-slate-300 space-y-2 mb-6">
-                    <div className="font-bold text-sky-300 flex items-center gap-1.5 uppercase tracking-wide text-[11px]">
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>How to Connect Your PayPal Account:</span>
-                    </div>
-                    <ol className="list-decimal list-inside space-y-1.5 text-slate-400 pl-1">
-                      <li>
-                        Log in to <strong className="text-white">developer.paypal.com/dashboard/applications</strong>.
-                      </li>
-                      <li>
-                        Ensure the toggle is set to <strong className="text-emerald-400">Live</strong>.
-                      </li>
-                      <li>
-                        Create an app named "PokéMint Live" or select your existing App.
-                      </li>
-                      <li>
-                        Copy the <strong className="text-white">Client ID</strong> and enter your PayPal receiving email.
-                      </li>
-                      <li>
-                        Click <strong className="text-white">Save PayPal Config</strong>.
-                      </li>
-                      <li>
-                        <strong className="text-emerald-400">Where money goes:</strong> Deposit payments immediately credit to your PayPal balance, accessible to transfer to your bank or spend instantly.
-                      </li>
-                    </ol>
-                  </div>
+                  <p className="text-slate-400 text-[11px] leading-relaxed">
+                    Native SegWit (P2WPKH) and Taproot. Zero payment gateway holds or chargeback exposure.
+                  </p>
                 </div>
 
-                {/* Card Actions */}
-                <div className="flex items-center gap-3 pt-4 border-t border-slate-800">
-                  <button
-                    type="button"
-                    disabled={testingGateway === 'paypal'}
-                    onClick={() => handleRunHandshake('paypal')}
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 transition-all disabled:opacity-50"
-                  >
-                    {testingGateway === 'paypal' ? (
-                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                    )}
-                    <span>Test PayPal Handshake</span>
-                  </button>
+                <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
+                  <div className="font-bold text-emerald-300 flex items-center gap-1.5 mb-1">
+                    <span className="w-2 h-2 rounded-full bg-[#14F195]" />
+                    <span>Solana (SOL)</span>
+                  </div>
+                  <p className="text-slate-400 text-[11px] leading-relaxed">
+                    Sub-second (~400ms) finality with micro gas fees. Instant player wallet crediting.
+                  </p>
+                </div>
 
-                  <button
-                    type="button"
-                    onClick={handleSaveGateway}
-                    className="px-4 py-2 rounded-xl text-xs font-bold text-slate-950 bg-sky-400 hover:bg-sky-300 transition-all"
-                  >
-                    Save PayPal Config
-                  </button>
+                <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
+                  <div className="font-bold text-indigo-300 flex items-center gap-1.5 mb-1">
+                    <span className="w-2 h-2 rounded-full bg-[#627EEA]" />
+                    <span>Ethereum & USDT</span>
+                  </div>
+                  <p className="text-slate-400 text-[11px] leading-relaxed">
+                    ERC-20 and multi-network USDT backed 1:1 by liquid cash reserves.
+                  </p>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
+                  <div className="font-bold text-sky-300 flex items-center gap-1.5 mb-1">
+                    <span className="w-2 h-2 rounded-full bg-[#00AAE4]" />
+                    <span>XRP, DOGE & SUI</span>
+                  </div>
+                  <p className="text-slate-400 text-[11px] leading-relaxed">
+                    XRP Ledger 3-5s consensus with destination tags, Doge peer-to-peer, and Sui parallel Move VM.
+                  </p>
                 </div>
               </div>
             </div>
 
-            {/* Payout & Financial Settlement FAQ */}
-            <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6">
-              <h4 className="font-bold text-white text-sm mb-3 flex items-center gap-2">
-                <ReceiptText className="w-4 h-4 text-amber-400" />
-                <span>Financial Settlement & Payout Policy</span>
-              </h4>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-400">
-                <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
-                  <span className="font-bold text-slate-200 block mb-1">Direct Bank Payouts (Stripe)</span>
-                  Stripe batches all player deposits and executes scheduled payouts directly to the bank account or debit card linked in your Stripe Dashboard. Standard payouts settle on a 2-day rolling basis.
-                </div>
-                <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
-                  <span className="font-bold text-slate-200 block mb-1">Instant Balance (PayPal)</span>
-                  PayPal transactions credit directly to your PayPal account balance the moment a player deposits. You can hold, spend, or withdraw via instant bank transfer directly from PayPal.
-                </div>
-                <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
-                  <span className="font-bold text-slate-200 block mb-1">Audited Financial Ledger</span>
-                  Every payment emits an immutable record in the <strong className="text-slate-300">Live Audit Ledger</strong> with the exact transaction ID, card brand, timestamp, and target merchant destination.
-                </div>
-              </div>
-            </div>
-
-            {/* STRIPE INVOICING & BILLING RECORDS */}
+            {/* PLAYER CRYPTO DEPOSITS AUDIT TABLE */}
             <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
-                    <FileText className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-bold text-white flex items-center gap-2">
-                      Stripe Invoicing Records
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-bold border border-indigo-500/30">
-                        {invoices.length} INVOICES
-                      </span>
-                    </h3>
-                    <p className="text-xs text-slate-400">
-                      Itemized customer invoices generated for player PokéCoin deposits (Payments & Invoicing)
-                    </p>
-                  </div>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h3 className="font-bold text-white text-base flex items-center gap-2">
+                    On-Chain Player Crypto Deposit Receipts
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">
+                      {ledger.filter((l) => l.type === 'deposit').length} DEPOSITS
+                    </span>
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Real-time ledger of verified on-chain deposits and PokéCoin conversions ($25.00 minimum floor)
+                  </p>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={handleExportInvoicesCsv}
-                    disabled={invoices.length === 0}
-                    className="flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 disabled:opacity-40 px-3 py-2 rounded-xl border border-slate-700 transition-colors"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Export Invoices CSV</span>
-                  </button>
-                </div>
+                <button
+                  onClick={() => {
+                    const deposits = ledger.filter((l) => l.type === 'deposit');
+                    const headers = ['Transaction ID', 'Date', 'User ID', 'Username', 'USD Amount', 'Coins Credited', 'Reference', 'Status'];
+                    const rows = deposits.map((d) => [
+                      d.id,
+                      new Date(d.timestamp).toISOString(),
+                      d.userId,
+                      '"' + d.username + '"',
+                      (d.amountUsd || 0).toFixed(2),
+                      d.amountCoins,
+                      '"' + (d.paymentReference || 'N/A') + '"',
+                      d.status,
+                    ]);
+                    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+                    const encodedUri = encodeURI(csvContent);
+                    const link = document.createElement('a');
+                    link.setAttribute('href', encodedUri);
+                    link.setAttribute('download', `pokemint-crypto-deposits-${new Date().toISOString().slice(0, 10)}.csv`);
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                  }}
+                  disabled={ledger.filter((l) => l.type === 'deposit').length === 0}
+                  className="flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 disabled:opacity-40 px-3 py-2 rounded-xl border border-slate-700 transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Export Crypto Ledger CSV</span>
+                </button>
               </div>
 
               {/* Invoices Table */}
@@ -1819,62 +1415,52 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 <table className="w-full text-xs text-left">
                   <thead className="bg-slate-950/80 text-slate-400 font-mono uppercase border-b border-slate-800">
                     <tr>
-                      <th className="py-2.5 px-4">Invoice #</th>
+                      <th className="py-2.5 px-4">Receipt / Tx</th>
                       <th className="py-2.5 px-4">Date</th>
-                      <th className="py-2.5 px-4">Customer</th>
-                      <th className="py-2.5 px-4">Amount</th>
-                      <th className="py-2.5 px-4">Coins Credited</th>
-                      <th className="py-2.5 px-4">Status</th>
-                      <th className="py-2.5 px-4 text-right">Actions</th>
+                      <th className="py-2.5 px-4">Player</th>
+                      <th className="py-2.5 px-4">USD Value</th>
+                      <th className="py-2.5 px-4">PokéCoins Minted</th>
+                      <th className="py-2.5 px-4">Network / Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/60">
-                    {invoices.map((inv) => (
-                      <tr key={inv.id} className="hover:bg-slate-800/30 transition-colors">
-                        <td className="py-3 px-4 font-mono font-bold text-amber-400">
-                          {inv.invoiceNumber}
-                        </td>
-                        <td className="py-3 px-4 text-slate-400 font-mono whitespace-nowrap">
-                          {new Date(inv.createdAt).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric',
-                          })}
-                        </td>
-                        <td className="py-3 px-4">
-                          <div className="font-semibold text-white">{inv.customerName}</div>
-                          <div className="text-[11px] text-slate-500 font-mono">{inv.customerEmail}</div>
-                        </td>
-                        <td className="py-3 px-4 font-mono font-bold text-emerald-400">
-                          ${inv.amountPaidUsd.toFixed(2)} {inv.currency}
-                        </td>
-                        <td className="py-3 px-4 font-mono text-amber-300">
-                          +{inv.coinsCredited.toLocaleString()}
-                        </td>
-                        <td className="py-3 px-4">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                            {inv.status}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-right">
-                          <button
-                            onClick={() => {
-                              setSelectedInvoice(inv);
-                              setShowInvoiceModal(true);
-                              sound.playCardFlip();
-                            }}
-                            className="text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:underline inline-flex items-center gap-1"
-                          >
-                            <FileText className="w-3.5 h-3.5" />
-                            <span>View / Print</span>
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                    {invoices.length === 0 && (
+                    {ledger
+                      .filter((l) => l.type === 'deposit')
+                      .map((dep) => (
+                        <tr key={dep.id} className="hover:bg-slate-800/30 transition-colors">
+                          <td className="py-3 px-4 font-mono font-bold text-amber-400">
+                            {dep.paymentReference || dep.id.slice(0, 14)}
+                          </td>
+                          <td className="py-3 px-4 text-slate-400 font-mono whitespace-nowrap">
+                            {new Date(dep.timestamp).toLocaleDateString('en-US', {
+                              month: 'short',
+                              day: 'numeric',
+                              year: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="font-semibold text-white">{dep.username}</div>
+                            <div className="text-[11px] text-slate-500 font-mono">{dep.details}</div>
+                          </td>
+                          <td className="py-3 px-4 font-mono font-bold text-emerald-400">
+                            ${(dep.amountUsd || 0).toFixed(2)} USD
+                          </td>
+                          <td className="py-3 px-4 font-mono text-amber-300">
+                            +{dep.amountCoins.toLocaleString()}
+                          </td>
+                          <td className="py-3 px-4">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                              {dep.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    {ledger.filter((l) => l.type === 'deposit').length === 0 && (
                       <tr>
-                        <td colSpan={7} className="py-8 text-center text-slate-500">
-                          No Stripe invoices generated yet. Customer card deposits will appear here automatically.
+                        <td colSpan={6} className="py-8 text-center text-slate-500">
+                          No crypto deposits recorded yet. Player on-chain deposits ($25+ floor) will appear here automatically.
                         </td>
                       </tr>
                     )}
@@ -1885,13 +1471,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           </div>
         )}
       </div>
-
-      <StripeInvoiceModal
-        invoice={selectedInvoice}
-        isOpen={showInvoiceModal}
-        onClose={() => setShowInvoiceModal(false)}
-      />
     </div>
   );
 };
-

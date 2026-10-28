@@ -325,7 +325,7 @@ export default function App() {
     );
   };
 
-  // Coin Deposit handler (triggered after Stripe/PayPal settlement)
+  // Coin Deposit handler (triggered after verified on-chain crypto settlement)
   const handleDepositSuccess = (coins: number, usd: number, packageName: string) => {
     setWallet((prev) => ({
       ...prev,
