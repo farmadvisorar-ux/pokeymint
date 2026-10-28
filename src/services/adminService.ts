@@ -32,8 +32,8 @@ export const DEFAULT_ADMIN_SETTINGS: AdminEconomySettings = {
   minPackCostCoins: 15000, // $15 minimum pack rip
   minDepositUsd: 25.0, // $25 minimum cash deposit
   houseProfitMarginPercent: 92, // 92% house retention profit margin (heavily in house favor)
-  maxPullValueUsd: 350.0, // Highest card pull capped at $350.00 (Moonbreon / 1st Ed Charizard)
-  topHitCardOdds: 1000, // 1 in 1000 cards (0.1%) for the $350 grail
+  maxPullValueUsd: 20000.0, // Highest card pull capped at $20,000.00 (Pikachu Illustrator / 1st Ed Charizard PSA 10)
+  topHitCardOdds: 1000, // 1 in 1000 cards (0.1%) for the top apex grail
   coinsPerDollar: 1000,
   allowGuestMode: false, // Live Mode: Guest demo mode disabled
   maintenanceMode: false,
@@ -90,9 +90,9 @@ export function getAdminSettings(): AdminEconomySettings {
     const raw = localStorage.getItem(ADMIN_SETTINGS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      // Auto-upgrade legacy $15 cap to $350 max pull
-      if (!parsed.maxPullValueUsd || parsed.maxPullValueUsd <= 50.0) {
-        parsed.maxPullValueUsd = 350.0;
+      // Auto-upgrade legacy caps to support up to $20,000 max payout
+      if (!parsed.maxPullValueUsd || parsed.maxPullValueUsd < 20000.0) {
+        parsed.maxPullValueUsd = 20000.0;
       }
       return { ...DEFAULT_ADMIN_SETTINGS, ...parsed };
     }

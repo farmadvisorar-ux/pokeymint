@@ -51,11 +51,13 @@ interface PackageOption {
 
 // Minimal deposit: $25 (25,000 Coins at 1,000 coins per dollar)
 const PACKAGES: PackageOption[] = [
-  { id: 'p1', name: 'Starter Stash', usd: 25.0, coins: 25000, popular: true },
+  { id: 'p1', name: 'Starter Stash', usd: 25.0, coins: 25000 },
   { id: 'p2', name: 'Gym Leader Bundle', usd: 50.0, coins: 52500, bonusPercent: 5 },
   { id: 'p3', name: 'Elite Four Crate', usd: 100.0, coins: 110000, bonusPercent: 10 },
   { id: 'p4', name: 'Champion Vault', usd: 250.0, coins: 285000, bonusPercent: 14 },
   { id: 'p5', name: 'High Roller Treasury', usd: 500.0, coins: 600000, bonusPercent: 20 },
+  { id: 'p6', name: 'Shadowless Whale Hoard', usd: 1000.0, coins: 1250000, bonusPercent: 25 },
+  { id: 'p7', name: 'Apex CoroCoro Sovereign', usd: 2000.0, coins: 2600000, bonusPercent: 30, popular: true },
 ];
 
 export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({

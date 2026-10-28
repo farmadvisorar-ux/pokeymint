@@ -62,6 +62,9 @@ export interface BoosterPack {
   accentGradient: string;
   featuredPokemon: string;
   packCoverCardId: string;
+  maxPayoutUsd?: number;
+  tier?: 'standard' | 'high_roller' | 'whale';
+  tierLabel?: string;
   topGrailCards: Array<{
     name: string;
     rarity: string;

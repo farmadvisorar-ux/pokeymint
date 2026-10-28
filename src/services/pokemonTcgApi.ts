@@ -3245,91 +3245,999 @@ const CARDS_HIDDEN_FATES: PokemonCard[] = [
   },
 ];
 
+
+// 11. Apex CoroCoro Illustrator & World Trophy Card Pool ($2,000 Pack - Up to $20,000 Payout)
+const CARDS_APEX_WHALE: PokemonCard[] = [
+  {
+    id: 'basep-illustrator-grail',
+    name: 'Pikachu Illustrator (CoroCoro 1998 Holo)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Promo'],
+    hp: '40',
+    types: ['Lightning'],
+    number: 'Promo',
+    artist: 'Atsuko Nishida',
+    rarity: 'Secret Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/basep/1.png',
+      large: 'https://images.pokemontcg.io/basep/1_hires.png',
+    },
+    tcgplayer: { marketPrice: 20000.00 },
+    coinSellValue: 20000000,
+    setId: 'corocoro',
+    setName: 'CoroCoro Illustrator (1998)',
+  },
+  {
+    id: 'basep-trophy-1-grail',
+    name: '1997 Trophy Pikachu No. 1 Trainer (Holo)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Trophy'],
+    hp: '40',
+    types: ['Lightning'],
+    number: 'Trophy 1',
+    artist: 'Mitsuhiro Arita',
+    rarity: 'Secret Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/basep/24.png',
+      large: 'https://images.pokemontcg.io/basep/24_hires.png',
+    },
+    tcgplayer: { marketPrice: 12500.00 },
+    coinSellValue: 12500000,
+    setId: 'trophy',
+    setName: 'World Championship Trophy',
+  },
+  {
+    id: 'basep-kanga-trophy-grail',
+    name: '1998 Kangaskhan Parent/Child Tournament (Holo)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Trophy'],
+    hp: '90',
+    types: ['Colorless'],
+    number: 'Promo 115',
+    artist: 'Ken Sugimori',
+    rarity: 'Secret Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/basep/28.png',
+      large: 'https://images.pokemontcg.io/basep/28_hires.png',
+    },
+    tcgplayer: { marketPrice: 8500.00 },
+    coinSellValue: 8500000,
+    setId: 'trophy',
+    setName: 'Parent/Child Tournament (1998)',
+  },
+  {
+    id: 'pop5-17-whale-grail',
+    name: 'Umbreon Gold Star (PLAY Promo #026 / POP 5)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Gold Star'],
+    hp: '70',
+    types: ['Darkness'],
+    number: '17/17',
+    artist: 'Masakazu Fukuda',
+    rarity: 'Secret Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/pop5/17.png',
+      large: 'https://images.pokemontcg.io/pop5/17_hires.png',
+    },
+    tcgplayer: { marketPrice: 5000.00 },
+    coinSellValue: 5000000,
+    setId: 'pop5',
+    setName: 'POP Series 5 Gold Star',
+  },
+  {
+    id: 'pop5-16-whale-grail',
+    name: 'Espeon Gold Star (PLAY Promo #025 / POP 5)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Gold Star'],
+    hp: '70',
+    types: ['Psychic'],
+    number: '16/17',
+    artist: 'Masakazu Fukuda',
+    rarity: 'Secret Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/pop5/16.png',
+      large: 'https://images.pokemontcg.io/pop5/16_hires.png',
+    },
+    tcgplayer: { marketPrice: 4200.00 },
+    coinSellValue: 4200000,
+    setId: 'pop5',
+    setName: 'POP Series 5 Gold Star',
+  },
+  {
+    id: 'ex9-107-whale-grail',
+    name: 'Rayquaza Gold Star (EX Deoxys Holo #107)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Gold Star'],
+    hp: '90',
+    types: ['Colorless'],
+    number: '107/107',
+    artist: 'Masakazu Fukuda',
+    rarity: 'Secret Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/ex9/107.png',
+      large: 'https://images.pokemontcg.io/ex9/107_hires.png',
+    },
+    tcgplayer: { marketPrice: 3000.00 },
+    coinSellValue: 3000000,
+    setId: 'ex9',
+    setName: 'EX Deoxys (2005)',
+  },
+  {
+    id: 'ex7-108-whale',
+    name: 'Torchic Gold Star (EX Team Rocket Returns #108)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Gold Star'],
+    hp: '70',
+    types: ['Fire'],
+    number: '108/109',
+    artist: 'Masakazu Fukuda',
+    rarity: 'Secret Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/ex7/108.png',
+      large: 'https://images.pokemontcg.io/ex7/108_hires.png',
+    },
+    tcgplayer: { marketPrice: 1800.00 },
+    coinSellValue: 1800000,
+    setId: 'ex7',
+    setName: 'EX Team Rocket Returns',
+  },
+  {
+    id: 'ex7-107-whale',
+    name: 'Mudkip Gold Star (EX Team Rocket Returns #107)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Gold Star'],
+    hp: '70',
+    types: ['Water'],
+    number: '107/109',
+    artist: 'Masakazu Fukuda',
+    rarity: 'Secret Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/ex7/107.png',
+      large: 'https://images.pokemontcg.io/ex7/107_hires.png',
+    },
+    tcgplayer: { marketPrice: 1600.00 },
+    coinSellValue: 1600000,
+    setId: 'ex7',
+    setName: 'EX Team Rocket Returns',
+  },
+  {
+    id: 'ex7-109-whale',
+    name: 'Treecko Gold Star (EX Team Rocket Returns #109)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Gold Star'],
+    hp: '70',
+    types: ['Grass'],
+    number: '109/109',
+    artist: 'Masakazu Fukuda',
+    rarity: 'Secret Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/ex7/109.png',
+      large: 'https://images.pokemontcg.io/ex7/109_hires.png',
+    },
+    tcgplayer: { marketPrice: 1500.00 },
+    coinSellValue: 1500000,
+    setId: 'ex7',
+    setName: 'EX Team Rocket Returns',
+  },
+  {
+    id: 'ex15-101-whale',
+    name: 'Mew Gold Star (EX Dragon Frontiers #101)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Gold Star'],
+    hp: '70',
+    types: ['Psychic'],
+    number: '101/101',
+    artist: 'Masakazu Fukuda',
+    rarity: 'Secret Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/ex15/101.png',
+      large: 'https://images.pokemontcg.io/ex15/101_hires.png',
+    },
+    tcgplayer: { marketPrice: 850.00 },
+    coinSellValue: 850000,
+    setId: 'ex15',
+    setName: 'EX Dragon Frontiers',
+  },
+  {
+    id: 'ex10-105-whale',
+    name: 'Suicune Gold Star (EX Unseen Forces #105)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Gold Star'],
+    hp: '80',
+    types: ['Water'],
+    number: '105/115',
+    artist: 'Masakazu Fukuda',
+    rarity: 'Secret Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/ex10/105.png',
+      large: 'https://images.pokemontcg.io/ex10/105_hires.png',
+    },
+    tcgplayer: { marketPrice: 600.00 },
+    coinSellValue: 600000,
+    setId: 'ex10',
+    setName: 'EX Unseen Forces',
+  },
+  {
+    id: 'ex10-104-whale',
+    name: 'Raikou Gold Star (EX Unseen Forces #104)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Gold Star'],
+    hp: '80',
+    types: ['Lightning'],
+    number: '104/115',
+    artist: 'Masakazu Fukuda',
+    rarity: 'Secret Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/ex10/104.png',
+      large: 'https://images.pokemontcg.io/ex10/104_hires.png',
+    },
+    tcgplayer: { marketPrice: 550.00 },
+    coinSellValue: 550000,
+    setId: 'ex10',
+    setName: 'EX Unseen Forces',
+  },
+  {
+    id: 'ex10-103-whale',
+    name: 'Entei Gold Star (EX Unseen Forces #103)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Gold Star'],
+    hp: '80',
+    types: ['Fire'],
+    number: '103/115',
+    artist: 'Masakazu Fukuda',
+    rarity: 'Secret Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/ex10/103.png',
+      large: 'https://images.pokemontcg.io/ex10/103_hires.png',
+    },
+    tcgplayer: { marketPrice: 550.00 },
+    coinSellValue: 550000,
+    setId: 'ex10',
+    setName: 'EX Unseen Forces',
+  },
+  {
+    id: 'ex7-104-mid',
+    name: "Rocket's Snorlax ex (EX Team Rocket Returns #104)",
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'ex'],
+    hp: '100',
+    types: ['Darkness'],
+    number: '104/109',
+    artist: 'Mitsuhiro Arita',
+    rarity: 'Ultra Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/ex7/104.png',
+      large: 'https://images.pokemontcg.io/ex7/104_hires.png',
+    },
+    tcgplayer: { marketPrice: 140.00 },
+    coinSellValue: 140000,
+    setId: 'ex7',
+    setName: 'EX Team Rocket Returns',
+  },
+  {
+    id: 'base1-4-midwhale',
+    name: 'Charizard Holo (Base Set Vintage)',
+    supertype: 'Pokémon',
+    subtypes: ['Stage 2'],
+    hp: '120',
+    types: ['Fire'],
+    number: '4/102',
+    artist: 'Mitsuhiro Arita',
+    rarity: 'Rare Holo',
+    images: {
+      small: 'https://images.pokemontcg.io/base1/4.png',
+      large: 'https://images.pokemontcg.io/base1/4_hires.png',
+    },
+    tcgplayer: { marketPrice: 95.00 },
+    coinSellValue: 95000,
+    setId: 'base1',
+    setName: 'Base Set Vintage',
+  },
+  {
+    id: 'base1-2-midwhale',
+    name: 'Blastoise Holo (Base Set Vintage)',
+    supertype: 'Pokémon',
+    subtypes: ['Stage 2'],
+    hp: '100',
+    types: ['Water'],
+    number: '2/102',
+    artist: 'Ken Sugimori',
+    rarity: 'Rare Holo',
+    images: {
+      small: 'https://images.pokemontcg.io/base1/2.png',
+      large: 'https://images.pokemontcg.io/base1/2_hires.png',
+    },
+    tcgplayer: { marketPrice: 70.00 },
+    coinSellValue: 70000,
+    setId: 'base1',
+    setName: 'Base Set Vintage',
+  },
+  {
+    id: 'base1-15-midwhale',
+    name: 'Venusaur Holo (Base Set Vintage)',
+    supertype: 'Pokémon',
+    subtypes: ['Stage 2'],
+    hp: '100',
+    types: ['Grass'],
+    number: '15/102',
+    artist: 'Mitsuhiro Arita',
+    rarity: 'Rare Holo',
+    images: {
+      small: 'https://images.pokemontcg.io/base1/15.png',
+      large: 'https://images.pokemontcg.io/base1/15_hires.png',
+    },
+    tcgplayer: { marketPrice: 60.00 },
+    coinSellValue: 60000,
+    setId: 'base1',
+    setName: 'Base Set Vintage',
+  },
+  {
+    id: 'basep-4-whalebulk',
+    name: 'Pikachu (Black Star Promo #4)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic'],
+    hp: '50',
+    types: ['Lightning'],
+    number: '4',
+    artist: 'Ken Sugimori',
+    rarity: 'Promo',
+    images: {
+      small: 'https://images.pokemontcg.io/basep/4.png',
+      large: 'https://images.pokemontcg.io/basep/4_hires.png',
+    },
+    tcgplayer: { marketPrice: 35.00 },
+    coinSellValue: 35000,
+    setId: 'basep',
+    setName: 'WotC Black Star Promos',
+  },
+];
+
+// 12. 1st Edition Shadowless 1999 Holy Grail ($1,000 Pack - Up to $10,000 Payout)
+const CARDS_SHADOWLESS_HOLY_GRAIL: PokemonCard[] = [
+  {
+    id: 'base1-4-psa10-grail',
+    name: 'Charizard (1st Edition Shadowless Holo PSA 10 Candidate)',
+    supertype: 'Pokémon',
+    subtypes: ['Stage 2'],
+    hp: '120',
+    types: ['Fire'],
+    number: '4/102',
+    artist: 'Mitsuhiro Arita',
+    rarity: 'Rare Holo',
+    images: {
+      small: 'https://images.pokemontcg.io/base1/4.png',
+      large: 'https://images.pokemontcg.io/base1/4_hires.png',
+    },
+    tcgplayer: { marketPrice: 10000.00 },
+    coinSellValue: 10000000,
+    setId: 'base1',
+    setName: '1st Edition Shadowless (1999)',
+  },
+  {
+    id: 'base1-2-shadowless-grail',
+    name: 'Blastoise (1st Edition Shadowless Holo #2)',
+    supertype: 'Pokémon',
+    subtypes: ['Stage 2'],
+    hp: '100',
+    types: ['Water'],
+    number: '2/102',
+    artist: 'Ken Sugimori',
+    rarity: 'Rare Holo',
+    images: {
+      small: 'https://images.pokemontcg.io/base1/2.png',
+      large: 'https://images.pokemontcg.io/base1/2_hires.png',
+    },
+    tcgplayer: { marketPrice: 3500.00 },
+    coinSellValue: 3500000,
+    setId: 'base1',
+    setName: '1st Edition Shadowless (1999)',
+  },
+  {
+    id: 'base1-15-shadowless-grail',
+    name: 'Venusaur (1st Edition Shadowless Holo #15)',
+    supertype: 'Pokémon',
+    subtypes: ['Stage 2'],
+    hp: '100',
+    types: ['Grass'],
+    number: '15/102',
+    artist: 'Mitsuhiro Arita',
+    rarity: 'Rare Holo',
+    images: {
+      small: 'https://images.pokemontcg.io/base1/15.png',
+      large: 'https://images.pokemontcg.io/base1/15_hires.png',
+    },
+    tcgplayer: { marketPrice: 2500.00 },
+    coinSellValue: 2500000,
+    setId: 'base1',
+    setName: '1st Edition Shadowless (1999)',
+  },
+  {
+    id: 'base1-10-shadowless-grail',
+    name: 'Mewtwo (1st Edition Shadowless Holo #10)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic'],
+    hp: '60',
+    types: ['Psychic'],
+    number: '10/102',
+    artist: 'Ken Sugimori',
+    rarity: 'Rare Holo',
+    images: {
+      small: 'https://images.pokemontcg.io/base1/10.png',
+      large: 'https://images.pokemontcg.io/base1/10_hires.png',
+    },
+    tcgplayer: { marketPrice: 1500.00 },
+    coinSellValue: 1500000,
+    setId: 'base1',
+    setName: '1st Edition Shadowless (1999)',
+  },
+  {
+    id: 'base1-1-shadowless-grail',
+    name: 'Alakazam (1st Edition Shadowless Holo #1)',
+    supertype: 'Pokémon',
+    subtypes: ['Stage 2'],
+    hp: '80',
+    types: ['Psychic'],
+    number: '1/102',
+    artist: 'Ken Sugimori',
+    rarity: 'Rare Holo',
+    images: {
+      small: 'https://images.pokemontcg.io/base1/1.png',
+      large: 'https://images.pokemontcg.io/base1/1_hires.png',
+    },
+    tcgplayer: { marketPrice: 1200.00 },
+    coinSellValue: 1200000,
+    setId: 'base1',
+    setName: '1st Edition Shadowless (1999)',
+  },
+  {
+    id: 'base1-3-shadowless-grail',
+    name: 'Chansey (1st Edition Shadowless Holo #3)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic'],
+    hp: '120',
+    types: ['Colorless'],
+    number: '3/102',
+    artist: 'Ken Sugimori',
+    rarity: 'Rare Holo',
+    images: {
+      small: 'https://images.pokemontcg.io/base1/3.png',
+      large: 'https://images.pokemontcg.io/base1/3_hires.png',
+    },
+    tcgplayer: { marketPrice: 950.00 },
+    coinSellValue: 950000,
+    setId: 'base1',
+    setName: '1st Edition Shadowless (1999)',
+  },
+  {
+    id: 'base1-9-shadowless-mid',
+    name: 'Magneton (1st Edition Shadowless Holo #9)',
+    supertype: 'Pokémon',
+    subtypes: ['Stage 1'],
+    hp: '60',
+    types: ['Lightning'],
+    number: '9/102',
+    artist: 'Keiji Kinebuchi',
+    rarity: 'Rare Holo',
+    images: {
+      small: 'https://images.pokemontcg.io/base1/9.png',
+      large: 'https://images.pokemontcg.io/base1/9_hires.png',
+    },
+    tcgplayer: { marketPrice: 450.00 },
+    coinSellValue: 450000,
+    setId: 'base1',
+    setName: '1st Edition Shadowless (1999)',
+  },
+  {
+    id: 'base1-58-shadowless-pikachu',
+    name: 'Pikachu (1st Edition Shadowless Red Cheeks #58)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic'],
+    hp: '40',
+    types: ['Lightning'],
+    number: '58/102',
+    artist: 'Mitsuhiro Arita',
+    rarity: 'Common',
+    images: {
+      small: 'https://images.pokemontcg.io/basep/1.png',
+      large: 'https://images.pokemontcg.io/basep/1_hires.png',
+    },
+    tcgplayer: { marketPrice: 180.00 },
+    coinSellValue: 180000,
+    setId: 'base1',
+    setName: '1st Edition Shadowless (1999)',
+  },
+  {
+    id: 'base1-24-shadowless-charmeleon',
+    name: 'Charmeleon (1st Edition Shadowless #24)',
+    supertype: 'Pokémon',
+    subtypes: ['Stage 1'],
+    hp: '80',
+    types: ['Fire'],
+    number: '24/102',
+    artist: 'Mitsuhiro Arita',
+    rarity: 'Uncommon',
+    images: {
+      small: 'https://images.pokemontcg.io/base1/24.png',
+      large: 'https://images.pokemontcg.io/base1/24_hires.png',
+    },
+    tcgplayer: { marketPrice: 55.00 },
+    coinSellValue: 55000,
+    setId: 'base1',
+    setName: '1st Edition Shadowless (1999)',
+  },
+  {
+    id: 'base1-42-shadowless-wartortle',
+    name: 'Wartortle (1st Edition Shadowless #42)',
+    supertype: 'Pokémon',
+    subtypes: ['Stage 1'],
+    hp: '70',
+    types: ['Water'],
+    number: '42/102',
+    artist: 'Ken Sugimori',
+    rarity: 'Uncommon',
+    images: {
+      small: 'https://images.pokemontcg.io/base1/42.png',
+      large: 'https://images.pokemontcg.io/base1/42_hires.png',
+    },
+    tcgplayer: { marketPrice: 45.00 },
+    coinSellValue: 45000,
+    setId: 'base1',
+    setName: '1st Edition Shadowless (1999)',
+  },
+  {
+    id: 'base1-30-shadowless-ivysaur',
+    name: 'Ivysaur (1st Edition Shadowless #30)',
+    supertype: 'Pokémon',
+    subtypes: ['Stage 1'],
+    hp: '60',
+    types: ['Grass'],
+    number: '30/102',
+    artist: 'Ken Sugimori',
+    rarity: 'Uncommon',
+    images: {
+      small: 'https://images.pokemontcg.io/base1/30.png',
+      large: 'https://images.pokemontcg.io/base1/30_hires.png',
+    },
+    tcgplayer: { marketPrice: 40.00 },
+    coinSellValue: 40000,
+    setId: 'base1',
+    setName: '1st Edition Shadowless (1999)',
+  },
+];
+
+// 13. Neo Destiny 1st Edition Shining Grail Vault ($500 Pack - Up to $5,000 Payout)
+const CARDS_NEO_SHINING_VAULT: PokemonCard[] = [
+  {
+    id: 'neo4-107-1sted-grail',
+    name: 'Shining Charizard (1st Edition Secret Rare #107)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Shining'],
+    hp: '100',
+    types: ['Fire'],
+    number: '107/105',
+    artist: 'Hironobu Yoshida',
+    rarity: 'Secret Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/neo4/107.png',
+      large: 'https://images.pokemontcg.io/neo4/107_hires.png',
+    },
+    tcgplayer: { marketPrice: 5000.00 },
+    coinSellValue: 5000000,
+    setId: 'neo4',
+    setName: 'Neo Destiny 1st Edition (2002)',
+  },
+  {
+    id: 'neo4-113-1sted-grail',
+    name: 'Shining Tyranitar (1st Edition Secret Rare #113)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Shining'],
+    hp: '80',
+    types: ['Fighting'],
+    number: '113/105',
+    artist: 'Ken Sugimori',
+    rarity: 'Secret Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/neo4/113.png',
+      large: 'https://images.pokemontcg.io/neo4/113_hires.png',
+    },
+    tcgplayer: { marketPrice: 2400.00 },
+    coinSellValue: 2400000,
+    setId: 'neo4',
+    setName: 'Neo Destiny 1st Edition (2002)',
+  },
+  {
+    id: 'neo4-109-1sted-grail',
+    name: 'Shining Mewtwo (1st Edition Secret Rare #109)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Shining'],
+    hp: '70',
+    types: ['Psychic'],
+    number: '109/105',
+    artist: 'Ken Sugimori',
+    rarity: 'Secret Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/neo4/109.png',
+      large: 'https://images.pokemontcg.io/neo4/109_hires.png',
+    },
+    tcgplayer: { marketPrice: 2100.00 },
+    coinSellValue: 2100000,
+    setId: 'neo4',
+    setName: 'Neo Destiny 1st Edition (2002)',
+  },
+  {
+    id: 'neo4-111-1sted-grail',
+    name: 'Shining Raichu (1st Edition Secret Rare #111)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Shining'],
+    hp: '70',
+    types: ['Lightning'],
+    number: '111/105',
+    artist: 'Hironobu Yoshida',
+    rarity: 'Secret Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/neo4/111.png',
+      large: 'https://images.pokemontcg.io/neo4/111_hires.png',
+    },
+    tcgplayer: { marketPrice: 1900.00 },
+    coinSellValue: 1900000,
+    setId: 'neo4',
+    setName: 'Neo Destiny 1st Edition (2002)',
+  },
+  {
+    id: 'neo4-106-1sted-grail',
+    name: 'Shining Celebi (1st Edition Secret Rare #106)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Shining'],
+    hp: '50',
+    types: ['Grass'],
+    number: '106/105',
+    artist: 'Hironobu Yoshida',
+    rarity: 'Secret Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/neo4/107.png',
+      large: 'https://images.pokemontcg.io/neo4/107_hires.png',
+    },
+    tcgplayer: { marketPrice: 1600.00 },
+    coinSellValue: 1600000,
+    setId: 'neo4',
+    setName: 'Neo Destiny 1st Edition (2002)',
+  },
+  {
+    id: 'neo4-12-1sted-holo',
+    name: 'Light Arcanine (1st Edition Holo #12)',
+    supertype: 'Pokémon',
+    subtypes: ['Stage 1'],
+    hp: '100',
+    types: ['Fire'],
+    number: '12/105',
+    artist: 'Atsuko Nishida',
+    rarity: 'Rare Holo',
+    images: {
+      small: 'https://images.pokemontcg.io/neo4/12.png',
+      large: 'https://images.pokemontcg.io/neo4/12_hires.png',
+    },
+    tcgplayer: { marketPrice: 450.00 },
+    coinSellValue: 450000,
+    setId: 'neo4',
+    setName: 'Neo Destiny 1st Edition (2002)',
+  },
+  {
+    id: 'neo4-6-1sted-holo',
+    name: 'Dark Gengar (1st Edition Holo #6)',
+    supertype: 'Pokémon',
+    subtypes: ['Stage 2'],
+    hp: '70',
+    types: ['Psychic'],
+    number: '6/105',
+    artist: 'Aya Kusube',
+    rarity: 'Rare Holo',
+    images: {
+      small: 'https://images.pokemontcg.io/neo4/6.png',
+      large: 'https://images.pokemontcg.io/neo4/6_hires.png',
+    },
+    tcgplayer: { marketPrice: 350.00 },
+    coinSellValue: 350000,
+    setId: 'neo4',
+    setName: 'Neo Destiny 1st Edition (2002)',
+  },
+  {
+    id: 'neo4-48-1sted-mid',
+    name: 'Light Jolteon (1st Edition #48)',
+    supertype: 'Pokémon',
+    subtypes: ['Stage 1'],
+    hp: '70',
+    types: ['Lightning'],
+    number: '48/105',
+    artist: 'Atsuko Nishida',
+    rarity: 'Uncommon',
+    images: {
+      small: 'https://images.pokemontcg.io/neo4/48.png',
+      large: 'https://images.pokemontcg.io/neo4/48_hires.png',
+    },
+    tcgplayer: { marketPrice: 35.00 },
+    coinSellValue: 35000,
+    setId: 'neo4',
+    setName: 'Neo Destiny 1st Edition (2002)',
+  },
+  {
+    id: 'neo4-70-1sted-bulk',
+    name: 'Larvitar (1st Edition #70)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic'],
+    hp: '40',
+    types: ['Fighting'],
+    number: '70/105',
+    artist: 'Ken Sugimori',
+    rarity: 'Common',
+    images: {
+      small: 'https://images.pokemontcg.io/neo4/70.png',
+      large: 'https://images.pokemontcg.io/neo4/70_hires.png',
+    },
+    tcgplayer: { marketPrice: 15.00 },
+    coinSellValue: 15000,
+    setId: 'neo4',
+    setName: 'Neo Destiny 1st Edition (2002)',
+  },
+];
+
+// 14. Gold Star & EX Era Legendary Vault ($100 Pack - Up to $1,500 Payout)
+const CARDS_GOLD_STAR_LEGENDS: PokemonCard[] = [
+  {
+    id: 'ex9-106-goldstar-grail',
+    name: 'Latios Gold Star (EX Deoxys Holo #106)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Gold Star'],
+    hp: '80',
+    types: ['Colorless'],
+    number: '106/107',
+    artist: 'Masakazu Fukuda',
+    rarity: 'Secret Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/ex9/106.png',
+      large: 'https://images.pokemontcg.io/ex9/106_hires.png',
+    },
+    tcgplayer: { marketPrice: 1500.00 },
+    coinSellValue: 1500000,
+    setId: 'ex9',
+    setName: 'EX Deoxys (2005)',
+  },
+  {
+    id: 'ex9-105-goldstar-grail',
+    name: 'Latias Gold Star (EX Deoxys Holo #105)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Gold Star'],
+    hp: '80',
+    types: ['Colorless'],
+    number: '105/107',
+    artist: 'Masakazu Fukuda',
+    rarity: 'Secret Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/ex9/105.png',
+      large: 'https://images.pokemontcg.io/ex9/105_hires.png',
+    },
+    tcgplayer: { marketPrice: 1300.00 },
+    coinSellValue: 1300000,
+    setId: 'ex9',
+    setName: 'EX Deoxys (2005)',
+  },
+  {
+    id: 'ex15-101-goldstar-grail',
+    name: 'Mew Gold Star (EX Dragon Frontiers #101)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Gold Star'],
+    hp: '70',
+    types: ['Psychic'],
+    number: '101/101',
+    artist: 'Masakazu Fukuda',
+    rarity: 'Secret Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/ex15/101.png',
+      large: 'https://images.pokemontcg.io/ex15/101_hires.png',
+    },
+    tcgplayer: { marketPrice: 850.00 },
+    coinSellValue: 850000,
+    setId: 'ex15',
+    setName: 'EX Dragon Frontiers',
+  },
+  {
+    id: 'ex10-103-goldstar-mid',
+    name: 'Entei Gold Star (EX Unseen Forces #103)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Gold Star'],
+    hp: '80',
+    types: ['Fire'],
+    number: '103/115',
+    artist: 'Masakazu Fukuda',
+    rarity: 'Secret Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/ex10/103.png',
+      large: 'https://images.pokemontcg.io/ex10/103_hires.png',
+    },
+    tcgplayer: { marketPrice: 550.00 },
+    coinSellValue: 550000,
+    setId: 'ex10',
+    setName: 'EX Unseen Forces',
+  },
+  {
+    id: 'xyp-207-poncho-charizard',
+    name: 'Poncho-clad Pikachu Charizard (Special Box Promo #207/XY-P)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Promo'],
+    hp: '60',
+    types: ['Lightning'],
+    number: '207/XY-P',
+    artist: 'Kouki Saitou',
+    rarity: 'Special Illustration Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/xyp/XY207.png',
+      large: 'https://images.pokemontcg.io/xyp/XY207_hires.png',
+    },
+    tcgplayer: { marketPrice: 1600.00 },
+    coinSellValue: 1600000,
+    setId: 'xyp',
+    setName: 'XY Black Star Promos',
+  },
+  {
+    id: 'xy12-11-mid',
+    name: 'Charizard Holo (XY Evolutions #11)',
+    supertype: 'Pokémon',
+    subtypes: ['Stage 2'],
+    hp: '150',
+    types: ['Fire'],
+    number: '11/108',
+    artist: 'Mitsuhiro Arita',
+    rarity: 'Rare Holo',
+    images: {
+      small: 'https://images.pokemontcg.io/xy12/11.png',
+      large: 'https://images.pokemontcg.io/xy12/11_hires.png',
+    },
+    tcgplayer: { marketPrice: 48.00 },
+    coinSellValue: 48000,
+    setId: 'xy12',
+    setName: 'XY Evolutions',
+  },
+  {
+    id: 'ex9-bulk-treecko',
+    name: 'Treecko (EX Deoxys #76)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic'],
+    hp: '50',
+    types: ['Grass'],
+    number: '76/107',
+    artist: 'Midori Harada',
+    rarity: 'Common',
+    images: {
+      small: 'https://images.pokemontcg.io/ex7/109.png',
+      large: 'https://images.pokemontcg.io/ex7/109_hires.png',
+    },
+    tcgplayer: { marketPrice: 4.50 },
+    coinSellValue: 4500,
+    setId: 'ex9',
+    setName: 'EX Deoxys',
+  },
+  {
+    id: 'ex9-bulk-mudkip',
+    name: 'Mudkip (EX Deoxys #65)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic'],
+    hp: '50',
+    types: ['Water'],
+    number: '65/107',
+    artist: 'Atsuko Nishida',
+    rarity: 'Common',
+    images: {
+      small: 'https://images.pokemontcg.io/ex7/107.png',
+      large: 'https://images.pokemontcg.io/ex7/107_hires.png',
+    },
+    tcgplayer: { marketPrice: 4.00 },
+    coinSellValue: 4000,
+    setId: 'ex9',
+    setName: 'EX Deoxys',
+  },
+];
+
 export const BOOSTER_PACKS: BoosterPack[] = [
+  // --- WHALE GRAIL TIER ($500 - $2,000) ---
   {
-    id: 'sv-151',
-    name: 'Scarlet & Violet: 151',
-    setNumber: 'SV3.5',
-    series: 'Scarlet & Violet',
-    year: 2023,
-    description: 'Relive the original 151 Kanto legends. Hunt the $220.00 Charizard ex Special Illustration Rare & Kanto starter grails!',
-    costCoins: 15000, // Minimal pack cost: $15
+    id: 'apex-illustrator',
+    name: 'Apex CoroCoro Illustrator & World Trophy',
+    setNumber: 'APEX-01',
+    series: 'Apex Grails',
+    year: 1998,
+    description: 'The pinnacle of Pokémon collecting history! Contains mythical Japanese CoroCoro Illustrator & World Championship trophies.',
+    costCoins: 2000000, // $2,000.00
     cardCount: 5,
-    badge: 'Popular',
-    themeColor: '#e11d48',
-    accentGradient: 'from-rose-600 via-red-500 to-amber-500',
-    featuredPokemon: 'Charizard ex & Kanto Starters',
-    packCoverCardId: 'sv3pt5-183',
+    badge: '👑 $20,000 JACKPOT',
+    maxPayoutUsd: 20000.00,
+    tier: 'whale',
+    tierLabel: 'Whale Grail',
+    themeColor: '#eab308',
+    accentGradient: 'from-amber-400 via-yellow-500 to-amber-700',
+    featuredPokemon: 'Pikachu Illustrator & Trophy',
+    packCoverCardId: 'basep-illustrator-grail',
     topGrailCards: [
-      { name: 'Charizard ex SIR #199', rarity: 'Special Illustration Rare', marketValueUsd: 220.00, coinValue: 220000 },
-      { name: 'Blastoise ex SIR #200', rarity: 'Special Illustration Rare', marketValueUsd: 95.00, coinValue: 95000 },
-      { name: 'Venusaur ex SIR #198', rarity: 'Special Illustration Rare', marketValueUsd: 75.00, coinValue: 75000 },
+      { name: 'Pikachu Illustrator CoroCoro 1998', rarity: 'Secret Rare', marketValueUsd: 20000.00, coinValue: 20000000 },
+      { name: '1997 Trophy Pikachu No. 1 Trainer', rarity: 'Secret Rare', marketValueUsd: 12500.00, coinValue: 12500000 },
+      { name: '1998 Kangaskhan Parent/Child Trophy', rarity: 'Secret Rare', marketValueUsd: 8500.00, coinValue: 8500000 },
     ],
-    cardPool: CARDS_SV151,
+    cardPool: CARDS_APEX_WHALE,
   },
   {
-    id: 'paldea-evolved',
-    name: 'Paldea Evolved: Treasures',
-    setNumber: 'SV02',
-    series: 'Scarlet & Violet',
-    year: 2023,
-    description: 'The Treasures of Ruin awake! Hunt the iconic $145.00 Magikarp Illustration Rare and Iono SIR grail!',
-    costCoins: 16500, // $16.50
+    id: 'shadowless-holy-grail',
+    name: '1st Edition Shadowless 1999 Holy Grail',
+    setNumber: 'BASE1-SHD',
+    series: 'Vintage Classic',
+    year: 1999,
+    description: 'Pure 1st Edition Shadowless heavy pack. Hunt the mythic $10,000.00 PSA 10 Candidate Charizard Holo!',
+    costCoins: 1000000, // $1,000.00
     cardCount: 5,
-    badge: 'Trending',
-    themeColor: '#059669',
-    accentGradient: 'from-emerald-600 via-teal-500 to-cyan-500',
-    featuredPokemon: 'Magikarp & Iono',
-    packCoverCardId: 'sv2-203-grail',
+    badge: '🔥 $10,000 JACKPOT',
+    maxPayoutUsd: 10000.00,
+    tier: 'whale',
+    tierLabel: 'Whale Grail',
+    themeColor: '#ef4444',
+    accentGradient: 'from-rose-600 via-red-600 to-amber-600',
+    featuredPokemon: 'Shadowless 1st Ed Charizard',
+    packCoverCardId: 'base1-4-psa10-grail',
     topGrailCards: [
-      { name: 'Magikarp Illustration Rare #203', rarity: 'Special Illustration Rare', marketValueUsd: 145.00, coinValue: 145000 },
-      { name: 'Iono SIR #269', rarity: 'Special Illustration Rare', marketValueUsd: 110.00, coinValue: 110000 },
-      { name: 'Tyranitar IR #222', rarity: 'Special Illustration Rare', marketValueUsd: 45.00, coinValue: 45000 },
+      { name: 'Charizard 1st Ed Shadowless PSA 10', rarity: 'Rare Holo', marketValueUsd: 10000.00, coinValue: 10000000 },
+      { name: 'Blastoise 1st Ed Shadowless Holo #2', rarity: 'Rare Holo', marketValueUsd: 3500.00, coinValue: 3500000 },
+      { name: 'Venusaur 1st Ed Shadowless Holo #15', rarity: 'Rare Holo', marketValueUsd: 2500.00, coinValue: 2500000 },
     ],
-    cardPool: CARDS_PALDEA_EVOLVED,
+    cardPool: CARDS_SHADOWLESS_HOLY_GRAIL,
   },
   {
-    id: 'prismatic-evolutions',
-    name: 'Prismatic Evolutions',
-    setNumber: 'SV8.5',
-    series: 'Scarlet & Violet',
-    year: 2025,
-    description: 'Prismatic & Surging Sparks pack with dynamic hits and the $320.00 Pikachu ex Special Illustration Rare!',
-    costCoins: 20000, // $20
+    id: 'neo-shining-vault',
+    name: 'Neo Destiny 1st Edition Shining Grail Vault',
+    setNumber: 'NEO4-1ST',
+    series: 'Vintage Classic',
+    year: 2002,
+    description: 'Original sealed 1st Edition Neo Destiny heavy pack. Hunt the legendary $5,000.00 Shining Charizard!',
+    costCoins: 500000, // $500.00
     cardCount: 5,
-    badge: 'New Release',
-    themeColor: '#06b6d4',
-    accentGradient: 'from-cyan-500 via-teal-500 to-blue-600',
-    featuredPokemon: 'Pikachu ex & Eevees',
-    packCoverCardId: 'sv8pt5-44',
-    topGrailCards: [
-      { name: 'Pikachu ex SIR #252', rarity: 'Special Illustration Rare', marketValueUsd: 320.00, coinValue: 320000 },
-      { name: 'Latias ex SIR #239', rarity: 'Special Illustration Rare', marketValueUsd: 170.00, coinValue: 170000 },
-      { name: 'Milotic ex SIR #237', rarity: 'Special Illustration Rare', marketValueUsd: 85.00, coinValue: 85000 },
-    ],
-    cardPool: CARDS_PRISMATIC,
-  },
-  {
-    id: 'crown-zenith',
-    name: 'Crown Zenith: Galarian Gallery',
-    setNumber: 'SWSH12.5',
-    series: 'Sword & Shield',
-    year: 2023,
-    description: 'Galarian Gallery booster pack with dynamic fun odds and the $160.00 Gold Secret Giratina VSTAR grail!',
-    costCoins: 18000, // $18
-    cardCount: 5,
-    badge: 'Galarian Pack',
+    badge: '💎 $5,000 JACKPOT',
+    maxPayoutUsd: 5000.00,
+    tier: 'whale',
+    tierLabel: 'Whale Grail',
     themeColor: '#d97706',
-    accentGradient: 'from-amber-600 via-yellow-500 to-blue-600',
-    featuredPokemon: 'Giratina VSTAR & Zacian',
-    packCoverCardId: 'swsh12pt5-20',
+    accentGradient: 'from-amber-600 via-orange-600 to-yellow-500',
+    featuredPokemon: 'Shining Charizard 1st Ed',
+    packCoverCardId: 'neo4-107-1sted-grail',
     topGrailCards: [
-      { name: 'Giratina VSTAR Gold #GG70', rarity: 'Secret Rare', marketValueUsd: 160.00, coinValue: 160000 },
-      { name: 'Arceus VSTAR Gold #GG69', rarity: 'Secret Rare', marketValueUsd: 115.00, coinValue: 115000 },
-      { name: 'Mewtwo VSTAR #GG44', rarity: 'Ultra Rare', marketValueUsd: 90.00, coinValue: 90000 },
+      { name: 'Shining Charizard 1st Ed #107', rarity: 'Secret Rare', marketValueUsd: 5000.00, coinValue: 5000000 },
+      { name: 'Shining Tyranitar 1st Ed #113', rarity: 'Secret Rare', marketValueUsd: 2400.00, coinValue: 2400000 },
+      { name: 'Shining Mewtwo 1st Ed #109', rarity: 'Secret Rare', marketValueUsd: 2100.00, coinValue: 2100000 },
     ],
-    cardPool: CARDS_CROWN_ZENITH,
+    cardPool: CARDS_NEO_SHINING_VAULT,
   },
+
+  // --- HIGH ROLLER TIER ($100 - $250) ---
+  {
+    id: 'gold-star-legends',
+    name: 'Gold Star & EX Era Legendary Vault',
+    setNumber: 'EX-GOLD',
+    series: 'Gold Star Era',
+    year: 2005,
+    description: 'Hunt the most famous Gold Stars in Pokémon TCG history: Latios & Latias Gold Star, Mew Gold Star, and Poncho Charizard!',
+    costCoins: 100000, // $100.00
+    cardCount: 5,
+    badge: '⭐ $1,500 GRAIL',
+    maxPayoutUsd: 1600.00,
+    tier: 'high_roller',
+    tierLabel: 'High Roller',
+    themeColor: '#8b5cf6',
+    accentGradient: 'from-purple-600 via-indigo-600 to-cyan-500',
+    featuredPokemon: 'Latios Gold Star & Poncho',
+    packCoverCardId: 'ex9-106-goldstar-grail',
+    topGrailCards: [
+      { name: 'Poncho Pikachu Charizard #207', rarity: 'Special Illustration Rare', marketValueUsd: 1600.00, coinValue: 1600000 },
+      { name: 'Latios Gold Star EX Deoxys #106', rarity: 'Secret Rare', marketValueUsd: 1500.00, coinValue: 1500000 },
+      { name: 'Latias Gold Star EX Deoxys #105', rarity: 'Secret Rare', marketValueUsd: 1300.00, coinValue: 1300000 },
+    ],
+    cardPool: CARDS_GOLD_STAR_LEGENDS,
+  },
+
+  // --- STANDARD POPULAR PACKS ($15 - $25) ---
   {
     id: 'evolving-skies',
     name: 'Sword & Shield: Evolving Skies',
@@ -3337,9 +4245,12 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     series: 'Sword & Shield',
     year: 2021,
     description: 'The Holy Grail of modern Pokémon packs! Hunt the legendary $350.00 Umbreon VMAX Moonbreon & $290 Rayquaza VMAX!',
-    costCoins: 25000, // $25
+    costCoins: 25000, // $25.00
     cardCount: 5,
     badge: '$350 Grail',
+    maxPayoutUsd: 350.00,
+    tier: 'standard',
+    tierLabel: 'Standard Pack',
     themeColor: '#7c3aed',
     accentGradient: 'from-indigo-600 via-purple-600 to-pink-500',
     featuredPokemon: 'Moonbreon & Rayquaza',
@@ -3352,36 +4263,18 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     cardPool: CARDS_EVOLVING_SKIES,
   },
   {
-    id: 'lost-origin',
-    name: 'Lost Origin: Netherworld',
-    setNumber: 'SWSH11',
-    series: 'Sword & Shield',
-    year: 2022,
-    description: 'Plunge into the Lost Zone. Hunt the sinister $280.00 Giratina V Alternate Art & Aerodactyl V alt grail!',
-    costCoins: 17500, // $17.50
-    cardCount: 5,
-    badge: 'Lost Zone',
-    themeColor: '#581c87',
-    accentGradient: 'from-purple-900 via-fuchsia-700 to-indigo-800',
-    featuredPokemon: 'Giratina V & Aerodactyl',
-    packCoverCardId: 'swsh11-186-grail',
-    topGrailCards: [
-      { name: 'Giratina V Alt Art #186', rarity: 'Ultra Rare', marketValueUsd: 280.00, coinValue: 280000 },
-      { name: 'Aerodactyl V Alt Art #180', rarity: 'Ultra Rare', marketValueUsd: 120.00, coinValue: 120000 },
-      { name: 'Pikachu VMAX Gold TG29', rarity: 'Secret Rare', marketValueUsd: 65.00, coinValue: 65000 },
-    ],
-    cardPool: CARDS_LOST_ORIGIN,
-  },
-  {
     id: 'hidden-fates',
     name: 'Hidden Fates: Shiny Vault',
     setNumber: 'SM11.5',
     series: 'Sun & Moon',
     year: 2019,
     description: 'The collector obsession of the Sun & Moon era! Hunt the $350.00 Shiny Charizard GX & Shiny Umbreon GX!',
-    costCoins: 25000, // $25
+    costCoins: 25000, // $25.00
     cardCount: 5,
     badge: '$350 Shiny',
+    maxPayoutUsd: 350.00,
+    tier: 'standard',
+    tierLabel: 'Standard Pack',
     themeColor: '#312e81',
     accentGradient: 'from-indigo-900 via-violet-800 to-amber-500',
     featuredPokemon: 'Shiny Charizard GX',
@@ -3403,6 +4296,9 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     costCoins: 22500, // $22.50
     cardCount: 5,
     badge: '$350 Vintage',
+    maxPayoutUsd: 350.00,
+    tier: 'standard',
+    tierLabel: 'Standard Pack',
     themeColor: '#10b981',
     accentGradient: 'from-emerald-600 via-green-500 to-teal-700',
     featuredPokemon: 'Charizard 1st Edition',
@@ -3415,15 +4311,114 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     cardPool: CARDS_BASE_SET,
   },
   {
+    id: 'prismatic-evolutions',
+    name: 'Prismatic Evolutions',
+    setNumber: 'SV8.5',
+    series: 'Scarlet & Violet',
+    year: 2025,
+    description: 'Prismatic & Surging Sparks pack with dynamic hits and the $320.00 Pikachu ex Special Illustration Rare!',
+    costCoins: 20000, // $20.00
+    cardCount: 5,
+    badge: 'New Release',
+    maxPayoutUsd: 320.00,
+    tier: 'standard',
+    tierLabel: 'Standard Pack',
+    themeColor: '#06b6d4',
+    accentGradient: 'from-cyan-500 via-teal-500 to-blue-600',
+    featuredPokemon: 'Pikachu ex & Eevees',
+    packCoverCardId: 'sv8pt5-44',
+    topGrailCards: [
+      { name: 'Pikachu ex SIR #252', rarity: 'Special Illustration Rare', marketValueUsd: 320.00, coinValue: 320000 },
+      { name: 'Latias ex SIR #239', rarity: 'Special Illustration Rare', marketValueUsd: 170.00, coinValue: 170000 },
+      { name: 'Milotic ex SIR #237', rarity: 'Special Illustration Rare', marketValueUsd: 85.00, coinValue: 85000 },
+    ],
+    cardPool: CARDS_PRISMATIC,
+  },
+  {
+    id: 'crown-zenith',
+    name: 'Crown Zenith: Galarian Gallery',
+    setNumber: 'SWSH12.5',
+    series: 'Sword & Shield',
+    year: 2023,
+    description: 'Galarian Gallery booster pack with dynamic fun odds and the $160.00 Gold Secret Giratina VSTAR grail!',
+    costCoins: 18000, // $18.00
+    cardCount: 5,
+    badge: 'Galarian Pack',
+    maxPayoutUsd: 160.00,
+    tier: 'standard',
+    tierLabel: 'Standard Pack',
+    themeColor: '#d97706',
+    accentGradient: 'from-amber-600 via-yellow-500 to-blue-600',
+    featuredPokemon: 'Giratina VSTAR & Zacian',
+    packCoverCardId: 'swsh12pt5-20',
+    topGrailCards: [
+      { name: 'Giratina VSTAR Gold #GG70', rarity: 'Secret Rare', marketValueUsd: 160.00, coinValue: 160000 },
+      { name: 'Arceus VSTAR Gold #GG69', rarity: 'Secret Rare', marketValueUsd: 115.00, coinValue: 115000 },
+      { name: 'Mewtwo VSTAR #GG44', rarity: 'Ultra Rare', marketValueUsd: 90.00, coinValue: 90000 },
+    ],
+    cardPool: CARDS_CROWN_ZENITH,
+  },
+  {
+    id: 'lost-origin',
+    name: 'Lost Origin: Netherworld',
+    setNumber: 'SWSH11',
+    series: 'Sword & Shield',
+    year: 2022,
+    description: 'Plunge into the Lost Zone. Hunt the sinister $280.00 Giratina V Alternate Art & Aerodactyl V alt grail!',
+    costCoins: 17500, // $17.50
+    cardCount: 5,
+    badge: 'Lost Zone',
+    maxPayoutUsd: 280.00,
+    tier: 'standard',
+    tierLabel: 'Standard Pack',
+    themeColor: '#581c87',
+    accentGradient: 'from-purple-900 via-fuchsia-700 to-indigo-800',
+    featuredPokemon: 'Giratina V & Aerodactyl',
+    packCoverCardId: 'swsh11-186-grail',
+    topGrailCards: [
+      { name: 'Giratina V Alt Art #186', rarity: 'Ultra Rare', marketValueUsd: 280.00, coinValue: 280000 },
+      { name: 'Aerodactyl V Alt Art #180', rarity: 'Ultra Rare', marketValueUsd: 120.00, coinValue: 120000 },
+      { name: 'Pikachu VMAX Gold TG29', rarity: 'Secret Rare', marketValueUsd: 65.00, coinValue: 65000 },
+    ],
+    cardPool: CARDS_LOST_ORIGIN,
+  },
+  {
+    id: 'paldea-evolved',
+    name: 'Paldea Evolved: Treasures',
+    setNumber: 'SV02',
+    series: 'Scarlet & Violet',
+    year: 2023,
+    description: 'The Treasures of Ruin awake! Hunt the iconic $145.00 Magikarp Illustration Rare and Iono SIR grail!',
+    costCoins: 16500, // $16.50
+    cardCount: 5,
+    badge: 'Trending',
+    maxPayoutUsd: 145.00,
+    tier: 'standard',
+    tierLabel: 'Standard Pack',
+    themeColor: '#059669',
+    accentGradient: 'from-emerald-600 via-teal-500 to-cyan-500',
+    featuredPokemon: 'Magikarp & Iono',
+    packCoverCardId: 'sv2-203-grail',
+    topGrailCards: [
+      { name: 'Magikarp Illustration Rare #203', rarity: 'Special Illustration Rare', marketValueUsd: 145.00, coinValue: 145000 },
+      { name: 'Iono SIR #269', rarity: 'Special Illustration Rare', marketValueUsd: 110.00, coinValue: 110000 },
+      { name: 'Tyranitar IR #222', rarity: 'Special Illustration Rare', marketValueUsd: 45.00, coinValue: 45000 },
+    ],
+    cardPool: CARDS_PALDEA_EVOLVED,
+  },
+  {
     id: 'team-rocket',
     name: 'Team Rocket 2000: Dark Legacy',
     setNumber: 'TR00',
     series: 'Vintage Classic',
     year: 2000,
     description: 'Join the villains with the corrupt Dark Pokémon. Hunt the legendary $260.00 Dark Charizard & Dark Blastoise!',
-    costCoins: 16000, // $16
+    costCoins: 16000, // $16.00
     cardCount: 5,
     badge: 'Villain Legacy',
+    maxPayoutUsd: 260.00,
+    tier: 'standard',
+    tierLabel: 'Standard Pack',
     themeColor: '#475569',
     accentGradient: 'from-slate-800 via-red-950 to-slate-900',
     featuredPokemon: 'Dark Charizard & Dark Blastoise',
@@ -3436,15 +4431,42 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     cardPool: CARDS_TEAM_ROCKET,
   },
   {
+    id: 'sv-151',
+    name: 'Scarlet & Violet: 151',
+    setNumber: 'SV3.5',
+    series: 'Scarlet & Violet',
+    year: 2023,
+    description: 'Relive the original 151 Kanto legends. Hunt the $220.00 Charizard ex Special Illustration Rare & Kanto starter grails!',
+    costCoins: 15000, // $15.00
+    cardCount: 5,
+    badge: 'Popular',
+    maxPayoutUsd: 220.00,
+    tier: 'standard',
+    tierLabel: 'Standard Pack',
+    themeColor: '#e11d48',
+    accentGradient: 'from-rose-600 via-red-500 to-amber-500',
+    featuredPokemon: 'Charizard ex & Kanto Starters',
+    packCoverCardId: 'sv3pt5-183',
+    topGrailCards: [
+      { name: 'Charizard ex SIR #199', rarity: 'Special Illustration Rare', marketValueUsd: 220.00, coinValue: 220000 },
+      { name: 'Blastoise ex SIR #200', rarity: 'Special Illustration Rare', marketValueUsd: 95.00, coinValue: 95000 },
+      { name: 'Venusaur ex SIR #198', rarity: 'Special Illustration Rare', marketValueUsd: 75.00, coinValue: 75000 },
+    ],
+    cardPool: CARDS_SV151,
+  },
+  {
     id: 'neo-destiny',
     name: 'Neo Destiny: Shining Legends',
     setNumber: 'NEO4',
     series: 'Vintage Classic',
     year: 2002,
     description: 'The golden zenith of the vintage Neo era! Hunt the elusive $350.00 Shining Charizard & Shining Tyranitar!',
-    costCoins: 24000, // $24
+    costCoins: 24000, // $24.00
     cardCount: 5,
     badge: '$350 Shining',
+    maxPayoutUsd: 350.00,
+    tier: 'standard',
+    tierLabel: 'Standard Pack',
     themeColor: '#b45309',
     accentGradient: 'from-amber-700 via-yellow-600 to-rose-700',
     featuredPokemon: 'Shining Charizard',
@@ -3459,19 +4481,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
 ];
 
 /**
- * Authoritative Lifetime Card Counter and Drop Rate Engine:
- * - Highest card ever pullable: $350.00 max (Moonbreon, 1st Edition Charizard, Pikachu ex SIR).
- * - Dynamic Fun Odds Progression with Heavy House Retention Margin (~92%):
- *   - Slot 1-3: Standard bulk commons ($0.10 - $0.35).
- *   - Slot 4 (Reverse Holo / Foil Wildcard): 70% mid-bulk, 24% exciting holo, 6% double rare.
- *   - Slot 5 (The Climax Hit Slot):
- *     - ~68% Regular Rare / Standard Holo ($0.60 - $2.49)
- *     - ~22% Exciting Holo / Double Rare ($2.50 - $9.00) [Frequent Dopamine Hit!]
- *     - ~7.0% Ultra Rare / Full Art ($10.00 - $39.00)
- *     - ~2.4% Secret Rare / Special Illustration Rare ($40.00 - $150.00)
- *     - ~0.6% to 0.1% The Legendary $350 Grail Jackpot (Moonbreon / 1st Ed Charizard)!
- * - Guarantees players experience frequent shiny hits, while mathematical expected sellback
- *   retains ~92% in the house's favor.
+ * Authoritative Lifetime Card Counter and Drop Rate Engine
  */
 let lifetimeCardsPulled = 0;
 try {
@@ -3486,34 +4496,24 @@ export function getLifetimeCardsPulled(): number {
 
 export function simulatePackRip(pack: BoosterPack): PokemonCard[] {
   const settings = getAdminSettings();
-  const maxPullValue = settings.maxPullValueUsd || 350.0;
+  const maxPullValue = settings.maxPullValueUsd || 20000.0;
   const oddsInterval = Math.max(50, settings.topHitCardOdds || 1000);
 
   const pool = pack.cardPool;
   if (!pool || pool.length === 0) return [];
 
-  // Strictly filter pool to cards within the dynamic max pull cap ($350.00)
+  // Strictly filter pool to cards within the dynamic max pull cap ($20,000.00)
   const safePool = pool.filter((c) => (c.tcgplayer?.marketPrice || 0) <= maxPullValue);
+  const sorted = [...safePool].sort((a, b) => (a.tcgplayer?.marketPrice || 0) - (b.tcgplayer?.marketPrice || 0));
 
-  // Categorize pool into exciting tiered bands
-  const tierCommonBulk = safePool.filter(
-    (c) => (c.tcgplayer?.marketPrice || 0) <= 0.60 || c.rarity === 'Common'
-  );
-  const tierMidBulk = safePool.filter(
-    (c) => (c.tcgplayer?.marketPrice || 0) > 0.60 && (c.tcgplayer?.marketPrice || 0) <= 2.00
-  );
-  const tierMidHolos = safePool.filter(
-    (c) => (c.tcgplayer?.marketPrice || 0) > 2.00 && (c.tcgplayer?.marketPrice || 0) <= 9.00
-  );
-  const tierUltraRares = safePool.filter(
-    (c) => (c.tcgplayer?.marketPrice || 0) > 9.00 && (c.tcgplayer?.marketPrice || 0) <= 39.00
-  );
-  const tierSecretRares = safePool.filter(
-    (c) => (c.tcgplayer?.marketPrice || 0) > 39.00 && (c.tcgplayer?.marketPrice || 0) <= 150.00
-  );
-  const tierGrailHits = safePool.filter(
-    (c) => (c.tcgplayer?.marketPrice || 0) > 150.00 && (c.tcgplayer?.marketPrice || 0) <= maxPullValue
-  );
+  // Dynamic percentile-based tiering based on each pack's unique economy
+  const n = sorted.length;
+  const tierCommonBulk = sorted.slice(0, Math.max(1, Math.floor(n * 0.45)));
+  const tierMidBulk = sorted.slice(Math.floor(n * 0.25), Math.floor(n * 0.65));
+  const tierMidHolos = sorted.slice(Math.floor(n * 0.50), Math.floor(n * 0.82));
+  const tierUltraRares = sorted.slice(Math.floor(n * 0.75), Math.floor(n * 0.92));
+  const tierSecretRares = sorted.slice(Math.floor(n * 0.88), Math.floor(n * 0.97));
+  const tierGrailHits = sorted.slice(Math.max(0, Math.floor(n * 0.94))); // Top Apex Hits (e.g. $20k Illustrator / $10k Charizard)
 
   // Safe fallbacks in case a pack pool has sparse tiers
   const pickFrom = (arr: PokemonCard[], fallback: PokemonCard[] = safePool): PokemonCard => {
@@ -3534,13 +4534,10 @@ export function simulatePackRip(pack: BoosterPack): PokemonCard[] {
     lifetimeCardsPulled++;
     const foilRoll = Math.random() * 100;
     if (foilRoll < 6 && tierMidHolos.length > 0) {
-      // 6% Double Rare / Exciting Hit in Slot 4
       result.push(pickFrom(tierMidHolos));
     } else if (foilRoll < 30 && tierMidHolos.length > 0) {
-      // 24% Shiny Holo Foil in Slot 4
       result.push(pickFrom(tierMidHolos));
     } else {
-      // 70% Uncommon Mid Bulk
       result.push(pickFrom(tierMidBulk, tierCommonBulk));
     }
   }
@@ -3551,28 +4548,27 @@ export function simulatePackRip(pack: BoosterPack): PokemonCard[] {
     const isGuaranteedJackpot = lifetimeCardsPulled % oddsInterval === 0;
     const hitRoll = Math.random() * 1000; // 0 to 1000 roll
 
-    if ((isGuaranteedJackpot || hitRoll < 1) && tierGrailHits.length > 0) {
-      // 0.1% (or guaranteed interval): The Legendary $350 Jackpot Grail!
+    if ((isGuaranteedJackpot || hitRoll < 1.2) && tierGrailHits.length > 0) {
+      // 0.12% or guaranteed interval: The Apex Grail Jackpot (Up to $20,000)!
       result.push(pickFrom(tierGrailHits));
     } else if (hitRoll < 8 && tierGrailHits.length > 0) {
-      // ~0.7%: High Grail Hit ($150 - $350)
+      // ~0.7%: High Grail Hit
       result.push(pickFrom(tierGrailHits));
-    } else if (hitRoll < 32 && tierSecretRares.length > 0) {
-      // ~2.4%: Secret Rare / Special Illustration Rare ($40 - $150)
+    } else if (hitRoll < 35 && tierSecretRares.length > 0) {
+      // ~2.7%: Secret Rare / Special Illustration Rare
       result.push(pickFrom(tierSecretRares));
-    } else if (hitRoll < 102 && tierUltraRares.length > 0) {
-      // ~7.0%: Ultra Rare / Full Art ($10 - $39)
+    } else if (hitRoll < 110 && tierUltraRares.length > 0) {
+      // ~7.5%: Ultra Rare / Full Art
       result.push(pickFrom(tierUltraRares));
-    } else if (hitRoll < 322 && tierMidHolos.length > 0) {
-      // ~22.0%: Exciting Holo / Double Rare ($2.50 - $9.00)
+    } else if (hitRoll < 340 && tierMidHolos.length > 0) {
+      // ~23%: Exciting Holo / Double Rare Hit
       result.push(pickFrom(tierMidHolos));
     } else {
-      // ~67.8%: Standard Rare / Holo Bulk ($0.60 - $2.00)
+      // ~66%: Standard Rare / Bulk
       result.push(pickFrom(tierMidBulk, tierCommonBulk));
     }
   }
 
-  // For any additional slots if cardCount > 5
   while (result.length < pack.cardCount) {
     lifetimeCardsPulled++;
     result.push(pickFrom(tierCommonBulk));

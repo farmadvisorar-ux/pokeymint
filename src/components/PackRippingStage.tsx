@@ -391,12 +391,20 @@ export const PackRippingStage: React.FC<PackRippingStageProps> = ({
 
                   {/* Pack Header */}
                   <div className="relative z-20 text-center pt-8">
-                    <span className="text-[11px] font-black uppercase tracking-widest text-white/90 drop-shadow">
-                      POKÉMON TRADING CARD GAME
-                    </span>
-                    <h3 className="text-lg font-black text-amber-200 drop-shadow uppercase">
-                      {pack.series}
-                    </h3>
+                    {pack.maxPayoutUsd && (
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 mb-2 rounded-full bg-amber-400 text-slate-950 font-black text-[10px] tracking-wider uppercase shadow-lg shadow-amber-500/30 animate-pulse">
+                        <Sparkles className="w-3 h-3 fill-current" />
+                        <span>PAYS OUT UP TO ${pack.maxPayoutUsd.toLocaleString()} USD</span>
+                      </div>
+                    )}
+                    <div>
+                      <span className="text-[11px] font-black uppercase tracking-widest text-white/90 drop-shadow">
+                        POKÉMON TRADING CARD GAME
+                      </span>
+                      <h3 className="text-lg font-black text-amber-200 drop-shadow uppercase">
+                        {pack.name}
+                      </h3>
+                    </div>
                   </div>
 
                   {/* Featured Pokemon Preview on Pack */}

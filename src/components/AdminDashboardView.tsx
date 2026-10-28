@@ -170,7 +170,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       minPackCostCoins: Math.max(15000, Number(settings.minPackCostCoins) || 15000),
       minDepositUsd: Math.max(25.0, Number(settings.minDepositUsd) || 25.0),
       houseProfitMarginPercent: Math.min(99, Math.max(80, Number(settings.houseProfitMarginPercent) || 92)),
-      maxPullValueUsd: Math.min(1000.0, Math.max(5.0, Number(settings.maxPullValueUsd) || 350.0)),
+      maxPullValueUsd: Math.min(25000.0, Math.max(5.0, Number(settings.maxPullValueUsd) || 20000.0)),
       topHitCardOdds: Math.max(50, Number(settings.topHitCardOdds) || 1000),
       coinsPerDollar: 1000,
     };
@@ -637,10 +637,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 <input
                   type="number"
                   min="5"
-                  max="1000"
-                  step="5"
+                  max="25000"
+                  step="50"
                   value={settings.maxPullValueUsd}
-                  onChange={(e) => setSettings({ ...settings, maxPullValueUsd: parseFloat(e.target.value) || 350.0 })}
+                  onChange={(e) => setSettings({ ...settings, maxPullValueUsd: parseFloat(e.target.value) || 20000.0 })}
                   className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3.5 py-2 text-white font-mono focus:outline-none focus:border-amber-400 text-sm"
                 />
                 <p className="text-xs text-slate-400">

@@ -117,7 +117,9 @@ export function calculateDepositCoins(amountUsd: number): { baseCoins: number; b
   const baseCoins = Math.round(amountUsd * settings.coinsPerDollar);
   let bonusPercent = 0;
 
-  if (amountUsd >= 500) bonusPercent = 0.20;
+  if (amountUsd >= 2000) bonusPercent = 0.30;
+  else if (amountUsd >= 1000) bonusPercent = 0.25;
+  else if (amountUsd >= 500) bonusPercent = 0.20;
   else if (amountUsd >= 250) bonusPercent = 0.14;
   else if (amountUsd >= 100) bonusPercent = 0.10;
   else if (amountUsd >= 50) bonusPercent = 0.05;

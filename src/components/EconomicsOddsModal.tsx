@@ -87,9 +87,9 @@ export const EconomicsOddsModal: React.FC<EconomicsOddsModalProps> = ({
             <div className="flex items-center justify-between font-bold text-sm text-white px-1">
               <span className="flex items-center gap-1.5">
                 <PieChart className="w-4 h-4 text-emerald-400" />
-                Enhanced Dynamic Odds & $350.00 Peak Grail Ceiling
+                Dynamic Multi-Tier Odds & Up to $20,000.00 Peak Grail Jackpot
               </span>
-              <span className="text-[11px] text-amber-400 font-mono font-bold">Up to $350.00 Moonbreon / Charizard</span>
+              <span className="text-[11px] text-amber-400 font-mono font-bold">Packs up to $2,000 · Payouts to $20,000</span>
             </div>
 
             <div className="border border-slate-800 rounded-xl overflow-hidden bg-slate-950/70">
@@ -108,47 +108,47 @@ export const EconomicsOddsModal: React.FC<EconomicsOddsModalProps> = ({
                       Standard Bulk (Common / Basic)
                     </td>
                     <td className="py-2.5 px-3 text-white font-bold">~68.0%</td>
-                    <td className="py-2.5 px-3 text-slate-400">$0.10 - $0.40</td>
-                    <td className="py-2.5 px-3 text-amber-400">100 - 200 Coins</td>
+                    <td className="py-2.5 px-3 text-slate-400">$0.10 - $35.00</td>
+                    <td className="py-2.5 px-3 text-amber-400">100 - 35,000 Coins</td>
                   </tr>
                   <tr>
                     <td className="py-2.5 px-3 font-sans font-medium text-sky-300">
                       Exciting Holo / Double Rare (ex / Foil)
                     </td>
                     <td className="py-2.5 px-3 text-white font-bold">~22.0% (1 in ~4.5 rips)</td>
-                    <td className="py-2.5 px-3 text-slate-300">$2.50 - $9.00</td>
-                    <td className="py-2.5 px-3 text-amber-400">1,200 - 4,500 Coins</td>
+                    <td className="py-2.5 px-3 text-slate-300">$2.50 - $140.00</td>
+                    <td className="py-2.5 px-3 text-amber-400">1,200 - 140,000 Coins</td>
                   </tr>
                   <tr>
                     <td className="py-2.5 px-3 font-sans font-medium text-indigo-300">
-                      Ultra Rare / Full Art (ex / V / VSTAR)
+                      Ultra Rare / Full Art (ex / V / Gold Star)
                     </td>
                     <td className="py-2.5 px-3 text-white font-bold">~7.0% (1 in ~14 rips)</td>
-                    <td className="py-2.5 px-3 text-indigo-300">$10.00 - $39.00</td>
-                    <td className="py-2.5 px-3 text-amber-400">8,000 - 25,000 Coins</td>
+                    <td className="py-2.5 px-3 text-indigo-300">$10.00 - $850.00</td>
+                    <td className="py-2.5 px-3 text-amber-400">8,000 - 850,000 Coins</td>
                   </tr>
                   <tr>
                     <td className="py-2.5 px-3 font-sans font-medium text-purple-300">
-                      Secret Rare / Special Illustration Rare (SIR)
+                      Secret Rare / High-Roller Grails
                     </td>
-                    <td className="py-2.5 px-3 text-white font-bold">~2.4% (1 in ~40 rips)</td>
-                    <td className="py-2.5 px-3 text-purple-300">$40.00 - $150.00</td>
-                    <td className="py-2.5 px-3 text-amber-400">35,000 - 100,000 Coins</td>
+                    <td className="py-2.5 px-3 text-white font-bold">~2.7% (1 in ~37 rips)</td>
+                    <td className="py-2.5 px-3 text-purple-300">$40.00 - $3,500.00</td>
+                    <td className="py-2.5 px-3 text-amber-400">35,000 - 3,500,000 Coins</td>
                   </tr>
                   <tr className="bg-amber-950/30">
                     <td className="py-2.5 px-3 font-sans font-bold text-amber-300 flex items-center gap-1">
                       <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                      <span>Legendary Grail Jackpot (Moonbreon / 1st Ed Charizard)</span>
+                      <span>Apex Grail Jackpots (Pikachu Illustrator / 1st Ed Charizard)</span>
                     </td>
-                    <td className="py-2.5 px-3 text-amber-300 font-bold">~0.6% - 0.1% (1 in 1,000 Max)</td>
-                    <td className="py-2.5 px-3 text-amber-300 font-bold">Peak $350.00 Grail</td>
-                    <td className="py-2.5 px-3 text-amber-300 font-bold">150,000 - 350,000 Coins</td>
+                    <td className="py-2.5 px-3 text-amber-300 font-bold">~0.7% - 0.12%</td>
+                    <td className="py-2.5 px-3 text-amber-300 font-bold">Peak $20,000.00</td>
+                    <td className="py-2.5 px-3 text-amber-300 font-bold">Up to 20,000,000 Coins</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <p className="text-[10px] text-slate-500 italic px-1">
-              * Minimal pack cost: $15.00 (15,000 Coins). Minimal deposit: $25.00 (25,000 Coins). Rate: 1,000 Coins / $1.00 USD. Peak pull: $350.00.
+              * Packs from $15.00 to $2,000.00. Minimal deposit: $25.00 (25,000 Coins). Rate: 1,000 Coins / $1.00 USD. Peak pull: $20,000.00.
             </p>
           </div>
 
