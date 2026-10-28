@@ -33,6 +33,7 @@ import {
   AuditLedgerEntry,
   UserProfile,
   PaymentGatewaySettings,
+  CryptoGatewaySettings,
   StripeInvoice,
 } from '../types/pokemon';
 import {
@@ -47,6 +48,8 @@ import {
   revokeAdminSession,
   getPaymentGatewaySettings,
   savePaymentGatewaySettings,
+  getCryptoGatewaySettings,
+  saveCryptoGatewaySettings,
   testGatewayHandshake,
 } from '../services/adminService';
 import { getStripeInvoices } from '../services/paymentService';
@@ -71,13 +74,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const [ledgerFilter, setLedgerFilter] = useState<'all' | 'deposit' | 'pack_rip' | 'sellback' | 'admin_grant'>('all');
   const [ledgerSearch, setLedgerSearch] = useState<string>('');
 
-  // Payment Gateway Settings State
+  // Payment & Crypto Gateway Settings State
   const [gatewaySettings, setGatewaySettings] = useState<PaymentGatewaySettings>(() => getPaymentGatewaySettings());
+  const [cryptoSettings, setCryptoSettings] = useState<CryptoGatewaySettings>(() => getCryptoGatewaySettings());
   const [showStripeKey, setShowStripeKey] = useState<boolean>(false);
   const [showPayPalClientId, setShowPayPalClientId] = useState<boolean>(false);
   const [gatewayFeedback, setGatewayFeedback] = useState<{ text: string; error?: boolean } | null>(null);
-  const [testingGateway, setTestingGateway] = useState<'stripe' | 'paypal' | null>(null);
-  const [testResult, setTestResult] = useState<{ gateway: 'stripe' | 'paypal'; success: boolean; message: string } | null>(null);
+  const [testingGateway, setTestingGateway] = useState<'stripe' | 'paypal' | 'crypto' | null>(null);
+  const [testResult, setTestResult] = useState<{ gateway: 'stripe' | 'paypal' | 'crypto'; success: boolean; message: string } | null>(null);
 
   // Stripe Invoices State
   const [invoices, setInvoices] = useState<StripeInvoice[]>(() => getStripeInvoices());
@@ -97,6 +101,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     setUsers(getAllUsersAdminSummary());
     setLedger(getAuditLedger());
     setGatewaySettings(getPaymentGatewaySettings());
+    setCryptoSettings(getCryptoGatewaySettings());
     setInvoices(getStripeInvoices());
   };
 
@@ -132,16 +137,27 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const handleSaveGateway = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     savePaymentGatewaySettings(gatewaySettings);
+    saveCryptoGatewaySettings(cryptoSettings);
     sound.playCoins();
     setGatewayFeedback({
-      text: 'Gateway configuration saved successfully! Active merchant payout destinations updated.',
+      text: 'Gateway configuration and receiving wallet addresses saved successfully across all 7 crypto chains!',
+      error: false,
+    });
+    setTimeout(() => setGatewayFeedback(null), 4000);
+  };
+
+  const handleSaveCryptoOnly = () => {
+    saveCryptoGatewaySettings(cryptoSettings);
+    sound.playCoins();
+    setGatewayFeedback({
+      text: 'Crypto receiving wallet addresses saved successfully across all 7 chains!',
       error: false,
     });
     setTimeout(() => setGatewayFeedback(null), 4000);
   };
 
   // Run Test Handshake
-  const handleRunHandshake = async (gateway: 'stripe' | 'paypal') => {
+  const handleRunHandshake = async (gateway: 'stripe' | 'paypal' | 'crypto') => {
     setTestingGateway(gateway);
     setTestResult(null);
     try {
@@ -1141,7 +1157,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 )}
                 <div className="flex-1">
                   <div className="font-bold text-sm">
-                    {testResult.gateway === 'stripe' ? 'Stripe Gateway Handshake' : 'PayPal Gateway Handshake'}:{' '}
+                    {testResult.gateway === 'crypto'
+                      ? 'Crypto Blockchain Gateway Handshake'
+                      : testResult.gateway === 'stripe'
+                      ? 'Stripe Gateway Handshake'
+                      : 'PayPal Gateway Handshake'}
+                    :{' '}
                     {testResult.success ? 'Ready & Verified' : 'Configuration Notice'}
                   </div>
                   <div className="text-xs mt-0.5 text-slate-300">{testResult.message}</div>
@@ -1154,6 +1175,215 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 </button>
               </div>
             )}
+
+            {/* CARD 0: DIRECT CRYPTO RECEIVING WALLETS (EXCLUSIVE STORE PAYMENT METHOD) */}
+            <div className="bg-slate-900/95 border border-amber-500/40 rounded-2xl p-6 shadow-2xl relative overflow-hidden">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4 mb-5">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                    <Coins className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-black text-white text-lg font-display">
+                        Crypto Direct Receiving Wallets (7 Active Blockchains)
+                      </h3>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                        Primary Store Gateway
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-400">
+                      Customer deposits on the store flow directly into your personal or corporate cold/hot wallets across all 7 chains.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={testingGateway === 'crypto'}
+                    onClick={() => handleRunHandshake('crypto')}
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition-all disabled:opacity-50"
+                  >
+                    {testingGateway === 'crypto' ? (
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                    )}
+                    <span>Test 7-Chain Handshake</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleSaveCryptoOnly}
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 shadow-md shadow-amber-500/20 transition-all"
+                  >
+                    <Save className="w-3.5 h-3.5" />
+                    <span>Save Crypto Wallets</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* 7 Coin Inputs Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* SOL */}
+                <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-xs text-white flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#14F195]" />
+                      SOL (Solana Mainnet-Beta)
+                    </span>
+                    <span className="text-[10px] font-mono text-emerald-400 font-semibold">$182.50 / SOL</span>
+                  </div>
+                  <input
+                    type="text"
+                    value={cryptoSettings.SOL}
+                    onChange={(e) =>
+                      setCryptoSettings((prev) => ({ ...prev, SOL: e.target.value.trim() }))
+                    }
+                    placeholder="Solana wallet address..."
+                    className="w-full bg-slate-900 border border-slate-700/80 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+
+                {/* BTC */}
+                <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-xs text-white flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#F7931A]" />
+                      BTC (Bitcoin Core / SegWit)
+                    </span>
+                    <span className="text-[10px] font-mono text-amber-400 font-semibold">$94,800.00 / BTC</span>
+                  </div>
+                  <input
+                    type="text"
+                    value={cryptoSettings.BTC}
+                    onChange={(e) =>
+                      setCryptoSettings((prev) => ({ ...prev, BTC: e.target.value.trim() }))
+                    }
+                    placeholder="Bitcoin wallet address..."
+                    className="w-full bg-slate-900 border border-slate-700/80 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+
+                {/* ETH */}
+                <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-xs text-white flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#627EEA]" />
+                      ETH (Ethereum ERC-20)
+                    </span>
+                    <span className="text-[10px] font-mono text-indigo-400 font-semibold">$3,450.00 / ETH</span>
+                  </div>
+                  <input
+                    type="text"
+                    value={cryptoSettings.ETH}
+                    onChange={(e) =>
+                      setCryptoSettings((prev) => ({ ...prev, ETH: e.target.value.trim() }))
+                    }
+                    placeholder="Ethereum 0x address..."
+                    className="w-full bg-slate-900 border border-slate-700/80 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+
+                {/* USDT */}
+                <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-xs text-white flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#26A17B]" />
+                      USDT (Tether Multi-Network)
+                    </span>
+                    <span className="text-[10px] font-mono text-teal-400 font-semibold">$1.00 / USDT</span>
+                  </div>
+                  <input
+                    type="text"
+                    value={cryptoSettings.USDT}
+                    onChange={(e) =>
+                      setCryptoSettings((prev) => ({ ...prev, USDT: e.target.value.trim() }))
+                    }
+                    placeholder="USDT receiving address (TRC-20, Solana, ERC-20)..."
+                    className="w-full bg-slate-900 border border-slate-700/80 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+
+                {/* DOGE */}
+                <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-xs text-white flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#C2A633]" />
+                      DOGE (Dogecoin Mainnet)
+                    </span>
+                    <span className="text-[10px] font-mono text-yellow-400 font-semibold">$0.225 / DOGE</span>
+                  </div>
+                  <input
+                    type="text"
+                    value={cryptoSettings.DOGE}
+                    onChange={(e) =>
+                      setCryptoSettings((prev) => ({ ...prev, DOGE: e.target.value.trim() }))
+                    }
+                    placeholder="Dogecoin address..."
+                    className="w-full bg-slate-900 border border-slate-700/80 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+
+                {/* SUI */}
+                <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-xs text-white flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#4DA2FF]" />
+                      SUI (Sui Mainnet)
+                    </span>
+                    <span className="text-[10px] font-mono text-blue-400 font-semibold">$3.25 / SUI</span>
+                  </div>
+                  <input
+                    type="text"
+                    value={cryptoSettings.SUI}
+                    onChange={(e) =>
+                      setCryptoSettings((prev) => ({ ...prev, SUI: e.target.value.trim() }))
+                    }
+                    placeholder="Sui 0x address..."
+                    className="w-full bg-slate-900 border border-slate-700/80 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+
+                {/* XRP + Tag */}
+                <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5 md:col-span-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-xs text-white flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#00AAE4]" />
+                      XRP (XRP Ledger Address & Destination Tag)
+                    </span>
+                    <span className="text-[10px] font-mono text-sky-400 font-semibold">$1.48 / XRP</span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                    <div className="md:col-span-2">
+                      <label className="text-[10px] text-slate-400 block mb-1">Receiving XRP Wallet Address</label>
+                      <input
+                        type="text"
+                        value={cryptoSettings.XRP}
+                        onChange={(e) =>
+                          setCryptoSettings((prev) => ({ ...prev, XRP: e.target.value.trim() }))
+                        }
+                        placeholder="XRP r... address"
+                        className="w-full bg-slate-900 border border-slate-700/80 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-400"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] text-amber-300 block mb-1 font-semibold">Destination Tag / Memo</label>
+                      <input
+                        type="text"
+                        value={cryptoSettings.XRP_TAG || ''}
+                        onChange={(e) =>
+                          setCryptoSettings((prev) => ({ ...prev, XRP_TAG: e.target.value.trim() }))
+                        }
+                        placeholder="e.g. 108492"
+                        className="w-full bg-slate-900 border border-amber-500/40 rounded-lg px-3 py-2 text-xs font-mono font-bold text-amber-300 focus:outline-none focus:border-amber-400"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
 
             {/* Two Side-by-Side Gateway Cards */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

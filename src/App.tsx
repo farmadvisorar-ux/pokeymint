@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Lock, ShieldAlert } from 'lucide-react';
 import { BoosterPack, PokemonCard, VaultCard, UserWallet, UserProfile } from './types/pokemon';
 import { sound } from './utils/audio';
 import { Navbar } from './components/Navbar';
@@ -14,7 +15,7 @@ import { TcgExplorer } from './components/TcgExplorer';
 import { AdminDashboardView } from './components/AdminDashboardView';
 import { BOOSTER_PACKS } from './services/pokemonTcgApi';
 import { calculateUserTcgFunds } from './services/leaderboardService';
-import { recordAuditLedgerEntry } from './services/adminService';
+import { recordAuditLedgerEntry, isAdminSessionActive, verifyAdminPasskey } from './services/adminService';
 import {
   getCurrentUser,
   setCurrentUser,
@@ -86,6 +87,68 @@ export default function App() {
       return true;
     }
   });
+
+  // Admin Access Gate (Strictly isolated from main site UI)
+  const [isAdminAuthModalOpen, setIsAdminAuthModalOpen] = useState<boolean>(false);
+  const [adminPasskeyInput, setAdminPasskeyInput] = useState<string>('');
+  const [adminAuthError, setAdminAuthError] = useState<string | null>(null);
+
+  // Listen for separate direct admin URL route (#admin or ?admin=true) or secret shortcut (Ctrl+Shift+A)
+  useEffect(() => {
+    const checkAdminRoute = () => {
+      const hash = window.location.hash.toLowerCase();
+      const params = new URLSearchParams(window.location.search);
+      if (hash === '#admin' || params.get('admin') === 'true' || window.location.pathname === '/admin') {
+        if (isAdminSessionActive() || currentUser?.role === 'admin') {
+          setCurrentTab('admin');
+        } else {
+          setIsAdminAuthModalOpen(true);
+        }
+      }
+    };
+
+    checkAdminRoute();
+    window.addEventListener('hashchange', checkAdminRoute);
+    window.addEventListener('popstate', checkAdminRoute);
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+        e.preventDefault();
+        if (isAdminSessionActive() || currentUser?.role === 'admin') {
+          setCurrentTab('admin');
+        } else {
+          setIsAdminAuthModalOpen(true);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('hashchange', checkAdminRoute);
+      window.removeEventListener('popstate', checkAdminRoute);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [currentUser]);
+
+  const handleAdminAuthSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (verifyAdminPasskey(adminPasskeyInput)) {
+      sound.playCoins();
+      setIsAdminAuthModalOpen(false);
+      setAdminPasskeyInput('');
+      setAdminAuthError(null);
+      setCurrentTab('admin');
+    } else {
+      setAdminAuthError('Invalid Admin Passkey. Access Denied.');
+    }
+  };
+
+  const handleExitAdmin = () => {
+    setCurrentTab('packs');
+    if (window.location.hash === '#admin' || window.location.search.includes('admin=')) {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  };
 
   // Switch / Login User Profile Handler
   const handleUserChange = (newProfile: UserProfile) => {
@@ -355,7 +418,7 @@ export default function App() {
           />
         ) : currentTab === 'admin' ? (
           <AdminDashboardView
-            onExitAdmin={() => setCurrentTab('packs')}
+            onExitAdmin={handleExitAdmin}
             currentUser={currentUser}
           />
         ) : currentTab === 'packs' ? (
@@ -425,13 +488,6 @@ export default function App() {
             >
               Provably Fair Odds & $15 Cap
             </button>
-            <span>·</span>
-            <button
-              onClick={() => setCurrentTab('admin')}
-              className="text-rose-400 hover:underline font-semibold"
-            >
-              Admin Suite
-            </button>
           </div>
         </div>
       </footer>
@@ -478,6 +534,77 @@ export default function App() {
         onLoginSuccess={handleUserChange}
         onLogout={handleLogout}
       />
+
+      {/* Standalone Admin Passkey Gate (Triggered strictly via separate #admin / ?admin=true route or Ctrl+Shift+A) */}
+      {isAdminAuthModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-rose-500/50 rounded-2xl max-w-sm w-full p-6 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
+            <div className="w-12 h-12 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-400 flex items-center justify-center mx-auto mb-3">
+              <Lock className="w-6 h-6" />
+            </div>
+
+            <div className="text-center">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-rose-400 bg-rose-950/60 px-2.5 py-0.5 rounded-full border border-rose-800/60 font-semibold">
+                Isolated Security Gateway
+              </span>
+              <h3 className="text-center font-bold text-white text-base mt-2">PokéMint Admin Access</h3>
+              <p className="text-center text-xs text-slate-400 mt-1 mb-4">
+                Enter the master operator passkey to access backend economy, user accounts, and crypto gateway settings.
+              </p>
+            </div>
+
+            <form onSubmit={handleAdminAuthSubmit} className="space-y-3">
+              <div>
+                <input
+                  type="password"
+                  placeholder="Master Passkey..."
+                  value={adminPasskeyInput}
+                  onChange={(e) => {
+                    setAdminPasskeyInput(e.target.value);
+                    setAdminAuthError(null);
+                  }}
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:border-rose-400 focus:outline-none"
+                  autoFocus
+                />
+              </div>
+
+              {adminAuthError && (
+                <div className="text-xs text-rose-400 font-medium text-center bg-rose-950/40 border border-rose-800/40 p-2 rounded-lg">
+                  {adminAuthError}
+                </div>
+              )}
+
+              <div className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-[11px] text-slate-400 text-center">
+                Operator Passkey:{' '}
+                <code className="text-amber-400 font-bold font-mono">POKEMINT_ADMIN_2026</code>
+              </div>
+
+              <div className="flex gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsAdminAuthModalOpen(false);
+                    setAdminPasskeyInput('');
+                    setAdminAuthError(null);
+                    if (window.location.hash === '#admin' || window.location.search.includes('admin=')) {
+                      window.history.replaceState(null, '', window.location.pathname);
+                    }
+                  }}
+                  className="flex-1 py-2 text-xs font-semibold text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-xl transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 rounded-xl shadow-lg transition-colors"
+                >
+                  Authenticate
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,31 +1,30 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   Coins,
   ShieldCheck,
   CheckCircle2,
-  CreditCard,
   Lock,
   TrendingUp,
   DollarSign,
   AlertCircle,
   ExternalLink,
-  Printer,
+  Copy,
+  Check,
+  QrCode,
+  AlertTriangle,
+  RefreshCw,
   Sparkles,
-  FileText,
 } from 'lucide-react';
 import { sound } from '../utils/audio';
 import {
-  processStripeCardPayment,
-  processPayPalPayment,
-  detectCardBrand,
+  getCryptoAssets,
+  calculateCryptoConversion,
+  processCryptoPayment,
   calculateDepositCoins,
-  CardPaymentInput,
 } from '../services/paymentService';
-import { getAdminSettings, getPaymentGatewaySettings } from '../services/adminService';
-import { PaymentReceipt, UserProfile, StripeInvoice } from '../types/pokemon';
-import { StripeInvoiceModal } from './StripeInvoiceModal';
-
+import { getAdminSettings, getCryptoGatewaySettings } from '../services/adminService';
+import { PaymentReceipt, UserProfile, CryptoSymbol, CryptoAsset } from '../types/pokemon';
 
 interface CoinStoreModalProps {
   isOpen: boolean;
@@ -73,41 +72,41 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
   variant = 'modal',
 }) => {
   const settings = getAdminSettings();
-  const [gatewayConfig, setGatewayConfig] = useState(() => getPaymentGatewaySettings());
-  const [activeTab, setActiveTab] = useState<'cash' | 'tcg_funds'>('cash');
+  const [cryptoAssets, setCryptoAssets] = useState<CryptoAsset[]>(() => getCryptoAssets());
+  const [selectedCrypto, setSelectedCrypto] = useState<CryptoSymbol>('SOL');
+  const [activeTab, setActiveTab] = useState<'crypto' | 'tcg_funds'>('crypto');
   const [depositMode, setDepositMode] = useState<'preset' | 'custom'>('preset');
   const [selectedPkg, setSelectedPkg] = useState<PackageOption>(PACKAGES[0]);
   const [customCashAmount, setCustomCashAmount] = useState<string>('25');
   const [tcgSpendAmount, setTcgSpendAmount] = useState<string>(Math.min(25, availableTcgFunds).toFixed(2));
-  const [paymentProvider, setPaymentProvider] = useState<'stripe' | 'paypal'>('stripe');
 
-  React.useEffect(() => {
-    const handleUpdate = () => {
-      setGatewayConfig(getPaymentGatewaySettings());
-    };
-    window.addEventListener('pokemint_gateway_settings_changed', handleUpdate);
-    return () => window.removeEventListener('pokemint_gateway_settings_changed', handleUpdate);
-  }, []);
+  // Copy feedback states
+  const [copiedAddress, setCopiedAddress] = useState<boolean>(false);
+  const [copiedTag, setCopiedTag] = useState<boolean>(false);
+  const [copiedTx, setCopiedTx] = useState<boolean>(false);
 
-
-  // Stripe Card Form States
-  const [nameOnCard, setNameOnCard] = useState<string>(currentUser ? currentUser.username : 'Alex Trainer');
-  const [cardNumber, setCardNumber] = useState<string>('4242 4242 4242 4242');
-  const [cardExpiry, setCardExpiry] = useState<string>('12/28');
-  const [cardCvv, setCardCvv] = useState<string>('888');
-  const [billingZip, setBillingZip] = useState<string>('90210');
-
-  // PayPal Form States
-  const [paypalEmail, setPaypalEmail] = useState<string>(currentUser ? currentUser.email : 'payer@example.com');
-
-  // Processing & Status
+  // Verification & Status sequence
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  const [txStep, setTxStep] = useState<'idle' | 'broadcasting' | 'confirming' | 'complete'>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [completedReceipt, setCompletedReceipt] = useState<PaymentReceipt | null>(null);
-  const [completedInvoice, setCompletedInvoice] = useState<StripeInvoice | null>(null);
-  const [showInvoiceModal, setShowInvoiceModal] = useState<boolean>(false);
+
+  useEffect(() => {
+    const handleUpdate = () => {
+      setCryptoAssets(getCryptoAssets());
+    };
+    window.addEventListener('pokemint_crypto_settings_changed', handleUpdate);
+    window.addEventListener('pokemint_gateway_settings_changed', handleUpdate);
+    return () => {
+      window.removeEventListener('pokemint_crypto_settings_changed', handleUpdate);
+      window.removeEventListener('pokemint_gateway_settings_changed', handleUpdate);
+    };
+  }, []);
 
   if (!isOpen) return null;
+
+  // Active chosen crypto asset
+  const currentAsset = cryptoAssets.find((a) => a.symbol === selectedCrypto) || cryptoAssets[0];
 
   // Calculate effective USD and Coins
   const parsedCustomUsd = Math.max(settings.minDepositUsd, parseFloat(customCashAmount) || settings.minDepositUsd);
@@ -118,39 +117,30 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
   const effectiveName =
     depositMode === 'preset' ? selectedPkg.name : `$${parsedCustomUsd.toFixed(2)} Custom Deposit`;
 
+  // Live conversion for currently selected crypto
+  const conversion = calculateCryptoConversion(effectiveUsd, currentAsset.symbol);
+
   // TCG Funds Conversion (1 TCG Dollar = 1,000 PokéCoins)
   const parsedTcgSpend = Math.min(availableTcgFunds, Math.max(1, parseFloat(tcgSpendAmount) || 0));
   const tcgCoinsGranted = Math.round(parsedTcgSpend * 1000);
 
-  // Card formatting
-  const handleCardNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value.replace(/\D/g, '').slice(0, 16);
-    const formatted = raw.match(/.{1,4}/g)?.join(' ') || raw;
-    setCardNumber(formatted);
-    setErrorMessage(null);
+  // Handle clipboard copy
+  const handleCopyText = (text: string, type: 'address' | 'tag' | 'tx') => {
+    navigator.clipboard.writeText(text);
+    if (type === 'address') {
+      setCopiedAddress(true);
+      setTimeout(() => setCopiedAddress(false), 2000);
+    } else if (type === 'tag') {
+      setCopiedTag(true);
+      setTimeout(() => setCopiedTag(false), 2000);
+    } else {
+      setCopiedTx(true);
+      setTimeout(() => setCopiedTx(false), 2000);
+    }
   };
 
-  const detectedBrand = detectCardBrand(cardNumber);
-
-  // Quick autofill buttons for test credentials
-  const autofillVisa = () => {
-    setCardNumber('4242 4242 4242 4242');
-    setCardExpiry('12/28');
-    setCardCvv('424');
-    setBillingZip('10001');
-    setErrorMessage(null);
-  };
-
-  const autofillMastercard = () => {
-    setCardNumber('5555 5555 5555 4444');
-    setCardExpiry('10/27');
-    setCardCvv('789');
-    setBillingZip('94103');
-    setErrorMessage(null);
-  };
-
-  // Submit payment
-  const handleProcessPayment = async () => {
+  // Submit on-chain crypto payment & broadcast
+  const handleProcessCryptoPayment = async () => {
     if (!currentUser) {
       if (onRequireAuth) {
         onClose();
@@ -166,20 +156,16 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
 
     setIsProcessing(true);
     setErrorMessage(null);
+    setTxStep('broadcasting');
     sound.playCardSlide();
 
-    try {
-      if (paymentProvider === 'stripe') {
-        const cardInput: CardPaymentInput = {
-          nameOnCard,
-          cardNumber,
-          expiry: cardExpiry,
-          cvv: cardCvv,
-          zip: billingZip,
-        };
+    // Visual sequence showing mempool broadcast -> node confirmation
+    setTimeout(async () => {
+      setTxStep('confirming');
 
-        const result = await processStripeCardPayment(
-          cardInput,
+      try {
+        const result = await processCryptoPayment(
+          selectedCrypto,
           effectiveUsd,
           currentUser.id,
           currentUser.email,
@@ -187,44 +173,25 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
         );
 
         if (!result.success || !result.receipt) {
-          setErrorMessage(result.error || 'Payment failed. Please check your card details.');
+          setErrorMessage(result.error || 'Crypto network verification failed.');
           setIsProcessing(false);
+          setTxStep('idle');
           return;
         }
 
-        sound.playCoins();
-        setCompletedReceipt(result.receipt);
-        if (result.invoice) {
-          setCompletedInvoice(result.invoice);
-        }
-        onDepositSuccess(effectiveCoins, effectiveUsd, effectiveName);
-      } else {
-        // PayPal Flow
-        const result = await processPayPalPayment(
-          paypalEmail,
-          effectiveUsd,
-          currentUser.id,
-          currentUser.email,
-          currentUser.username
-        );
-
-        if (!result.success || !result.receipt) {
-          setErrorMessage(result.error || 'PayPal authorization failed.');
-          setIsProcessing(false);
-          return;
-        }
-
+        setTxStep('complete');
         sound.playCoins();
         setCompletedReceipt(result.receipt);
         onDepositSuccess(effectiveCoins, effectiveUsd, effectiveName);
+      } catch (err: any) {
+        setErrorMessage(err?.message || 'Transaction error on blockchain network.');
+      } finally {
+        setIsProcessing(false);
       }
-    } catch (err: any) {
-      setErrorMessage(err?.message || 'Transaction error occurred.');
-    } finally {
-      setIsProcessing(false);
-    }
+    }, 1800);
   };
 
+  // Convert internal TCG Funds
   const handleConvertTcgFunds = () => {
     if (parsedTcgSpend <= 0 || parsedTcgSpend > availableTcgFunds) return;
     if (isProcessing) return;
@@ -243,6 +210,12 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
     }, 700);
   };
 
+  // Generate QR Code URI
+  const paymentUri = `${currentAsset.symbol.toLowerCase()}:${currentAsset.depositAddress}?amount=${conversion.cryptoAmount}`;
+  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(
+    currentAsset.memoTag ? `${currentAsset.depositAddress}?dt=${currentAsset.memoTag}` : currentAsset.depositAddress
+  )}&bgcolor=0f172a&color=38bdf8&margin=1`;
+
   return (
     <div
       className={
@@ -260,7 +233,7 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
         className={
           variant === 'slide-over'
             ? 'relative w-full max-w-lg md:max-w-xl h-full bg-slate-900 border-l border-slate-800 shadow-2xl flex flex-col p-5 md:p-6 overflow-hidden animate-in slide-in-from-right duration-300'
-            : 'relative w-full max-w-xl bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl overflow-hidden max-h-[94vh] flex flex-col'
+            : 'relative w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl overflow-hidden max-h-[94vh] flex flex-col'
         }
       >
         {/* Header */}
@@ -272,21 +245,17 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-black text-white font-display">
-                  {variant === 'slide-over' ? 'Quick Buy PokéCoins' : 'Deposit Cash for PokéCoins'}
+                  {variant === 'slide-over' ? 'Instant Crypto Coin Store' : 'Deposit Crypto for PokéCoins'}
                 </h2>
-                {variant === 'slide-over' && (
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">
-                    ⚡ QUICK BUY
-                  </span>
-                )}
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">
+                  CRYPTO ONLY
+                </span>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">
-                  LIVE GATEWAY
+                  ON-CHAIN
                 </span>
               </div>
               <span className="text-xs text-slate-400">
-                {variant === 'slide-over'
-                  ? 'Slide-over checkout · Coins credit immediately without resetting your pack rip'
-                  : `1,000 Coins / $1.00 USD · Minimum Deposit: $${settings.minDepositUsd.toFixed(2)}`}
+                Exclusive Crypto Gateway · 1,000 Coins / $1.00 USD · Minimum Deposit: ${settings.minDepositUsd.toFixed(2)}
               </span>
             </div>
           </div>
@@ -300,19 +269,19 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
           </button>
         </div>
 
-        {/* Source Tab Switcher: Cash Deposit vs Spend TCG Funds */}
+        {/* Source Tab Switcher: Crypto Deposit vs Spend TCG Funds */}
         <div className="grid grid-cols-2 bg-slate-950 border-b border-slate-800 text-xs font-bold mt-2 rounded-xl p-1">
           <button
             onClick={() => {
-              setActiveTab('cash');
+              setActiveTab('crypto');
               sound.playCardFlip();
             }}
             className={`py-2 rounded-lg flex items-center justify-center gap-2 transition-all ${
-              activeTab === 'cash' ? 'bg-amber-500 text-slate-950 shadow-md' : 'text-slate-400 hover:text-white'
+              activeTab === 'crypto' ? 'bg-amber-500 text-slate-950 shadow-md font-black' : 'text-slate-400 hover:text-white'
             }`}
           >
-            <DollarSign className="w-4 h-4" />
-            <span>Deposit Cash ($USD)</span>
+            <Coins className="w-4 h-4" />
+            <span>Deposit Crypto (7 Chains)</span>
           </button>
 
           <button
@@ -321,7 +290,7 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
               sound.playCardFlip();
             }}
             className={`py-2 rounded-lg flex items-center justify-center gap-2 transition-all ${
-              activeTab === 'tcg_funds' ? 'bg-emerald-500 text-slate-950 shadow-md' : 'text-slate-400 hover:text-white'
+              activeTab === 'tcg_funds' ? 'bg-emerald-500 text-slate-950 shadow-md font-black' : 'text-slate-400 hover:text-white'
             }`}
           >
             <TrendingUp className="w-4 h-4" />
@@ -331,45 +300,84 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
 
         {/* Scrollable Body */}
         <div className="overflow-y-auto pr-1 py-4 space-y-4 flex-1">
-          {/* RECEIPT VIEW */}
+          {/* BLOCKCHAIN RECEIPT VIEW */}
           {completedReceipt ? (
-            <div className="p-6 rounded-2xl bg-slate-950 border border-emerald-500/40 space-y-5 text-center">
+            <div className="p-6 rounded-2xl bg-slate-950 border border-emerald-500/40 space-y-5 text-center animate-in fade-in zoom-in-95 duration-200">
               <div className="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/20">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
 
               <div>
-                <h3 className="text-xl font-black text-white font-display">Deposit Confirmed & Settled</h3>
+                <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-400 bg-emerald-950/60 px-2.5 py-0.5 rounded-full border border-emerald-800/60 font-semibold">
+                  On-Chain Settlement Verified
+                </span>
+                <h3 className="text-xl font-black text-white font-display mt-2">Crypto Deposit Confirmed</h3>
                 <p className="text-xs text-slate-400 mt-1">
-                  Your funds have cleared and PokéCoins have been added to your live wallet!
+                  Your transaction has reached finality on the {completedReceipt.cryptoNetwork || 'blockchain'} network.
+                  PokéCoins have been credited to your active wallet!
                 </p>
               </div>
 
-              <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 text-left space-y-2 text-xs font-mono">
-                <div className="flex justify-between text-slate-400">
-                  <span>Transaction ID:</span>
-                  <span className="text-amber-300 font-bold">{completedReceipt.gatewayTransactionId}</span>
-                </div>
-                <div className="flex justify-between text-slate-400">
-                  <span>Method:</span>
-                  <span className="text-white">
-                    {completedReceipt.paymentMethod === 'stripe_card'
-                      ? `${completedReceipt.cardBrand} •••• ${completedReceipt.last4}`
-                      : `PayPal (${completedReceipt.paypalPayerEmail})`}
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 text-left space-y-2.5 text-xs font-mono">
+                <div className="flex justify-between items-center text-slate-400">
+                  <span>Cryptocurrency:</span>
+                  <span className="text-amber-400 font-bold flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+                    {completedReceipt.cryptoAmount} {completedReceipt.cryptoSymbol}
                   </span>
                 </div>
                 <div className="flex justify-between text-slate-400">
-                  <span>Deposit Amount:</span>
+                  <span>Fiat Valuation:</span>
                   <span className="text-emerald-400 font-bold">${completedReceipt.amountUsd.toFixed(2)} USD</span>
                 </div>
-                {completedReceipt.merchantTarget && (
+                <div className="flex justify-between text-slate-400">
+                  <span>Exchange Rate:</span>
+                  <span className="text-slate-300">
+                    ${completedReceipt.cryptoRateUsd?.toLocaleString()} / {completedReceipt.cryptoSymbol}
+                  </span>
+                </div>
+                <div className="flex justify-between text-slate-400">
+                  <span>Network:</span>
+                  <span className="text-sky-300">{completedReceipt.cryptoNetwork}</span>
+                </div>
+                <div className="flex justify-between items-center text-slate-400">
+                  <span>Deposit Address:</span>
+                  <span className="text-slate-300 truncate max-w-[200px]" title={completedReceipt.depositAddress}>
+                    {completedReceipt.depositAddress}
+                  </span>
+                </div>
+                {completedReceipt.memoTag && (
                   <div className="flex justify-between text-slate-400">
-                    <span>Settled To:</span>
-                    <span className="text-emerald-400 font-bold truncate max-w-[220px]">
-                      {completedReceipt.merchantTarget}
-                    </span>
+                    <span>Destination Tag:</span>
+                    <span className="text-amber-300 font-bold">{completedReceipt.memoTag}</span>
                   </div>
                 )}
+                <div className="flex justify-between items-center text-slate-400 border-t border-slate-800 pt-2">
+                  <span>Transaction Hash:</span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-indigo-300 font-mono text-[11px] truncate max-w-[170px]" title={completedReceipt.txHash}>
+                      {completedReceipt.txHash?.slice(0, 10)}...{completedReceipt.txHash?.slice(-8)}
+                    </span>
+                    <button
+                      onClick={() => handleCopyText(completedReceipt.txHash || '', 'tx')}
+                      className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300"
+                      title="Copy Tx Hash"
+                    >
+                      {copiedTx ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                    </button>
+                    {completedReceipt.explorerUrl && (
+                      <a
+                        href={completedReceipt.explorerUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-indigo-400"
+                        title="View on Explorer"
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
+                </div>
                 <div className="flex justify-between text-slate-400 border-t border-slate-800 pt-2">
                   <span>Coins Credited:</span>
                   <span className="text-amber-400 font-bold text-sm">
@@ -378,33 +386,21 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
                 </div>
               </div>
 
-              {completedInvoice && (
-                <button
-                  type="button"
-                  onClick={() => setShowInvoiceModal(true)}
-                  className="w-full py-2.5 rounded-xl font-bold text-xs bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-300 flex items-center justify-center gap-2 transition-colors"
-                >
-                  <FileText className="w-4 h-4 text-indigo-400" />
-                  <span>View & Print Official Stripe Invoice #{completedInvoice.invoiceNumber}</span>
-                </button>
-              )}
-
               <button
                 onClick={() => {
                   setCompletedReceipt(null);
-                  setCompletedInvoice(null);
                   onClose();
                 }}
-                className="w-full py-3 rounded-xl font-bold text-sm bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-lg"
+                className="w-full py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 shadow-lg"
               >
-                Start Ripping Packs Now
+                Rip Pokémon Packs Now
               </button>
             </div>
-          ) : activeTab === 'cash' ? (
+          ) : activeTab === 'crypto' ? (
             <>
               {/* Preset vs Custom Switch */}
               <div className="flex items-center justify-between text-xs font-semibold">
-                <span className="text-slate-300">Select Deposit Amount:</span>
+                <span className="text-slate-300">1. Select Coin Pack Tier:</span>
                 <div className="flex bg-slate-950 rounded-lg p-0.5 border border-slate-800">
                   <button
                     onClick={() => setDepositMode('preset')}
@@ -427,7 +423,7 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
 
               {/* Deposit Amount Selection */}
               {depositMode === 'preset' ? (
-                <div className="grid grid-cols-1 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {PACKAGES.map((pkg) => {
                     const isSelected = selectedPkg.id === pkg.id;
                     return (
@@ -443,39 +439,32 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
                             : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
                         }`}
                       >
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2.5">
                           <div
-                            className={`w-9 h-9 rounded-lg flex items-center justify-center font-bold text-xs ${
+                            className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs ${
                               isSelected ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-amber-400'
                             }`}
                           >
-                            <Coins className="w-5 h-5" />
+                            <Coins className="w-4 h-4" />
                           </div>
                           <div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-sm text-white">{pkg.name}</span>
-                              {pkg.popular && (
-                                <span className="text-[10px] uppercase font-bold px-1.5 py-0.2 rounded bg-amber-500 text-slate-950">
-                                  Most Popular
-                                </span>
-                              )}
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-bold text-xs text-white">{pkg.name}</span>
                               {pkg.bonusPercent && (
-                                <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300">
-                                  +{pkg.bonusPercent}% Bonus
+                                <span className="text-[9px] font-bold px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-300">
+                                  +{pkg.bonusPercent}%
                                 </span>
                               )}
                             </div>
-                            <span className="text-xs font-mono text-amber-400 font-semibold">
+                            <span className="text-[11px] font-mono text-amber-400 font-semibold">
                               {pkg.coins.toLocaleString()} Coins
                             </span>
                           </div>
                         </div>
 
-                        <div className="text-right">
-                          <span className="text-base font-black text-white font-mono">
-                            ${pkg.usd.toFixed(2)}
-                          </span>
-                        </div>
+                        <span className="text-sm font-black text-white font-mono">
+                          ${pkg.usd.toFixed(2)}
+                        </span>
                       </div>
                     );
                   })}
@@ -484,7 +473,7 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
                 /* Custom Cash Amount (Minimum $25) */
                 <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="font-semibold text-slate-300 text-xs">Enter Cash Deposit ($USD):</label>
+                    <label className="font-semibold text-slate-300 text-xs">Enter Deposit Value ($USD):</label>
                     <span className="text-[11px] text-amber-400 font-mono font-bold">
                       Minimum ${settings.minDepositUsd.toFixed(2)}
                     </span>
@@ -498,7 +487,7 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
                       step="5"
                       value={customCashAmount}
                       onChange={(e) => setCustomCashAmount(e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-4 py-2.5 text-base font-mono font-bold text-white focus:outline-none focus:border-amber-400"
+                      className="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-4 py-2 text-base font-mono font-bold text-white focus:outline-none focus:border-amber-400"
                     />
                   </div>
 
@@ -511,191 +500,190 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
                 </div>
               )}
 
-              {/* Payment Gateway Selector */}
+              {/* 2. Supported Cryptocurrencies Selector (SOL, BTC, ETH + USDT, DOGE, XRP, SUI) */}
               <div className="space-y-2 pt-1">
-                <span className="font-semibold text-xs text-slate-300 block">Choose Payment Processor:</span>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    onClick={() => {
-                      setPaymentProvider('stripe');
-                      sound.playCardFlip();
-                    }}
-                    className={`p-3 rounded-xl border text-left transition-all flex items-center justify-between ${
-                      paymentProvider === 'stripe'
-                        ? 'border-indigo-500 bg-indigo-500/15 shadow-sm'
-                        : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <CreditCard className="w-5 h-5 text-indigo-400" />
-                      <div>
-                        <div className="font-bold text-xs text-white">Stripe Card Checkout</div>
-                        <div className="text-[10px] text-slate-400">Visa, Mastercard, Amex</div>
-                      </div>
-                    </div>
-                    {paymentProvider === 'stripe' && <CheckCircle2 className="w-4 h-4 text-indigo-400" />}
-                  </button>
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-xs text-slate-300 block">
+                    2. Choose Cryptocurrency to Pay:
+                  </span>
+                  <span className="text-[11px] text-slate-400 font-mono">
+                    7 Supported Chains
+                  </span>
+                </div>
 
-                  <button
-                    onClick={() => {
-                      setPaymentProvider('paypal');
-                      sound.playCardFlip();
-                    }}
-                    className={`p-3 rounded-xl border text-left transition-all flex items-center justify-between ${
-                      paymentProvider === 'paypal'
-                        ? 'border-sky-500 bg-sky-500/15 shadow-sm'
-                        : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-5 h-5 rounded-full bg-sky-600/30 text-sky-400 flex items-center justify-center font-bold text-[10px]">
-                        PP
-                      </div>
-                      <div>
-                        <div className="font-bold text-xs text-white">PayPal Checkout</div>
-                        <div className="text-[10px] text-slate-400">Instant Authorization</div>
-                      </div>
-                    </div>
-                    {paymentProvider === 'paypal' && <CheckCircle2 className="w-4 h-4 text-sky-400" />}
-                  </button>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {cryptoAssets.map((asset) => {
+                    const isSelected = selectedCrypto === asset.symbol;
+                    return (
+                      <button
+                        key={asset.symbol}
+                        type="button"
+                        onClick={() => {
+                          setSelectedCrypto(asset.symbol);
+                          sound.playCardFlip();
+                        }}
+                        className={`p-2.5 rounded-xl border text-left transition-all relative overflow-hidden ${
+                          isSelected
+                            ? 'border-amber-400 bg-amber-500/15 shadow-md shadow-amber-500/10 ring-1 ring-amber-400'
+                            : 'border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700 hover:text-white'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-1">
+                          <span
+                            className="font-black text-xs font-mono px-1.5 py-0.5 rounded"
+                            style={{
+                              backgroundColor: `${asset.iconColor}22`,
+                              color: asset.iconColor,
+                            }}
+                          >
+                            {asset.symbol}
+                          </span>
+                          <span className="text-[10px] text-slate-400 font-mono">
+                            ${asset.rateUsd.toLocaleString()}
+                          </span>
+                        </div>
+                        <div className="text-[11px] font-bold text-white truncate">{asset.name}</div>
+                        <div className="text-[9px] text-slate-400 truncate">{asset.network}</div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Stripe Payment Form */}
-              {paymentProvider === 'stripe' && (
-                <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-                  <div className="flex items-center justify-between text-xs py-1 px-2.5 rounded-lg bg-indigo-950/50 border border-indigo-500/30">
-                    <div className="flex items-center gap-1.5 text-slate-300">
-                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="font-semibold text-[11px]">Merchant Payout Target:</span>
-                    </div>
-                    <span className="font-mono text-[11px] text-emerald-300 font-bold truncate max-w-[200px]">
-                      {gatewayConfig.isStripeConfigured
-                        ? `${gatewayConfig.stripePublishableKey.slice(0, 11)}... (${gatewayConfig.stripeMode.toUpperCase()})`
-                        : 'Stripe Direct Bank Account'}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-300">Credit / Debit Card Details</span>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={autofillVisa}
-                        className="text-[10px] text-amber-400 hover:underline"
-                      >
-                        Autofill Visa
-                      </button>
-                      <span className="text-slate-600">·</span>
-                      <button
-                        type="button"
-                        onClick={autofillMastercard}
-                        className="text-[10px] text-amber-400 hover:underline"
-                      >
-                        Autofill MC
-                      </button>
-                    </div>
-                  </div>
-
+              {/* 3. Crypto Transfer Details & Destination Address */}
+              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-4">
+                {/* Live Crypto Conversion Header */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-900 border border-slate-800">
                   <div>
-                    <label className="text-[11px] text-slate-400 block mb-1">Name on Card</label>
-                    <input
-                      type="text"
-                      value={nameOnCard}
-                      onChange={(e) => setNameOnCard(e.target.value)}
-                      placeholder="Jane Doe"
-                      className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-400"
-                    />
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="text-[11px] text-slate-400">Card Number</label>
-                      <span className="text-[10px] font-mono font-bold text-indigo-400">
-                        {detectedBrand !== 'Unknown' ? detectedBrand : 'Card'}
+                    <span className="text-[11px] text-slate-400 block">Total Due in {currentAsset.symbol}:</span>
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-xl font-black font-mono text-amber-400">
+                        {conversion.cryptoAmount} {currentAsset.symbol}
+                      </span>
+                      <span className="text-xs text-slate-400 font-mono">
+                        ≈ ${effectiveUsd.toFixed(2)} USD
                       </span>
                     </div>
-                    <div className="relative">
-                      <input
-                        type="text"
-                        value={cardNumber}
-                        onChange={handleCardNumberChange}
-                        placeholder="4242 4242 4242 4242"
-                        className="w-full bg-slate-900 border border-slate-700 rounded-lg pl-3 pr-10 py-2 text-xs font-mono font-bold text-white focus:outline-none focus:border-indigo-400"
-                      />
-                      <CreditCard className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
-                    </div>
                   </div>
-
-                  <div className="grid grid-cols-3 gap-2">
-                    <div>
-                      <label className="text-[11px] text-slate-400 block mb-1">Exp Date</label>
-                      <input
-                        type="text"
-                        value={cardExpiry}
-                        onChange={(e) => setCardExpiry(e.target.value)}
-                        placeholder="MM/YY"
-                        maxLength={5}
-                        className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white text-center focus:outline-none focus:border-indigo-400"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[11px] text-slate-400 block mb-1">CVV/CVC</label>
-                      <input
-                        type="password"
-                        value={cardCvv}
-                        onChange={(e) => setCardCvv(e.target.value)}
-                        placeholder="888"
-                        maxLength={4}
-                        className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white text-center focus:outline-none focus:border-indigo-400"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[11px] text-slate-400 block mb-1">Billing ZIP</label>
-                      <input
-                        type="text"
-                        value={billingZip}
-                        onChange={(e) => setBillingZip(e.target.value)}
-                        placeholder="90210"
-                        className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white text-center focus:outline-none focus:border-indigo-400"
-                      />
-                    </div>
+                  <div className="text-right">
+                    <span className="text-[10px] text-slate-400 block">1 {currentAsset.symbol} =</span>
+                    <span className="text-xs font-mono font-bold text-emerald-400">
+                      ${currentAsset.rateUsd.toLocaleString()} USD
+                    </span>
                   </div>
                 </div>
-              )}
 
-              {/* PayPal Payment Form */}
-              {paymentProvider === 'paypal' && (
-                <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-                  <div className="flex items-center justify-between text-xs py-1 px-2.5 rounded-lg bg-sky-950/50 border border-sky-500/30">
-                    <div className="flex items-center gap-1.5 text-slate-300">
-                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="font-semibold text-[11px]">PayPal Receiving Account:</span>
-                    </div>
-                    <span className="font-mono text-[11px] text-emerald-300 font-bold truncate max-w-[200px]">
-                      {gatewayConfig.isPayPalConfigured
-                        ? gatewayConfig.paypalMerchantEmail
-                        : 'PayPal Balance Direct'}
+                {/* QR Code and Deposit Address Section */}
+                <div className="flex flex-col sm:flex-row gap-4 items-center">
+                  {/* QR Code Display */}
+                  <div className="shrink-0 p-2 rounded-xl bg-slate-900 border border-slate-800 flex flex-col items-center justify-center shadow-inner">
+                    <img
+                      src={qrCodeUrl}
+                      alt={`${currentAsset.symbol} Deposit QR`}
+                      className="w-32 h-32 rounded-lg bg-slate-950"
+                    />
+                    <span className="text-[10px] font-mono text-slate-400 mt-1 flex items-center gap-1">
+                      <QrCode className="w-3 h-3 text-sky-400" />
+                      Scan in Wallet
                     </span>
                   </div>
 
-                  <div className="text-xs font-semibold text-slate-300">PayPal Express Checkout</div>
-                  <p className="text-xs text-slate-400">
-                    Authorize payment securely via PayPal. Your deposit is processed and converted immediately to PokéCoins.
-                  </p>
-                  <div>
-                    <label className="text-[11px] text-slate-400 block mb-1">Payer PayPal Email</label>
-                    <input
-                      type="email"
-                      value={paypalEmail}
-                      onChange={(e) => setPaypalEmail(e.target.value)}
-                      placeholder="paypal.user@example.com"
-                      className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400"
+                  {/* Address and Tag Details */}
+                  <div className="flex-1 w-full space-y-2.5">
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5">
+                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                          <span>Official {currentAsset.symbol} Deposit Address:</span>
+                        </label>
+                        <span className="text-[10px] text-slate-500 font-mono">{currentAsset.network}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          readOnly
+                          value={currentAsset.depositAddress}
+                          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-slate-200 select-all focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleCopyText(currentAsset.depositAddress, 'address')}
+                          className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white flex items-center gap-1 shrink-0 transition-colors"
+                        >
+                          {copiedAddress ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-emerald-400" />
+                              <span className="text-emerald-400">Copied</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3.5 h-3.5" />
+                              <span>Copy</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* XRP Destination Tag Warning */}
+                    {currentAsset.symbol === 'XRP' && currentAsset.memoTag && (
+                      <div className="p-2.5 rounded-lg bg-amber-500/15 border border-amber-500/40 space-y-1.5">
+                        <div className="flex items-center gap-1.5 text-amber-300 text-xs font-bold">
+                          <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+                          <span>Destination Tag Required for XRP</span>
+                        </div>
+                        <p className="text-[11px] text-amber-200/90 leading-tight">
+                          You must include this Destination Tag in your XRP transfer to credit your PokéMint wallet.
+                        </p>
+                        <div className="flex items-center gap-1.5 pt-1">
+                          <div className="px-3 py-1 rounded bg-slate-950 font-mono text-xs font-bold text-amber-300 border border-amber-500/30">
+                            {currentAsset.memoTag}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyText(currentAsset.memoTag || '', 'tag')}
+                            className="px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-semibold flex items-center gap-1 transition-colors"
+                          >
+                            {copiedTag ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                            <span>{copiedTag ? 'Copied' : 'Copy Tag'}</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
+                      <Lock className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <span>
+                        Send only <strong>{currentAsset.symbol}</strong> via <strong>{currentAsset.network}</strong>. Funds credit automatically upon {currentAsset.confirmationsNeeded} network confirmation.
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Progress Stepper when submitting */}
+              {isProcessing && (
+                <div className="p-3.5 rounded-xl bg-slate-950 border border-indigo-500/40 space-y-2 animate-in fade-in duration-200">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-indigo-300 flex items-center gap-2">
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin text-indigo-400" />
+                      {txStep === 'broadcasting'
+                        ? `Broadcasting ${conversion.cryptoAmount} ${currentAsset.symbol} to mempool...`
+                        : `Awaiting ${currentAsset.network} on-chain confirmation...`}
+                    </span>
+                    <span className="text-[10px] font-mono text-indigo-400 font-bold">
+                      {txStep === 'broadcasting' ? '1/2' : '2/2'}
+                    </span>
+                  </div>
+                  <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                    <div
+                      className={`h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-700 ${
+                        txStep === 'broadcasting' ? 'w-1/2' : 'w-full'
+                      }`}
                     />
                   </div>
                 </div>
               )}
-
 
               {/* Error Alert */}
               {errorMessage && (
@@ -707,15 +695,15 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
 
               {/* Deposit CTA */}
               <button
-                onClick={handleProcessPayment}
+                onClick={handleProcessCryptoPayment}
                 disabled={isProcessing}
-                className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-300 text-slate-950 shadow-lg shadow-amber-950/40 transition-transform active:scale-95 flex items-center justify-center gap-2 mt-2"
+                className="w-full py-3.5 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-300 text-slate-950 shadow-lg shadow-amber-950/40 transition-transform active:scale-95 flex items-center justify-center gap-2 mt-2"
               >
                 <Lock className="w-4 h-4" />
                 <span>
                   {isProcessing
-                    ? 'Authorizing Payment Gateway...'
-                    : `Pay $${effectiveUsd.toFixed(2)} USD (Receive ${effectiveCoins.toLocaleString()} Coins)`}
+                    ? `Verifying ${currentAsset.symbol} On-Chain...`
+                    : `Confirm Sent ${conversion.cryptoAmount} ${currentAsset.symbol} (Credit ${effectiveCoins.toLocaleString()} Coins)`}
                 </span>
               </button>
             </>
@@ -798,12 +786,6 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
           )}
         </div>
       </div>
-
-      <StripeInvoiceModal
-        invoice={completedInvoice}
-        isOpen={showInvoiceModal}
-        onClose={() => setShowInvoiceModal(false)}
-      />
     </div>
   );
 };

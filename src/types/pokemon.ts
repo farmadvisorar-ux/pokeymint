@@ -141,6 +141,34 @@ export interface AdminEconomySettings {
   maintenanceMode: boolean;
 }
 
+export type CryptoSymbol = 'SOL' | 'BTC' | 'ETH' | 'USDT' | 'DOGE' | 'XRP' | 'SUI';
+
+export interface CryptoAsset {
+  symbol: CryptoSymbol;
+  name: string;
+  network: string;
+  rateUsd: number;
+  depositAddress: string;
+  memoTag?: string;
+  decimals: number;
+  iconColor: string;
+  bgGradient: string;
+  confirmationsNeeded: number;
+  explorerUrlPrefix: string;
+}
+
+export interface CryptoGatewaySettings {
+  SOL: string;
+  BTC: string;
+  ETH: string;
+  USDT: string;
+  DOGE: string;
+  XRP: string;
+  XRP_TAG: string;
+  SUI: string;
+  lastTestedAt?: number;
+}
+
 export interface PaymentGatewaySettings {
   stripeMode: 'live' | 'test';
   stripePublishableKey: string;
@@ -152,6 +180,7 @@ export interface PaymentGatewaySettings {
   isStripeConfigured: boolean;
   isPayPalConfigured: boolean;
   lastTestedAt?: number;
+  crypto?: CryptoGatewaySettings;
 }
 
 export interface AuditLedgerEntry {
@@ -162,7 +191,7 @@ export interface AuditLedgerEntry {
   type: 'deposit' | 'pack_rip' | 'sellback' | 'admin_grant' | 'tcg_convert';
   amountUsd?: number;
   amountCoins: number;
-  gateway?: 'stripe' | 'paypal' | 'internal';
+  gateway?: 'crypto' | 'stripe' | 'paypal' | 'internal';
   paymentReference?: string;
   details: string;
   status: 'completed' | 'refunded' | 'failed';
@@ -171,7 +200,7 @@ export interface AuditLedgerEntry {
 
 export interface PaymentReceipt {
   id: string;
-  paymentMethod: 'stripe_card' | 'paypal';
+  paymentMethod: 'crypto' | 'stripe_card' | 'paypal';
   gatewayTransactionId: string;
   amountUsd: number;
   coinsCredited: number;
@@ -183,6 +212,14 @@ export interface PaymentReceipt {
   cardBrand?: string;
   paypalPayerEmail?: string;
   merchantTarget?: string;
+  cryptoSymbol?: CryptoSymbol;
+  cryptoAmount?: string;
+  cryptoRateUsd?: number;
+  cryptoNetwork?: string;
+  depositAddress?: string;
+  memoTag?: string;
+  txHash?: string;
+  explorerUrl?: string;
 }
 
 export interface StripeInvoiceItem {

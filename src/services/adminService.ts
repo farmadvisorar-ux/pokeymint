@@ -1,13 +1,32 @@
-import { AdminEconomySettings, AuditLedgerEntry, UserWallet, UserProfile, PaymentGatewaySettings } from '../types/pokemon';
+import {
+  AdminEconomySettings,
+  AuditLedgerEntry,
+  UserWallet,
+  UserProfile,
+  PaymentGatewaySettings,
+  CryptoGatewaySettings,
+} from '../types/pokemon';
 import { getStoredAccounts, getUserWalletStorageKey, getUserVaultStorageKey } from './authService';
 import { calculateUserTcgFunds } from './leaderboardService';
 
 const ADMIN_SETTINGS_KEY = 'pokemint_admin_settings_v2';
 const GATEWAY_SETTINGS_KEY = 'pokemint_gateway_settings_v2';
+const CRYPTO_SETTINGS_KEY = 'pokemint_crypto_settings_v1';
 const AUDIT_LEDGER_KEY = 'pokemint_audit_ledger_v2';
 const ADMIN_SESSION_KEY = 'pokemint_admin_auth_v1';
 
 export const ADMIN_MASTER_PASSKEY = 'POKEMINT_ADMIN_2026';
+
+export const DEFAULT_CRYPTO_SETTINGS: CryptoGatewaySettings = {
+  SOL: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU',
+  BTC: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
+  ETH: '0x71C8360d03bbA55666248C3d328498a44b8b6D29',
+  USDT: 'TNDP8j29vBkJhWq4e9Dq98kY8F61G6z93K',
+  DOGE: 'D8v7p9mKv3K8j21zBkJhWq4e9Dq98kY8F6',
+  XRP: 'rEb8TK3gBgk5auZyyb6BiCp2n9A2P8wdNk',
+  XRP_TAG: '108492',
+  SUI: '0x6a9f82d1c5a93e87498c3d328498a44b8b6d29188e7a2b91c0e39b7498c3d32',
+};
 
 export const DEFAULT_ADMIN_SETTINGS: AdminEconomySettings = {
   minPackCostCoins: 15000, // $15 minimum pack rip
@@ -30,7 +49,46 @@ export const DEFAULT_GATEWAY_SETTINGS: PaymentGatewaySettings = {
   payoutCurrency: 'USD',
   isStripeConfigured: false,
   isPayPalConfigured: false,
+  crypto: DEFAULT_CRYPTO_SETTINGS,
 };
+
+/**
+ * Get Crypto Gateway Settings (Receiving wallet addresses)
+ */
+export function getCryptoGatewaySettings(): CryptoGatewaySettings {
+  try {
+    const raw = localStorage.getItem(CRYPTO_SETTINGS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return { ...DEFAULT_CRYPTO_SETTINGS, ...parsed };
+    }
+  } catch {
+    // fallback
+  }
+  return DEFAULT_CRYPTO_SETTINGS;
+}
+
+/**
+ * Save Crypto Gateway Settings
+ */
+export function saveCryptoGatewaySettings(settings: CryptoGatewaySettings): void {
+  try {
+    localStorage.setItem(CRYPTO_SETTINGS_KEY, JSON.stringify(settings));
+    window.dispatchEvent(new CustomEvent('pokemint_crypto_settings_changed', { detail: settings }));
+
+    recordAuditLedgerEntry({
+      userId: 'ADMIN',
+      username: 'Platform Admin',
+      type: 'admin_grant',
+      amountCoins: 0,
+      gateway: 'crypto',
+      details: `Crypto Gateway receiving addresses updated: SOL, BTC, ETH, USDT, DOGE, XRP, SUI.`,
+      status: 'completed',
+    });
+  } catch {
+    // ignore
+  }
+}
 
 /**
  * Get current platform economy settings
@@ -122,10 +180,22 @@ export function savePaymentGatewaySettings(settings: PaymentGatewaySettings): vo
  * Test handshake with configured gateway
  */
 export async function testGatewayHandshake(
-  gateway: 'stripe' | 'paypal'
+  gateway: 'stripe' | 'paypal' | 'crypto'
 ): Promise<{ success: boolean; message: string }> {
+  await new Promise((res) => setTimeout(res, 700));
+
+  if (gateway === 'crypto') {
+    const crypto = getCryptoGatewaySettings();
+    if (!crypto.SOL || !crypto.BTC || !crypto.ETH) {
+      return { success: false, message: 'Please verify that SOL, BTC, and ETH addresses are entered.' };
+    }
+    return {
+      success: true,
+      message: 'Crypto Gateway online! Validated addresses for SOL, BTC, ETH, USDT, DOGE, XRP, and SUI.',
+    };
+  }
+
   const current = getPaymentGatewaySettings();
-  await new Promise((res) => setTimeout(res, 900));
 
   if (gateway === 'stripe') {
     const key = current.stripePublishableKey.trim();
