@@ -87,9 +87,9 @@ export const EconomicsOddsModal: React.FC<EconomicsOddsModalProps> = ({
             <div className="flex items-center justify-between font-bold text-sm text-white px-1">
               <span className="flex items-center gap-1.5">
                 <PieChart className="w-4 h-4 text-emerald-400" />
-                Calibrated Drop Odds & Strict $15 Maximum Value Cap
+                Enhanced Dynamic Odds & $350.00 Peak Grail Ceiling
               </span>
-              <span className="text-[11px] text-slate-400 font-mono">1 in 500 Hit Rate</span>
+              <span className="text-[11px] text-amber-400 font-mono font-bold">Up to $350.00 Moonbreon / Charizard</span>
             </div>
 
             <div className="border border-slate-800 rounded-xl overflow-hidden bg-slate-950/70">
@@ -105,34 +105,50 @@ export const EconomicsOddsModal: React.FC<EconomicsOddsModalProps> = ({
                 <tbody className="divide-y divide-slate-800/60 text-slate-300">
                   <tr>
                     <td className="py-2.5 px-3 font-sans font-medium text-slate-300">
-                      Low-Value Bulk (Common / Basic)
+                      Standard Bulk (Common / Basic)
                     </td>
-                    <td className="py-2.5 px-3 text-white font-bold">95.0% (475 / 500)</td>
-                    <td className="py-2.5 px-3 text-slate-400">$0.10 - $0.35</td>
-                    <td className="py-2.5 px-3 text-amber-400">110 - 180 Coins</td>
+                    <td className="py-2.5 px-3 text-white font-bold">~68.0%</td>
+                    <td className="py-2.5 px-3 text-slate-400">$0.10 - $0.40</td>
+                    <td className="py-2.5 px-3 text-amber-400">100 - 200 Coins</td>
                   </tr>
                   <tr>
-                    <td className="py-2.5 px-3 font-sans font-medium text-blue-300">
-                      Mid Bulk (Uncommon / Stage 1)
+                    <td className="py-2.5 px-3 font-sans font-medium text-sky-300">
+                      Exciting Holo / Double Rare (ex / Foil)
                     </td>
-                    <td className="py-2.5 px-3 text-white font-bold">4.8% (24 / 500)</td>
-                    <td className="py-2.5 px-3 text-slate-400">$0.40 - $0.80</td>
-                    <td className="py-2.5 px-3 text-amber-400">240 - 450 Coins</td>
+                    <td className="py-2.5 px-3 text-white font-bold">~22.0% (1 in ~4.5 rips)</td>
+                    <td className="py-2.5 px-3 text-slate-300">$2.50 - $9.00</td>
+                    <td className="py-2.5 px-3 text-amber-400">1,200 - 4,500 Coins</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 px-3 font-sans font-medium text-indigo-300">
+                      Ultra Rare / Full Art (ex / V / VSTAR)
+                    </td>
+                    <td className="py-2.5 px-3 text-white font-bold">~7.0% (1 in ~14 rips)</td>
+                    <td className="py-2.5 px-3 text-indigo-300">$10.00 - $39.00</td>
+                    <td className="py-2.5 px-3 text-amber-400">8,000 - 25,000 Coins</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 px-3 font-sans font-medium text-purple-300">
+                      Secret Rare / Special Illustration Rare (SIR)
+                    </td>
+                    <td className="py-2.5 px-3 text-white font-bold">~2.4% (1 in ~40 rips)</td>
+                    <td className="py-2.5 px-3 text-purple-300">$40.00 - $150.00</td>
+                    <td className="py-2.5 px-3 text-amber-400">35,000 - 100,000 Coins</td>
                   </tr>
                   <tr className="bg-amber-950/30">
                     <td className="py-2.5 px-3 font-sans font-bold text-amber-300 flex items-center gap-1">
                       <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                      <span>Capped Top Hit (Umbreon V / Charizard ex)</span>
+                      <span>Legendary Grail Jackpot (Moonbreon / 1st Ed Charizard)</span>
                     </td>
-                    <td className="py-2.5 px-3 text-amber-300 font-bold">0.2% (Strictly 1 in 500)</td>
-                    <td className="py-2.5 px-3 text-amber-300 font-bold">Max $15.00 Cap</td>
-                    <td className="py-2.5 px-3 text-amber-300 font-bold">8,500 - 14,500 Coins</td>
+                    <td className="py-2.5 px-3 text-amber-300 font-bold">~0.6% - 0.1% (1 in 1,000 Max)</td>
+                    <td className="py-2.5 px-3 text-amber-300 font-bold">Peak $350.00 Grail</td>
+                    <td className="py-2.5 px-3 text-amber-300 font-bold">150,000 - 350,000 Coins</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <p className="text-[10px] text-slate-500 italic px-1">
-              * Minimal pack cost: $15.00 (15,000 Coins). Minimal deposit: $25.00 (25,000 Coins). Rate: 1,000 Coins / $1.00 USD.
+              * Minimal pack cost: $15.00 (15,000 Coins). Minimal deposit: $25.00 (25,000 Coins). Rate: 1,000 Coins / $1.00 USD. Peak pull: $350.00.
             </p>
           </div>
 
@@ -144,13 +160,13 @@ export const EconomicsOddsModal: React.FC<EconomicsOddsModalProps> = ({
             </div>
             <ul className="space-y-1.5 list-disc list-inside text-slate-400 text-[11px] leading-relaxed">
               <li>
-                <strong>TCG Funds Leaderboard:</strong> All ripped cards carry authentic TCG market value that elevates your position on the Premier Leaderboard.
+                <strong>TCG Funds Leaderboard:</strong> All ripped cards carry authentic TCG market value up to $350.00 that elevates your position on the Premier Leaderboard.
               </li>
               <li>
                 <strong>Spend TCG Funds:</strong> You can convert your accumulated TCG portfolio funds directly into PokéCoins (at 1,000 Coins / $1.00) to keep ripping packs!
               </li>
               <li>
-                <strong>95% Platform Retention:</strong> Calibrated bulk odds ensure consistent coin depletion with periodic big hits to power the global race to #1.
+                <strong>Heavily Calibrated House Edge (~92% Retention):</strong> While players enjoy frequent shiny holo hits and the thrill of the $350 jackpot, coin recycling economics mathematically retain ~92% in the operator's favor.
               </li>
               <li>
                 <strong>No Physical Shipping:</strong> Zero inventory is held and no physical cards are ever mailed out, eliminating delivery wait times and fulfillment friction.

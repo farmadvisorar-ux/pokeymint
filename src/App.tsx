@@ -486,7 +486,7 @@ export default function App() {
               onClick={() => setIsOddsModalOpen(true)}
               className="text-slate-400 hover:underline font-semibold"
             >
-              Provably Fair Odds & $15 Cap
+              Provably Fair Odds & $350 Top Pull
             </button>
           </div>
         </div>

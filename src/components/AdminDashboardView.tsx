@@ -216,9 +216,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       ...settings,
       minPackCostCoins: Math.max(15000, Number(settings.minPackCostCoins) || 15000),
       minDepositUsd: Math.max(25.0, Number(settings.minDepositUsd) || 25.0),
-      houseProfitMarginPercent: Math.min(99, Math.max(80, Number(settings.houseProfitMarginPercent) || 95)),
-      maxPullValueUsd: Math.min(50.0, Math.max(5.0, Number(settings.maxPullValueUsd) || 15.0)),
-      topHitCardOdds: Math.max(50, Number(settings.topHitCardOdds) || 500),
+      houseProfitMarginPercent: Math.min(99, Math.max(80, Number(settings.houseProfitMarginPercent) || 92)),
+      maxPullValueUsd: Math.min(1000.0, Math.max(5.0, Number(settings.maxPullValueUsd) || 350.0)),
+      topHitCardOdds: Math.max(50, Number(settings.topHitCardOdds) || 1000),
       coinsPerDollar: 1000,
     };
 
@@ -581,7 +581,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
-                    <span><strong>Strict $15.00 Max Pull Cap:</strong> Highest pullable card is strictly capped at $15.00 with 1 in 500 odds.</span>
+                    <span><strong>Dynamic Fun Odds with $350.00 Peak Grail:</strong> Top pull ceiling is $350.00 (Moonbreon / 1st Ed Charizard) with heavy ~92% house margin retention.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
@@ -712,10 +712,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 <input
                   type="number"
                   min="5"
-                  max="50"
-                  step="1"
+                  max="1000"
+                  step="5"
                   value={settings.maxPullValueUsd}
-                  onChange={(e) => setSettings({ ...settings, maxPullValueUsd: parseFloat(e.target.value) || 15.0 })}
+                  onChange={(e) => setSettings({ ...settings, maxPullValueUsd: parseFloat(e.target.value) || 350.0 })}
                   className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3.5 py-2 text-white font-mono focus:outline-none focus:border-amber-400 text-sm"
                 />
                 <p className="text-xs text-slate-400">

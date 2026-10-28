@@ -133,9 +133,9 @@ export interface LeaderboardTrainer {
 export interface AdminEconomySettings {
   minPackCostCoins: number; // e.g. 15,000 coins ($15 min)
   minDepositUsd: number; // e.g. $25 min
-  houseProfitMarginPercent: number; // e.g. 95%
-  maxPullValueUsd: number; // e.g. $15.00
-  topHitCardOdds: number; // e.g. 500 (1 in 500)
+  houseProfitMarginPercent: number; // e.g. 92% (heavily in house favor)
+  maxPullValueUsd: number; // Highest card pull capped at $350.00
+  topHitCardOdds: number; // 1 in N cards (e.g. 1000 for the $350 grail)
   coinsPerDollar: number; // 1,000
   allowGuestMode: boolean; // default false in live mode
   maintenanceMode: boolean;
