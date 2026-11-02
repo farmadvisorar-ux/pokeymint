@@ -8,7 +8,7 @@ interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   currentUser: UserProfile | null;
-  onLoginSuccess: (profile: UserProfile) => void;
+  onLoginSuccess: (profile: UserProfile, isNewSignup?: boolean) => void;
   onLogout: () => void;
 }
 
@@ -56,11 +56,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     const res = registerUser(email, password, username);
     if (res.success && res.profile) {
       sound.playJackpot();
-      setSuccessMsg(`Account created! Assigned Trainer ID: ${res.profile.id}`);
+      setSuccessMsg(`Account created! Launching your 1 Free Welcome Pack...`);
       setTimeout(() => {
-        onLoginSuccess(res.profile!);
+        onLoginSuccess(res.profile!, true);
         onClose();
-      }, 900);
+      }, 700);
     } else {
       setError(res.error || 'Failed to create account.');
     }
@@ -107,7 +107,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             }}
             className={`py-2.5 border-b-2 transition-colors ${
               tab === 'profile'
-                ? 'border-amber-400 text-amber-300 bg-amber-500/5 font-bold'
+                ? 'border-[#CCFF00] text-[#CCFF00] bg-[#CCFF00]/5 font-bold'
                 : 'border-transparent text-slate-400 hover:text-white'
             }`}
           >
@@ -120,7 +120,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             }}
             className={`py-2.5 border-b-2 transition-colors ${
               tab === 'login'
-                ? 'border-amber-400 text-amber-300 bg-amber-500/5 font-bold'
+                ? 'border-[#CCFF00] text-[#CCFF00] bg-[#CCFF00]/5 font-bold'
                 : 'border-transparent text-slate-400 hover:text-white'
             }`}
           >
@@ -133,7 +133,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             }}
             className={`py-2.5 border-b-2 transition-colors ${
               tab === 'signup'
-                ? 'border-amber-400 text-amber-300 bg-amber-500/5 font-bold'
+                ? 'border-[#CCFF00] text-[#CCFF00] bg-[#CCFF00]/5 font-bold'
                 : 'border-transparent text-slate-400 hover:text-white'
             }`}
           >
@@ -303,24 +303,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
               <button
                 type="submit"
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg transition-transform active:scale-95"
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#CCFF00] hover:bg-[#b8e600] text-black font-black text-xs uppercase tracking-wider shadow-lg shadow-[#CCFF00]/20 transition-all active:scale-95 cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
-                <span>Log In to PokéMint</span>
+                <span>Log In to Account</span>
               </button>
-
-              <div className="text-center pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmail('trainer@pokemint.io');
-                    setPassword('trainer123');
-                  }}
-                  className="text-[11px] text-amber-400/80 hover:text-amber-300 underline"
-                >
-                  Use Demo Login (AshKetchum)
-                </button>
-              </div>
             </form>
           )}
 
@@ -372,17 +359,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-300 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 shrink-0" />
-                <span>New accounts receive 35,000 Welcome PokéCoins (enough for 2 full $15 packs) + unique Trainer ID!</span>
+              <div className="p-3 rounded-xl bg-purple-950/40 border border-purple-800/50 text-[11px] text-purple-200 flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#CCFF00] shrink-0" />
+                <span>New trainers instantly unlock <strong>1 Free Starter Welcome Pack</strong> upon registration!</span>
               </div>
 
               <button
                 type="submit"
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg transition-transform active:scale-95"
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#CCFF00] hover:bg-[#b8e600] text-black font-black text-xs uppercase tracking-wider shadow-lg shadow-[#CCFF00]/20 transition-all active:scale-95 cursor-pointer"
               >
                 <UserPlus className="w-4 h-4" />
-                <span>Create Trainer Account</span>
+                <span>Join Now &amp; Claim Free Pack</span>
               </button>
             </form>
           )}

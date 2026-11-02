@@ -4136,8 +4136,354 @@ const CARDS_GOLD_STAR_LEGENDS: PokemonCard[] = [
   },
 ];
 
+export const CARDS_WELCOME_STARTER: PokemonCard[] = [
+  {
+    id: 'free-pika-promo',
+    name: 'Ivy Pikachu (Wizards Black Star Promo #1)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Promo'],
+    hp: '50',
+    types: ['Lightning'],
+    number: '1',
+    artist: 'Keiji Kinebuchi',
+    rarity: 'Holo Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/basep/1.png',
+      large: 'https://images.pokemontcg.io/basep/1.png',
+    },
+    tcgplayer: { marketPrice: 7.45 },
+    coinSellValue: 7450,
+    setId: 'basep',
+    setName: 'Wizards Black Star Promos',
+  },
+  {
+    id: 'free-venusaur',
+    name: 'Venusaur ex (151)',
+    supertype: 'Pokémon',
+    subtypes: ['Stage 2', 'ex'],
+    hp: '340',
+    types: ['Grass'],
+    number: '003/165',
+    artist: 'PLANETA Mochizuki',
+    rarity: 'Double Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/sv3pt5/3.png',
+      large: 'https://images.pokemontcg.io/sv3pt5/3.png',
+    },
+    tcgplayer: { marketPrice: 6.80 },
+    coinSellValue: 6800,
+    setId: 'sv3pt5',
+    setName: 'Scarlet & Violet: 151',
+  },
+  {
+    id: 'free-pika-world',
+    name: 'Pikachu (Black Star Promo #4)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic', 'Promo'],
+    hp: '50',
+    types: ['Lightning'],
+    number: '4',
+    artist: 'Kouki Saitou',
+    rarity: 'Holo Rare',
+    images: {
+      small: 'https://images.pokemontcg.io/basep/4.png',
+      large: 'https://images.pokemontcg.io/basep/4.png',
+    },
+    tcgplayer: { marketPrice: 6.25 },
+    coinSellValue: 6250,
+    setId: 'basep',
+    setName: 'Wizards Black Star Promos',
+  },
+  {
+    id: 'free-charmeleon',
+    name: 'Charmeleon (Base Set 1999)',
+    supertype: 'Pokémon',
+    subtypes: ['Stage 1'],
+    hp: '80',
+    types: ['Fire'],
+    number: '24/102',
+    artist: 'Mitsuhiro Arita',
+    rarity: 'Uncommon',
+    images: {
+      small: 'https://images.pokemontcg.io/base1/24.png',
+      large: 'https://images.pokemontcg.io/base1/24.png',
+    },
+    tcgplayer: { marketPrice: 5.50 },
+    coinSellValue: 5500,
+    setId: 'base1',
+    setName: 'Base Set (1999)',
+  },
+  {
+    id: 'free-mew',
+    name: 'Mew (Scarlet & Violet 151)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic'],
+    hp: '60',
+    types: ['Psychic'],
+    number: '151/165',
+    artist: 'Yuu Nishida',
+    rarity: 'Rare Holo',
+    images: {
+      small: 'https://images.pokemontcg.io/sv3pt5/151.png',
+      large: 'https://images.pokemontcg.io/sv3pt5/151.png',
+    },
+    tcgplayer: { marketPrice: 4.20 },
+    coinSellValue: 4200,
+    setId: 'sv3pt5',
+    setName: 'Scarlet & Violet: 151',
+  },
+  {
+    id: 'free-gengar',
+    name: 'Gengar (Scarlet & Violet 151)',
+    supertype: 'Pokémon',
+    subtypes: ['Stage 2'],
+    hp: '130',
+    types: ['Psychic'],
+    number: '094/165',
+    artist: 'Mitsuhiro Arita',
+    rarity: 'Rare Holo',
+    images: {
+      small: 'https://images.pokemontcg.io/sv3pt5/94.png',
+      large: 'https://images.pokemontcg.io/sv3pt5/94.png',
+    },
+    tcgplayer: { marketPrice: 3.50 },
+    coinSellValue: 3500,
+    setId: 'sv3pt5',
+    setName: 'Scarlet & Violet: 151',
+  },
+  {
+    id: 'free-dragonite',
+    name: 'Dragonite (Scarlet & Violet 151)',
+    supertype: 'Pokémon',
+    subtypes: ['Stage 2'],
+    hp: '160',
+    types: ['Dragon'],
+    number: '149/165',
+    artist: 'Sanosuke Sakuma',
+    rarity: 'Rare Holo',
+    images: {
+      small: 'https://images.pokemontcg.io/sv3pt5/149.png',
+      large: 'https://images.pokemontcg.io/sv3pt5/149.png',
+    },
+    tcgplayer: { marketPrice: 2.80 },
+    coinSellValue: 2800,
+    setId: 'sv3pt5',
+    setName: 'Scarlet & Violet: 151',
+  },
+  {
+    id: 'free-charmander',
+    name: 'Charmander (Base Set 1999)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic'],
+    hp: '50',
+    types: ['Fire'],
+    number: '46/102',
+    artist: 'Mitsuhiro Arita',
+    rarity: 'Common',
+    images: {
+      small: 'https://images.pokemontcg.io/base1/46.png',
+      large: 'https://images.pokemontcg.io/base1/46.png',
+    },
+    tcgplayer: { marketPrice: 1.20 },
+    coinSellValue: 1200,
+    setId: 'base1',
+    setName: 'Base Set (1999)',
+  },
+  {
+    id: 'free-squirtle',
+    name: 'Squirtle (Base Set 1999)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic'],
+    hp: '40',
+    types: ['Water'],
+    number: '63/102',
+    artist: 'Mitsuhiro Arita',
+    rarity: 'Common',
+    images: {
+      small: 'https://images.pokemontcg.io/base1/63.png',
+      large: 'https://images.pokemontcg.io/base1/63.png',
+    },
+    tcgplayer: { marketPrice: 1.10 },
+    coinSellValue: 1100,
+    setId: 'base1',
+    setName: 'Base Set (1999)',
+  },
+  {
+    id: 'free-bulbasaur',
+    name: 'Bulbasaur (Base Set 1999)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic'],
+    hp: '40',
+    types: ['Grass'],
+    number: '44/102',
+    artist: 'Mitsuhiro Arita',
+    rarity: 'Common',
+    images: {
+      small: 'https://images.pokemontcg.io/base1/44.png',
+      large: 'https://images.pokemontcg.io/base1/44.png',
+    },
+    tcgplayer: { marketPrice: 1.00 },
+    coinSellValue: 1000,
+    setId: 'base1',
+    setName: 'Base Set (1999)',
+  },
+  {
+    id: 'free-pikachu-base',
+    name: 'Pikachu (Base Set 1999)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic'],
+    hp: '40',
+    types: ['Lightning'],
+    number: '58/102',
+    artist: 'Mitsuhiro Arita',
+    rarity: 'Common',
+    images: {
+      small: 'https://images.pokemontcg.io/base1/58.png',
+      large: 'https://images.pokemontcg.io/base1/58.png',
+    },
+    tcgplayer: { marketPrice: 0.80 },
+    coinSellValue: 800,
+    setId: 'base1',
+    setName: 'Base Set (1999)',
+  },
+  {
+    id: 'free-pikachu-151',
+    name: 'Pikachu (Scarlet & Violet 151)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic'],
+    hp: '60',
+    types: ['Lightning'],
+    number: '025/165',
+    artist: 'Hiroyuki Yamamoto',
+    rarity: 'Common',
+    images: {
+      small: 'https://images.pokemontcg.io/sv3pt5/25.png',
+      large: 'https://images.pokemontcg.io/sv3pt5/25.png',
+    },
+    tcgplayer: { marketPrice: 0.35 },
+    coinSellValue: 350,
+    setId: 'sv3pt5',
+    setName: 'Scarlet & Violet: 151',
+  },
+  {
+    id: 'free-charmander-151',
+    name: 'Charmander (Scarlet & Violet 151)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic'],
+    hp: '70',
+    types: ['Fire'],
+    number: '004/165',
+    artist: 'Naoki Saito',
+    rarity: 'Common',
+    images: {
+      small: 'https://images.pokemontcg.io/sv3pt5/4.png',
+      large: 'https://images.pokemontcg.io/sv3pt5/4.png',
+    },
+    tcgplayer: { marketPrice: 0.25 },
+    coinSellValue: 250,
+    setId: 'sv3pt5',
+    setName: 'Scarlet & Violet: 151',
+  },
+  {
+    id: 'free-squirtle-151',
+    name: 'Squirtle (Scarlet & Violet 151)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic'],
+    hp: '60',
+    types: ['Water'],
+    number: '007/165',
+    artist: 'Mitsuhiro Arita',
+    rarity: 'Common',
+    images: {
+      small: 'https://images.pokemontcg.io/sv3pt5/7.png',
+      large: 'https://images.pokemontcg.io/sv3pt5/7.png',
+    },
+    tcgplayer: { marketPrice: 0.25 },
+    coinSellValue: 250,
+    setId: 'sv3pt5',
+    setName: 'Scarlet & Violet: 151',
+  },
+  {
+    id: 'free-bulbasaur-151',
+    name: 'Bulbasaur (Scarlet & Violet 151)',
+    supertype: 'Pokémon',
+    subtypes: ['Basic'],
+    hp: '70',
+    types: ['Grass'],
+    number: '001/165',
+    artist: 'Yuu Nishida',
+    rarity: 'Common',
+    images: {
+      small: 'https://images.pokemontcg.io/sv3pt5/1.png',
+      large: 'https://images.pokemontcg.io/sv3pt5/1.png',
+    },
+    tcgplayer: { marketPrice: 0.25 },
+    coinSellValue: 250,
+    setId: 'sv3pt5',
+    setName: 'Scarlet & Violet: 151',
+  },
+];
+
+export const FREE_WELCOME_PACK: BoosterPack = {
+  id: 'welcome-starter-booster',
+  name: 'Trainer Welcome Booster: New Recruit',
+  setNumber: 'FREE-01',
+  series: 'Welcome Gift',
+  year: 2026,
+  description: 'Complimentary starter booster pack for all new trainers. Strictly worth $7.45 with top hits like Ivy Pikachu Promo ($7.45) and Venusaur ex ($6.80)!',
+  costCoins: 0,
+  cardCount: 5,
+  badge: '🎁 100% FREE WELCOME PACK',
+  maxPayoutUsd: 7.45,
+  tier: 'standard',
+  tierLabel: 'Free Signup Gift',
+  sirRatePercent: 8,
+  oddsRating: 'Guaranteed Holo (<$7.45)',
+  themeColor: '#10b981',
+  accentGradient: 'from-emerald-500 via-teal-500 to-cyan-600',
+  featuredPokemon: 'Ivy Pikachu Promo #1',
+  packCoverCardId: 'free-pika-promo',
+  customPackImage: '/packs/pack-free-welcome.png',
+  topGrailCards: [
+    { name: 'Ivy Pikachu Black Star Promo #1', rarity: 'Holo Rare', marketValueUsd: 7.45, coinValue: 7450 },
+    { name: 'Venusaur ex (151)', rarity: 'Double Rare', marketValueUsd: 6.80, coinValue: 6800 },
+    { name: 'Pikachu Black Star Promo #4', rarity: 'Holo Rare', marketValueUsd: 6.25, coinValue: 6250 },
+  ],
+  cardPool: CARDS_WELCOME_STARTER,
+};
+
 export const BOOSTER_PACKS: BoosterPack[] = [
-  // --- WHALE GRAIL TIER ($500 - $2,000) ---
+  // --- WELCOME GIFT PACK (1 FREE RIP ON SIGNUP, VALUE <= $7.45) ---
+  FREE_WELCOME_PACK,
+  // --- WHALE GRAIL TIER ($500 - $2,500) ---
+  {
+    id: 'pokemon-2500-pack',
+    name: 'Pokemon $2500 High Roller Pack',
+    setNumber: 'LP-2500',
+    series: 'Whale Grails',
+    year: 2026,
+    description: '$2500 Pokemon packs just launched! The ultimate high roller chase with top payouts up to $20,000.00 USD.',
+    costCoins: 2500000, // $2,500.00
+    cardCount: 5,
+    badge: '👑 $20,000 JACKPOT',
+    maxPayoutUsd: 20000.00,
+    tier: 'whale',
+    tierLabel: 'Whale Tier',
+    sirRatePercent: 72,
+    oddsRating: 'Whale Apex (72% SIR Rate)',
+    themeColor: '#00F0FF',
+    accentGradient: 'from-blue-600 via-indigo-700 to-slate-900',
+    featuredPokemon: 'Lugia & Pikachu Illustrator',
+    packCoverCardId: 'basep-illustrator-grail',
+    customPackImage: '/packs/pack-whale-2500.png',
+    topGrailCards: [
+      { name: 'Pikachu Illustrator CoroCoro 1998', rarity: 'Secret Rare', marketValueUsd: 20000.00, coinValue: 20000000 },
+      { name: '1997 Trophy Pikachu No. 1 Trainer', rarity: 'Secret Rare', marketValueUsd: 12500.00, coinValue: 12500000 },
+      { name: 'Charizard 1st Ed Shadowless PSA 10', rarity: 'Rare Holo', marketValueUsd: 10000.00, coinValue: 10000000 },
+      { name: 'Lugia 1st Edition Neo Genesis Holo PSA 10', rarity: 'Rare Holo', marketValueUsd: 8500.00, coinValue: 8500000 },
+    ],
+    cardPool: CARDS_APEX_WHALE,
+  },
   {
     id: 'apex-illustrator',
     name: 'Apex CoroCoro Illustrator & World Trophy',
@@ -4255,6 +4601,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     accentGradient: 'from-indigo-600 via-purple-600 to-pink-500',
     featuredPokemon: 'Moonbreon & Rayquaza',
     packCoverCardId: 'swsh7-95',
+    customPackImage: '/packs/pack-green-emerald.png',
     topGrailCards: [
       { name: 'Umbreon VMAX Moonbreon #215', rarity: 'Secret Rare', marketValueUsd: 350.00, coinValue: 350000 },
       { name: 'Rayquaza VMAX Alt Art #218', rarity: 'Secret Rare', marketValueUsd: 290.00, coinValue: 290000 },
@@ -4279,6 +4626,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     accentGradient: 'from-indigo-900 via-violet-800 to-amber-500',
     featuredPokemon: 'Shiny Charizard GX',
     packCoverCardId: 'sm115-sv49-grail',
+    customPackImage: '/packs/pack-blue-supernova.png',
     topGrailCards: [
       { name: 'Shiny Charizard GX #SV49', rarity: 'Secret Rare', marketValueUsd: 350.00, coinValue: 350000 },
       { name: 'Shiny Umbreon GX #SV69', rarity: 'Secret Rare', marketValueUsd: 180.00, coinValue: 180000 },
@@ -4375,6 +4723,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     accentGradient: 'from-purple-900 via-fuchsia-700 to-indigo-800',
     featuredPokemon: 'Giratina V & Aerodactyl',
     packCoverCardId: 'swsh11-186-grail',
+    customPackImage: '/packs/pack-purple-explorer.png',
     topGrailCards: [
       { name: 'Giratina V Alt Art #186', rarity: 'Ultra Rare', marketValueUsd: 280.00, coinValue: 280000 },
       { name: 'Aerodactyl V Alt Art #180', rarity: 'Ultra Rare', marketValueUsd: 120.00, coinValue: 120000 },
@@ -4496,7 +4845,7 @@ export function getLifetimeCardsPulled(): number {
 
 export function simulatePackRip(pack: BoosterPack): PokemonCard[] {
   const settings = getAdminSettings();
-  const maxPullValue = settings.maxPullValueUsd || 20000.0;
+  const maxPullValue = pack.maxPayoutUsd ? Math.min(pack.maxPayoutUsd, settings.maxPullValueUsd || 20000.0) : (settings.maxPullValueUsd || 20000.0);
   const oddsInterval = Math.max(50, settings.topHitCardOdds || 1000);
 
   const pool = pack.cardPool;
@@ -4513,59 +4862,132 @@ export function simulatePackRip(pack: BoosterPack): PokemonCard[] {
   const tierMidHolos = sorted.slice(Math.floor(n * 0.50), Math.floor(n * 0.82));
   const tierUltraRares = sorted.slice(Math.floor(n * 0.75), Math.floor(n * 0.92));
   const tierSecretRares = sorted.slice(Math.floor(n * 0.88), Math.floor(n * 0.97));
-  const tierGrailHits = sorted.slice(Math.max(0, Math.floor(n * 0.94))); // Top Apex Hits (e.g. $20k Illustrator / $10k Charizard)
+  const tierGrailHits = sorted.slice(Math.max(0, Math.floor(n * 0.93))); // Top Apex Hits
 
-  // Safe fallbacks in case a pack pool has sparse tiers
   const pickFrom = (arr: PokemonCard[], fallback: PokemonCard[] = safePool): PokemonCard => {
     const list = arr.length > 0 ? arr : fallback.length > 0 ? fallback : safePool;
     return list[Math.floor(Math.random() * list.length)];
   };
 
   const result: PokemonCard[] = [];
+  const packPriceUsd = pack.costCoins / 1000;
+  const isFreePack = pack.costCoins === 0;
 
-  // 1. Slots 0, 1, 2: Commons & Base Bulk (Cards 1, 2, 3)
-  for (let s = 0; s < Math.min(3, pack.cardCount); s++) {
-    lifetimeCardsPulled++;
-    result.push(pickFrom(tierCommonBulk, safePool));
-  }
-
-  // 2. Slot 3: The Reverse Holo / Foil Wildcard (Card 4)
-  if (pack.cardCount >= 4) {
-    lifetimeCardsPulled++;
-    const foilRoll = Math.random() * 100;
-    if (foilRoll < 6 && tierMidHolos.length > 0) {
-      result.push(pickFrom(tierMidHolos));
-    } else if (foilRoll < 30 && tierMidHolos.length > 0) {
-      result.push(pickFrom(tierMidHolos));
-    } else {
-      result.push(pickFrom(tierMidBulk, tierCommonBulk));
+  // FREE WELCOME STARTER PACK: strictly capped at $7.45 with guaranteed fun hit
+  if (isFreePack) {
+    for (let s = 0; s < Math.min(4, pack.cardCount - 1); s++) {
+      lifetimeCardsPulled++;
+      result.push(pickFrom(tierCommonBulk));
     }
+    lifetimeCardsPulled++;
+    const welcomeClimax = safePool.filter(
+      (c) => (c.tcgplayer?.marketPrice || 0) >= 2.00 && (c.tcgplayer?.marketPrice || 0) <= 7.45
+    );
+    result.push(pickFrom(welcomeClimax.length > 0 ? welcomeClimax : tierMidHolos));
+    return result;
   }
 
-  // 3. Slot 4: The Climax Hit Slot (Card 5)
-  if (pack.cardCount >= 5) {
-    lifetimeCardsPulled++;
-    const isGuaranteedJackpot = lifetimeCardsPulled % oddsInterval === 0;
-    const hitRoll = Math.random() * 1000; // 0 to 1000 roll
-
-    if ((isGuaranteedJackpot || hitRoll < 1.2) && tierGrailHits.length > 0) {
-      // 0.12% or guaranteed interval: The Apex Grail Jackpot (Up to $20,000)!
-      result.push(pickFrom(tierGrailHits));
-    } else if (hitRoll < 8 && tierGrailHits.length > 0) {
-      // ~0.7%: High Grail Hit
-      result.push(pickFrom(tierGrailHits));
-    } else if (hitRoll < 35 && tierSecretRares.length > 0) {
-      // ~2.7%: Secret Rare / Special Illustration Rare
-      result.push(pickFrom(tierSecretRares));
-    } else if (hitRoll < 110 && tierUltraRares.length > 0) {
-      // ~7.5%: Ultra Rare / Full Art
-      result.push(pickFrom(tierUltraRares));
-    } else if (hitRoll < 340 && tierMidHolos.length > 0) {
-      // ~23%: Exciting Holo / Double Rare Hit
+  // SMOOTH DYNAMIC ODDS ALGORITHM BASED ON PACK TIER & PRICE:
+  // Higher priced packs guarantee significantly higher floor cards and massive SIR odds
+  if (packPriceUsd >= 1000) {
+    // $1,000 - $2,500 Whale Packs: Luxury base floor! No cheap bulk
+    for (let s = 0; s < Math.min(3, pack.cardCount); s++) {
+      lifetimeCardsPulled++;
       result.push(pickFrom(tierMidHolos));
-    } else {
-      // ~66%: Standard Rare / Bulk
-      result.push(pickFrom(tierMidBulk, tierCommonBulk));
+    }
+    if (pack.cardCount >= 4) {
+      lifetimeCardsPulled++;
+      result.push(pickFrom(tierUltraRares));
+    }
+    if (pack.cardCount >= 5) {
+      lifetimeCardsPulled++;
+      const roll = Math.random() * 100;
+      if (roll < 35 && tierGrailHits.length > 0) {
+        // 35% chance of Top Apex Grail ($5,000 - $20,000)
+        result.push(pickFrom(tierGrailHits));
+      } else if (roll < 72 && tierSecretRares.length > 0) {
+        // 37% chance of Secret Rare / Special Illustration Rare (Total SIR rate: 72%!)
+        result.push(pickFrom(tierSecretRares));
+      } else {
+        // 28% Ultra Rare
+        result.push(pickFrom(tierUltraRares));
+      }
+    }
+  } else if (packPriceUsd >= 250) {
+    // $250 - $500 High Roller Packs: 45% SIR / Grail chance
+    for (let s = 0; s < Math.min(3, pack.cardCount); s++) {
+      lifetimeCardsPulled++;
+      result.push(pickFrom(tierMidBulk));
+    }
+    if (pack.cardCount >= 4) {
+      lifetimeCardsPulled++;
+      result.push(pickFrom(tierMidHolos));
+    }
+    if (pack.cardCount >= 5) {
+      lifetimeCardsPulled++;
+      const roll = Math.random() * 100;
+      if (roll < 18 && tierGrailHits.length > 0) {
+        result.push(pickFrom(tierGrailHits));
+      } else if (roll < 48 && tierSecretRares.length > 0) {
+        result.push(pickFrom(tierSecretRares));
+      } else if (roll < 80 && tierUltraRares.length > 0) {
+        result.push(pickFrom(tierUltraRares));
+      } else {
+        result.push(pickFrom(tierMidHolos));
+      }
+    }
+  } else if (packPriceUsd >= 50) {
+    // $50 - $200 Mid-High Tier Packs: 25% SIR chance
+    for (let s = 0; s < Math.min(3, pack.cardCount); s++) {
+      lifetimeCardsPulled++;
+      result.push(pickFrom(tierCommonBulk));
+    }
+    if (pack.cardCount >= 4) {
+      lifetimeCardsPulled++;
+      result.push(pickFrom(tierMidHolos));
+    }
+    if (pack.cardCount >= 5) {
+      lifetimeCardsPulled++;
+      const roll = Math.random() * 100;
+      if (roll < 8 && tierGrailHits.length > 0) {
+        result.push(pickFrom(tierGrailHits));
+      } else if (roll < 26 && tierSecretRares.length > 0) {
+        result.push(pickFrom(tierSecretRares));
+      } else if (roll < 60 && tierUltraRares.length > 0) {
+        result.push(pickFrom(tierUltraRares));
+      } else {
+        result.push(pickFrom(tierMidHolos));
+      }
+    }
+  } else {
+    // Standard Packs ($15 - $35)
+    for (let s = 0; s < Math.min(3, pack.cardCount); s++) {
+      lifetimeCardsPulled++;
+      result.push(pickFrom(tierCommonBulk));
+    }
+    if (pack.cardCount >= 4) {
+      lifetimeCardsPulled++;
+      const foilRoll = Math.random() * 100;
+      if (foilRoll < 30 && tierMidHolos.length > 0) {
+        result.push(pickFrom(tierMidHolos));
+      } else {
+        result.push(pickFrom(tierMidBulk));
+      }
+    }
+    if (pack.cardCount >= 5) {
+      lifetimeCardsPulled++;
+      const hitRoll = Math.random() * 1000;
+      if (hitRoll < 8 && tierGrailHits.length > 0) {
+        result.push(pickFrom(tierGrailHits));
+      } else if (hitRoll < 50 && tierSecretRares.length > 0) {
+        result.push(pickFrom(tierSecretRares));
+      } else if (hitRoll < 180 && tierUltraRares.length > 0) {
+        result.push(pickFrom(tierUltraRares));
+      } else if (hitRoll < 450 && tierMidHolos.length > 0) {
+        result.push(pickFrom(tierMidHolos));
+      } else {
+        result.push(pickFrom(tierMidBulk));
+      }
     }
   }
 
@@ -4588,54 +5010,114 @@ export function simulatePackRip(pack: BoosterPack): PokemonCard[] {
  */
 export const INITIAL_LIVE_DROPS: LiveDrop[] = [
   {
-    id: 'drop-1',
+    id: 'drop-lp-1',
+    trainer: 'HALLMARK',
+    cardName: 'Aurorus',
+    cardImage: 'https://images.pokemontcg.io/swsh6/34.png',
+    rarity: 'Uncommon',
+    coinValue: 180,
+    marketPriceUsd: 0.18,
+    timeAgo: '1s ago',
+    setCode: '2026 OUROBOROS - 02',
+  },
+  {
+    id: 'drop-lp-2',
+    trainer: 'HALLMARK',
+    cardName: 'Spewpa',
+    cardImage: 'https://images.pokemontcg.io/sv1/9.png',
+    rarity: 'Common',
+    coinValue: 100,
+    marketPriceUsd: 0.10,
+    timeAgo: '30s ago',
+    setCode: '2026 SPEWPA - 008',
+  },
+  {
+    id: 'drop-lp-3',
+    trainer: 'QUICK_RIP',
+    cardName: "Team Rocket's Energy",
+    cardImage: 'https://images.pokemontcg.io/ex1/95.png',
+    rarity: 'Uncommon',
+    coinValue: 760,
+    marketPriceUsd: 0.76,
+    timeAgo: '30s ago',
+    setCode: '2025 TEAM ROCKET',
+  },
+  {
+    id: 'drop-lp-4',
+    trainer: 'BLAKE_CARDS',
+    cardName: 'Slowking V',
+    cardImage: 'https://images.pokemontcg.io/swsh6/99.png',
+    rarity: 'Ultra Rare',
+    coinValue: 4500,
+    marketPriceUsd: 4.50,
+    timeAgo: '30s ago',
+    setCode: '2026 VMAX APEX',
+  },
+  {
+    id: 'drop-lp-5',
+    trainer: 'TCG_MASTER',
+    cardName: 'Banette',
+    cardImage: 'https://images.pokemontcg.io/swsh11/73.png',
+    rarity: 'Rare Holo',
+    coinValue: 2100,
+    marketPriceUsd: 2.10,
+    timeAgo: '35s ago',
+    setCode: '2026 LOST ORIGIN',
+  },
+  {
+    id: 'drop-lp-6',
+    trainer: 'ACE_POKE',
+    cardName: 'Nymble',
+    cardImage: 'https://images.pokemontcg.io/sv4/13.png',
+    rarity: 'Common',
+    coinValue: 250,
+    marketPriceUsd: 0.25,
+    timeAgo: '55s ago',
+    setCode: '2026 PARADOX RIFT',
+  },
+  {
+    id: 'drop-lp-7',
     trainer: 'RedChampion',
     cardName: 'Umbreon VMAX (Moonbreon #215)',
     cardImage: 'https://images.pokemontcg.io/swsh7/215.png',
     rarity: 'Secret Rare',
     coinValue: 350000,
     marketPriceUsd: 350.00,
-    timeAgo: 'Just now',
+    timeAgo: '1m ago',
+    setCode: '2026 EVOLVING SKIES',
   },
   {
-    id: 'drop-2',
+    id: 'drop-lp-8',
+    trainer: 'POKEKING',
+    cardName: 'Pikachu Illustrator CoroCoro 1998',
+    cardImage: 'https://images.pokemontcg.io/basep/1.png',
+    rarity: 'Secret Rare',
+    coinValue: 20000000,
+    marketPriceUsd: 20000.00,
+    timeAgo: '3m ago',
+    setCode: '1998 COROCORO PROMO',
+  },
+  {
+    id: 'drop-lp-9',
     trainer: 'Cynthia_Sinnoh',
-    cardName: 'Pikachu ex (SIR #252)',
-    cardImage: 'https://images.pokemontcg.io/sv8/252.png',
-    rarity: 'Special Illustration Rare',
-    coinValue: 320000,
-    marketPriceUsd: 320.00,
-    timeAgo: '4m ago',
-  },
-  {
-    id: 'drop-3',
-    trainer: 'StevenStone_Hoenn',
     cardName: 'Charizard ex (SIR #199)',
     cardImage: 'https://images.pokemontcg.io/sv3pt5/199.png',
     rarity: 'Special Illustration Rare',
     coinValue: 220000,
     marketPriceUsd: 220.00,
-    timeAgo: '9m ago',
+    timeAgo: '5m ago',
+    setCode: '2026 151 SPECIAL',
   },
   {
-    id: 'drop-4',
-    trainer: 'BluePalletTown',
-    cardName: 'Giratina VSTAR (Gold #GG70)',
-    cardImage: 'https://images.pokemontcg.io/swsh12pt5/GG70.png',
-    rarity: 'Secret Rare',
-    coinValue: 160000,
-    marketPriceUsd: 160.00,
-    timeAgo: '16m ago',
-  },
-  {
-    id: 'drop-5',
-    trainer: 'BrockBoulder',
-    cardName: 'Charizard (1st Edition Holo)',
-    cardImage: 'https://images.pokemontcg.io/base1/4.png',
-    rarity: 'Rare Holo',
-    coinValue: 350000,
-    marketPriceUsd: 350.00,
-    timeAgo: '28m ago',
+    id: 'drop-lp-10',
+    trainer: 'SilverSoul',
+    cardName: 'Lugia V (Alt Art #186)',
+    cardImage: 'https://images.pokemontcg.io/swsh12/186.png',
+    rarity: 'Special Illustration Rare',
+    coinValue: 185000,
+    marketPriceUsd: 185.00,
+    timeAgo: '8m ago',
+    setCode: '2026 SILVER TEMPEST',
   },
 ];
 

@@ -11,21 +11,18 @@ import { calculateUserTcgFunds } from './leaderboardService';
 
 const ADMIN_SETTINGS_KEY = 'pokemint_admin_settings_v2';
 const GATEWAY_SETTINGS_KEY = 'pokemint_gateway_settings_v2';
-const CRYPTO_SETTINGS_KEY = 'pokemint_crypto_settings_v1';
+const CRYPTO_SETTINGS_KEY = 'pokemint_crypto_settings_v3';
 const AUDIT_LEDGER_KEY = 'pokemint_audit_ledger_v2';
 const ADMIN_SESSION_KEY = 'pokemint_admin_auth_v1';
 
 export const ADMIN_MASTER_PASSKEY = 'POKEMINT_ADMIN_2026';
 
 export const DEFAULT_CRYPTO_SETTINGS: CryptoGatewaySettings = {
-  SOL: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU',
-  BTC: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
-  ETH: '0x71C8360d03bbA55666248C3d328498a44b8b6D29',
-  USDT: 'TNDP8j29vBkJhWq4e9Dq98kY8F61G6z93K',
-  DOGE: 'D8v7p9mKv3K8j21zBkJhWq4e9Dq98kY8F6',
-  XRP: 'rEb8TK3gBgk5auZyyb6BiCp2n9A2P8wdNk',
-  XRP_TAG: '108492',
-  SUI: '0x6a9f82d1c5a93e87498c3d328498a44b8b6d29188e7a2b91c0e39b7498c3d32',
+  BTC: 'bc1pmjcx9py9yhwlj3rmuh04mdndksageguv68yjfg7lmrklt0w6xq8q0js3v4',
+  SOL: 'AzfwoGqHaawNaMZiLTKV4mHyKTUvHvjQVGxivLzfm15H',
+  ETH: 'E9HtoUcLeBhKeGtz23YkKsBP1N1dSndLFP7aAKRvtc8Q',
+  USDT: 'E9HtoUcLeBhKeGtz23YkKsBP1N1dSndLFP7aAKRvtc8Q',
+  SUI: 'E9HtoUcLeBhKeGtz23YkKsBP1N1dSndLFP7aAKRvtc8Q',
 };
 
 export const DEFAULT_ADMIN_SETTINGS: AdminEconomySettings = {
@@ -74,7 +71,7 @@ export function saveCryptoGatewaySettings(settings: CryptoGatewaySettings): void
       type: 'admin_grant',
       amountCoins: 0,
       gateway: 'crypto',
-      details: `Crypto Gateway receiving addresses updated: SOL, BTC, ETH, USDT, DOGE, XRP, SUI.`,
+      details: `Crypto Gateway receiving addresses updated: BTC, SOL, ETH, USDT, SUI.`,
       status: 'completed',
     });
   } catch {
@@ -157,7 +154,7 @@ export function savePaymentGatewaySettings(settings: PaymentGatewaySettings): vo
       type: 'admin_grant',
       amountCoins: 0,
       gateway: 'crypto',
-      details: `Exclusive 7-Chain Crypto Gateway settings saved (SOL, BTC, ETH, USDT, DOGE, XRP, SUI).`,
+      details: `Exclusive 5-Chain Crypto Gateway settings saved (BTC, SOL, ETH, USDT, SUI).`,
       status: 'completed',
     });
   } catch {
@@ -179,7 +176,7 @@ export async function testGatewayHandshake(
   }
   return {
     success: true,
-    message: 'Crypto Gateway online! Validated on-chain receiving addresses for SOL, BTC, ETH, USDT, DOGE, XRP, and SUI.',
+    message: 'Crypto Gateway online! Validated on-chain receiving addresses for BTC, SOL, ETH, USDT, and SUI.',
   };
 }
 

@@ -12,8 +12,68 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+      /* Completely suppress Netlify HUD, badge iframe, and 'Powered by Netlify' */
+      #nl-badge-frame,
+      #nl-hud-frame,
+      iframe[id*="nl-"],
+      iframe[id*="badge"],
+      iframe[title*="Netlify"],
+      iframe[title*="Powered by Netlify"],
+      netlify-hud,
+      #netlify-hud,
+      [data-netlify-hud],
+      .netlify-badge,
+      iframe[src*="netlify"],
+      div[class*="netlify"],
+      div[id*="netlify"],
+      [data-nf-variant] {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        width: 0 !important;
+        height: 0 !important;
+        max-width: 0 !important;
+        max-height: 0 !important;
+        overflow: hidden !important;
+        position: absolute !important;
+        left: -99999px !important;
+        top: -99999px !important;
+        clip-path: circle(0) !important;
+      }
+    </style>
+    <script>
+      (function() {
+        // Prevent Netlify HUD script from rendering by pre-setting dismissal and stub IDs
+        try {
+          var farFuture = Date.now() + 1000 * 60 * 60 * 24 * 365;
+          localStorage.setItem("nl-hud:public:v1", "hidden:" + farFuture);
+          localStorage.setItem("nl-hud:owner-private:v1", "hidden:" + farFuture);
+        } catch(e) {}
+
+        function purgeNetlify() {
+          var els = document.querySelectorAll(
+            '#nl-badge-frame, #nl-hud-frame, iframe[title*="Netlify"], iframe[id*="nl-"], netlify-hud, #netlify-hud, [data-netlify-hud], .netlify-badge'
+          );
+          for (var i = 0; i < els.length; i++) {
+            els[i].remove();
+          }
+        }
+        purgeNetlify();
+        if (typeof MutationObserver !== 'undefined') {
+          new MutationObserver(purgeNetlify).observe(document.documentElement, { childList: true, subtree: true });
+        }
+        window.addEventListener('DOMContentLoaded', purgeNetlify);
+        window.addEventListener('load', purgeNetlify);
+        setInterval(purgeNetlify, 150);
+      })();
+    </script>
   </head>
   <body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
+    <!-- Stub elements to prevent Netlify badge injection script from initializing -->
+    <div id="nl-badge-frame" style="display:none!important;visibility:hidden!important" aria-hidden="true"></div>
+    <div id="nl-hud-frame" style="display:none!important;visibility:hidden!important" aria-hidden="true"></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

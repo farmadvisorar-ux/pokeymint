@@ -2,12 +2,17 @@ export type CardRarity =
   | 'Common'
   | 'Uncommon'
   | 'Rare Holo'
+  | 'Holo Rare'
   | 'Double Rare'
   | 'Ultra Rare'
   | 'Illustration Rare'
   | 'Special Illustration Rare'
   | 'Hyper Rare / Gold'
-  | 'Secret Rare';
+  | 'Hyper Rare'
+  | 'Radiant Rare'
+  | 'Secret Rare'
+  | 'Promo'
+  | (string & {});
 
 export interface CardPrice {
   market?: number;
@@ -65,6 +70,9 @@ export interface BoosterPack {
   maxPayoutUsd?: number;
   tier?: 'standard' | 'high_roller' | 'whale';
   tierLabel?: string;
+  customPackImage?: string;
+  sirRatePercent?: number;
+  oddsRating?: string;
   topGrailCards: Array<{
     name: string;
     rarity: string;
@@ -108,6 +116,7 @@ export interface LiveDrop {
   coinValue: number;
   marketPriceUsd: number;
   timeAgo: string;
+  setCode?: string;
 }
 
 export interface UserProfile {
@@ -117,6 +126,7 @@ export interface UserProfile {
   avatarSeed: string;
   createdAt: number;
   role?: 'admin' | 'trainer';
+  hasClaimedFreePack?: boolean; // Whether the user has claimed their 1 free welcome pack (worth <= $7.45)
 }
 
 export interface LeaderboardTrainer {
@@ -127,6 +137,8 @@ export interface LeaderboardTrainer {
   tcgFundsUsd: number;
   totalCards: number;
   packsRipped: number;
+  sirCount: number;
+  biggestHitUsd?: number;
   bestCardName: string;
   bestCardImage: string;
   isCurrentUser?: boolean;
@@ -144,7 +156,7 @@ export interface AdminEconomySettings {
   maintenanceMode: boolean;
 }
 
-export type CryptoSymbol = 'SOL' | 'BTC' | 'ETH' | 'USDT' | 'DOGE' | 'XRP' | 'SUI';
+export type CryptoSymbol = 'BTC' | 'SOL' | 'ETH' | 'USDT' | 'SUI';
 
 export interface CryptoAsset {
   symbol: CryptoSymbol;
@@ -165,9 +177,6 @@ export interface CryptoGatewaySettings {
   BTC: string;
   ETH: string;
   USDT: string;
-  DOGE: string;
-  XRP: string;
-  XRP_TAG: string;
   SUI: string;
   lastTestedAt?: number;
 }

@@ -129,7 +129,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     });
     sound.playCoins();
     setGatewayFeedback({
-      text: 'Multi-Chain Crypto Gateway addresses saved successfully across all 7 chains!',
+      text: 'Multi-Chain Crypto Gateway addresses saved successfully across all 5 chains!',
       error: false,
     });
     setTimeout(() => setGatewayFeedback(null), 4000);
@@ -371,7 +371,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               <Coins className="w-4 h-4" />
               <span>Crypto Gateway & Wallets</span>
               <span className="ml-1 px-1.5 py-0.5 rounded-full text-xs font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                7 Chains Active
+                5 Chains Active
               </span>
             </button>
           </div>
@@ -391,7 +391,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 </div>
                 <div className="mt-2 text-xs text-slate-400 flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>100% Crypto Direct Settlement (7 Chains)</span>
+                  <span>100% Crypto Direct Settlement (5 Chains)</span>
                 </div>
               </div>
 
@@ -441,7 +441,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-bold text-white flex items-center gap-2">
                     <Coins className="w-5 h-5 text-amber-400" />
-                    <span>Multi-Chain Crypto Gateway (7 Chains)</span>
+                    <span>Multi-Chain Crypto Gateway (5 Chains)</span>
                   </h3>
                   <button
                     onClick={() => setActiveTab('gateways')}
@@ -476,14 +476,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         ₮
                       </div>
                       <div>
-                        <div className="text-sm font-semibold text-white">USDT · DOGE · XRP · SUI Multi-Chain</div>
+                        <div className="text-sm font-semibold text-white">USDT · SUI Multi-Chain</div>
                         <div className="text-xs text-slate-400 font-mono">
-                          XRP Destination Tag: {cryptoSettings.XRP_TAG || '108492'} · Instant Web3 Settlement
+                          USDT & SUI Live Direct Settlement
                         </div>
                       </div>
                     </div>
                     <span className="px-2.5 py-1 text-xs rounded-full font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                      7 NETWORKS LIVE
+                      5 NETWORKS LIVE
                     </span>
                   </div>
                 </div>
@@ -1030,7 +1030,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                       Multi-Chain Direct Settlement Active
                     </span>
                     <span className="px-2 py-0.5 rounded text-[11px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/30 font-semibold">
-                      7 Blockchains Supported (BTC, SOL, ETH, USDT, DOGE, XRP, SUI)
+                      5 Blockchains Supported (BTC, SOL, ETH, USDT, SUI)
                     </span>
                   </div>
                   <h2 className="text-xl font-black text-white font-display">
@@ -1047,7 +1047,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 shadow-lg shadow-amber-500/20 transition-all hover:scale-[1.02]"
                   >
                     <Save className="w-4 h-4" />
-                    <span>Save All 7 Crypto Wallets</span>
+                    <span>Save All 5 Crypto Wallets</span>
                   </button>
                 </div>
               </div>
@@ -1106,14 +1106,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   <div>
                     <div className="flex items-center gap-2">
                       <h3 className="font-black text-white text-lg font-display">
-                        Crypto Direct Receiving Wallets (7 Active Blockchains)
+                        Crypto Direct Receiving Wallets (5 Active Blockchains)
                       </h3>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40">
                         Primary Store Gateway
                       </span>
                     </div>
                     <p className="text-xs text-slate-400">
-                      Customer deposits on the store flow directly into your personal or corporate cold/hot wallets across all 7 chains.
+                      Customer deposits on the store flow directly into your personal or corporate cold/hot wallets across all 5 chains.
                     </p>
                   </div>
                 </div>
@@ -1130,7 +1130,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     ) : (
                       <CheckCircle2 className="w-3.5 h-3.5" />
                     )}
-                    <span>Test 7-Chain Handshake</span>
+                    <span>Test 5-Chain Handshake</span>
                   </button>
 
                   <button
@@ -1226,28 +1226,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   />
                 </div>
 
-                {/* DOGE */}
-                <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-xs text-white flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#C2A633]" />
-                      DOGE (Dogecoin Mainnet)
-                    </span>
-                    <span className="text-[10px] font-mono text-yellow-400 font-semibold">$0.225 / DOGE</span>
-                  </div>
-                  <input
-                    type="text"
-                    value={cryptoSettings.DOGE}
-                    onChange={(e) =>
-                      setCryptoSettings((prev) => ({ ...prev, DOGE: e.target.value.trim() }))
-                    }
-                    placeholder="Dogecoin address..."
-                    className="w-full bg-slate-900 border border-slate-700/80 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-400"
-                  />
-                </div>
-
                 {/* SUI */}
-                <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5">
+                <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5 md:col-span-2">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-xs text-white flex items-center gap-2">
                       <span className="w-2.5 h-2.5 rounded-full bg-[#4DA2FF]" />
@@ -1265,43 +1245,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     className="w-full bg-slate-900 border border-slate-700/80 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-400"
                   />
                 </div>
-
-                {/* XRP + Tag */}
-                <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5 md:col-span-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-xs text-white flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#00AAE4]" />
-                      XRP (XRP Ledger Address & Destination Tag)
-                    </span>
-                    <span className="text-[10px] font-mono text-sky-400 font-semibold">$1.48 / XRP</span>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                    <div className="md:col-span-2">
-                      <label className="text-[10px] text-slate-400 block mb-1">Receiving XRP Wallet Address</label>
-                      <input
-                        type="text"
-                        value={cryptoSettings.XRP}
-                        onChange={(e) =>
-                          setCryptoSettings((prev) => ({ ...prev, XRP: e.target.value.trim() }))
-                        }
-                        placeholder="XRP r... address"
-                        className="w-full bg-slate-900 border border-slate-700/80 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-400"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[10px] text-amber-300 block mb-1 font-semibold">Destination Tag / Memo</label>
-                      <input
-                        type="text"
-                        value={cryptoSettings.XRP_TAG || ''}
-                        onChange={(e) =>
-                          setCryptoSettings((prev) => ({ ...prev, XRP_TAG: e.target.value.trim() }))
-                        }
-                        placeholder="e.g. 108492"
-                        className="w-full bg-slate-900 border border-amber-500/40 rounded-lg px-3 py-2 text-xs font-mono font-bold text-amber-300 focus:outline-none focus:border-amber-400"
-                      />
-                    </div>
-                  </div>
-                </div>
               </div>
             </div>
 
@@ -1316,7 +1259,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     Direct Multi-Chain Settlement & Custody Engine
                   </h3>
                   <p className="text-xs text-slate-400">
-                    Peer-to-peer on-chain architecture: all customer deposits settle directly into your designated wallets across all 7 chains.
+                    Peer-to-peer on-chain architecture: all customer deposits settle directly into your designated wallets across all 5 chains.
                   </p>
                 </div>
               </div>

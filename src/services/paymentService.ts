@@ -8,16 +8,15 @@ import {
   getAdminSettings,
   getCryptoGatewaySettings,
 } from './adminService';
+import { sendDepositReceiptEmail } from './emailService';
 
 const RECEIPTS_STORAGE_KEY = 'pokemint_payment_receipts_v2';
 
 export const CRYPTO_RATES: Record<CryptoSymbol, number> = {
-  SOL: 182.50,
   BTC: 94800.00,
+  SOL: 182.50,
   ETH: 3450.00,
   USDT: 1.00,
-  DOGE: 0.225,
-  XRP: 1.48,
   SUI: 3.25,
 };
 
@@ -73,31 +72,6 @@ export function getCryptoAssets(): CryptoAsset[] {
       explorerUrlPrefix: 'https://tronscan.org/#/transaction/',
     },
     {
-      symbol: 'DOGE',
-      name: 'Dogecoin',
-      network: 'Dogecoin Mainnet',
-      rateUsd: CRYPTO_RATES.DOGE,
-      depositAddress: custom.DOGE,
-      decimals: 2,
-      iconColor: '#C2A633',
-      bgGradient: 'from-yellow-500/20 via-amber-500/10 to-slate-900',
-      confirmationsNeeded: 2,
-      explorerUrlPrefix: 'https://dogechain.info/tx/',
-    },
-    {
-      symbol: 'XRP',
-      name: 'Ripple',
-      network: 'XRP Ledger',
-      rateUsd: CRYPTO_RATES.XRP,
-      depositAddress: custom.XRP,
-      memoTag: custom.XRP_TAG || '108492',
-      decimals: 3,
-      iconColor: '#00AAE4',
-      bgGradient: 'from-sky-500/20 via-blue-500/10 to-slate-900',
-      confirmationsNeeded: 1,
-      explorerUrlPrefix: 'https://xrpscan.com/tx/',
-    },
-    {
       symbol: 'SUI',
       name: 'Sui Network',
       network: 'Sui Mainnet',
@@ -139,7 +113,7 @@ export function calculateCryptoConversion(amountUsd: number, symbol: CryptoSymbo
   if (symbol === 'BTC') formattedCrypto = rawCrypto.toFixed(6);
   else if (symbol === 'ETH') formattedCrypto = rawCrypto.toFixed(5);
   else if (symbol === 'SOL') formattedCrypto = rawCrypto.toFixed(4);
-  else if (symbol === 'XRP' || symbol === 'SUI') formattedCrypto = rawCrypto.toFixed(3);
+  else if (symbol === 'SUI') formattedCrypto = rawCrypto.toFixed(3);
   else formattedCrypto = rawCrypto.toFixed(2);
 
   const { baseCoins, bonusCoins, totalCoins } = calculateDepositCoins(amountUsd);
@@ -184,8 +158,6 @@ export async function processCryptoPayment(
   } else if (cryptoSymbol === 'SOL') {
     const base58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
     for (let i = 0; i < 88; i++) txHash += base58[Math.floor(Math.random() * base58.length)];
-  } else if (cryptoSymbol === 'XRP') {
-    for (let i = 0; i < 64; i++) txHash += hexChars[Math.floor(Math.random() * 16)].toUpperCase();
   } else {
     for (let i = 0; i < 64; i++) txHash += hexChars[Math.floor(Math.random() * 16)];
   }
@@ -232,6 +204,8 @@ export async function processCryptoPayment(
   });
 
   saveReceipt(receipt);
+  // Dispatch automated deposit confirmation email from noreply@pokeymint.com
+  sendDepositReceiptEmail(userEmail, username, conversion.totalCoins, asset.symbol, txHash);
   return { success: true, receipt };
 }
 

@@ -11,14 +11,17 @@ import { CardInspectorModal } from './components/CardInspectorModal';
 import { CoinStoreModal } from './components/CoinStoreModal';
 import { EconomicsOddsModal } from './components/EconomicsOddsModal';
 import { AuthModal } from './components/AuthModal';
+import { SupportEmailModal } from './components/SupportEmailModal';
 import { TcgExplorer } from './components/TcgExplorer';
 import { AdminDashboardView } from './components/AdminDashboardView';
-import { BOOSTER_PACKS } from './services/pokemonTcgApi';
+import { BOOSTER_PACKS, FREE_WELCOME_PACK } from './services/pokemonTcgApi';
 import { calculateUserTcgFunds } from './services/leaderboardService';
 import { recordAuditLedgerEntry, isAdminSessionActive, verifyAdminPasskey } from './services/adminService';
 import {
   getCurrentUser,
   setCurrentUser,
+  markFreePackClaimed,
+  resetUserFreePack,
   loadUserWallet,
   saveUserWallet,
   loadUserVault,
@@ -40,6 +43,7 @@ export default function App() {
   const [isCoinStoreOpen, setIsCoinStoreOpen] = useState<boolean>(false);
   const [coinStoreVariant, setCoinStoreVariant] = useState<'modal' | 'slide-over'>('modal');
   const [isOddsModalOpen, setIsOddsModalOpen] = useState<boolean>(false);
+  const [isSupportModalOpen, setIsSupportModalOpen] = useState<boolean>(false);
 
   const handleOpenCoinStore = (variant: 'modal' | 'slide-over' = 'modal') => {
     setCoinStoreVariant(variant);
@@ -87,6 +91,25 @@ export default function App() {
       return true;
     }
   });
+
+  // Free starter pack is strictly 1 per account upon signup - once claimed, it stays claimed permanently.
+
+  // 18-Second Signup Wall popup for unauthenticated visitors
+  useEffect(() => {
+    if (currentUser) return;
+    const timer = setTimeout(() => {
+      try {
+        const wallShown = sessionStorage.getItem('pokemint_signup_wall_shown');
+        if (!getCurrentUser() && !wallShown) {
+          sessionStorage.setItem('pokemint_signup_wall_shown', 'true');
+          setIsAuthModalOpen(true);
+        }
+      } catch (err) {
+        console.warn('Signup wall trigger:', err);
+      }
+    }, 18000);
+    return () => clearTimeout(timer);
+  }, [currentUser]);
 
   // Admin Access Gate (Strictly isolated from main site UI)
   const [isAdminAuthModalOpen, setIsAdminAuthModalOpen] = useState<boolean>(false);
@@ -151,13 +174,20 @@ export default function App() {
   };
 
   // Switch / Login User Profile Handler
-  const handleUserChange = (newProfile: UserProfile) => {
+  const handleUserChange = (newProfile: UserProfile, isNewSignup: boolean = false) => {
     setCurrentUser(newProfile);
     setProfile(newProfile);
     const newWallet = loadUserWallet(newProfile.id);
     const newVault = loadUserVault(newProfile.id, []);
     setWallet(newWallet);
     setVault(newVault);
+
+    // If new signup and hasn't claimed their 1 free pack yet, automatically rip it!
+    if (isNewSignup && !newProfile.hasClaimedFreePack) {
+      setTimeout(() => {
+        handleSelectPack(FREE_WELCOME_PACK, 1);
+      }, 500);
+    }
   };
 
   const handleLogout = () => {
@@ -209,6 +239,43 @@ export default function App() {
 
   // Pack selection & Rip launch
   const handleSelectPack = (pack: BoosterPack, count: number) => {
+    const isFree = pack.costCoins === 0 || pack.id === 'welcome-starter-booster';
+
+    // Free Welcome Pack: Strictly ONLY 1 per user upon signup
+    if (isFree) {
+      if (!currentUser) {
+        sound.playCardFlip();
+        setIsAuthModalOpen(true);
+        return;
+      }
+
+      if (currentUser.hasClaimedFreePack) {
+        sound.playCardFlip();
+        alert('You have already claimed your 1 free welcome pack on signup! Check out our booster packs to continue ripping.');
+        return;
+      }
+
+      // Mark claimed permanently for this account
+      markFreePackClaimed(currentUser.id);
+      setProfile((prev) => (prev ? { ...prev, hasClaimedFreePack: true } : prev));
+      setWallet((prev) => ({
+        ...prev,
+        packsOpened: prev.packsOpened + 1,
+      }));
+      recordAuditLedgerEntry({
+        userId: currentUser.id,
+        username: currentUser.username,
+        type: 'pack_rip',
+        amountCoins: 0,
+        details: `Ripped 1x FREE New Trainer Welcome Booster (Strictly 1 per account on signup).`,
+        status: 'completed',
+      });
+
+      sound.playCardSlide();
+      setActiveRipping({ pack, count: 1, sessionId: Date.now() });
+      return;
+    }
+
     if (!currentUser) {
       setIsAuthModalOpen(true);
       return;
@@ -249,10 +316,33 @@ export default function App() {
       pulledAt: Date.now(),
     }));
 
-    setVault((prev) => [...newVaultItems, ...prev]);
+    setVault((prev) => {
+      const updated = [...newVaultItems, ...prev];
+      if (currentUser?.id) {
+        saveUserVault(currentUser.id, updated);
+      }
+      return updated;
+    });
   };
 
   const handleSellCardsFromRip = (cards: PokemonCard[], totalCoins: number) => {
+    // Remove sold cards from vault
+    setVault((prev) => {
+      let remainingSold = [...cards];
+      const updated = prev.filter((item) => {
+        const foundIdx = remainingSold.findIndex((r) => r.id === item.card.id || r.name === item.card.name);
+        if (foundIdx >= 0) {
+          remainingSold.splice(foundIdx, 1);
+          return false;
+        }
+        return true;
+      });
+      if (currentUser?.id) {
+        saveUserVault(currentUser.id, updated);
+      }
+      return updated;
+    });
+
     setWallet((prev) => ({
       ...prev,
       coins: prev.coins + totalCoins,
@@ -379,7 +469,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between selection:bg-amber-500/30 selection:text-amber-200">
+    <div className="min-h-screen bg-[#08090D] text-slate-100 flex flex-col justify-between selection:bg-[#CCFF00]/30 selection:text-[#CCFF00]">
       {/* Top Bar Navigation */}
       <Navbar
         currentTab={currentTab}
@@ -399,6 +489,8 @@ export default function App() {
         onToggleMute={handleToggleMute}
         currentUser={currentUser}
         onOpenAuth={() => setIsAuthModalOpen(true)}
+        onClaimFreePack={() => handleSelectPack(FREE_WELCOME_PACK, 1)}
+        onOpenSupport={() => setIsSupportModalOpen(true)}
       />
 
       {/* Main View Router */}
@@ -426,6 +518,8 @@ export default function App() {
             onSelectPack={handleSelectPack}
             coins={wallet.coins}
             onOpenCoinStore={() => setIsCoinStoreOpen(true)}
+            currentUser={currentUser}
+            onOpenAuthModal={() => setIsAuthModalOpen(true)}
             onInspectCard={(cardId) => {
               const allCards = BOOSTER_PACKS.flatMap((p) => p.cardPool);
               const card = allCards.find((c) => c.id === cardId);
@@ -464,35 +558,48 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-900 bg-slate-950 py-6 px-4 md:px-8 text-xs text-slate-500">
+      <footer className="border-t border-[#191B26] bg-[#0A0B10] py-6 px-4 md:px-8 text-xs text-slate-500">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-slate-300 font-display">PokéMint</span>
+            <span className="font-black text-white uppercase tracking-tight font-display">Poké<span className="text-[#CCFF00]">Mint</span></span>
             <span>·</span>
-            <span>Live Digital Pokémon Pack Platform</span>
+            <span>Digital Pokémon TCG Pack Ripping Platform</span>
             <span>·</span>
-            <span className="text-emerald-400 font-mono font-semibold">Live Mode Activated</span>
+            <span className="text-[#CCFF00] font-mono font-bold">100% Sell Back Guaranteed</span>
           </div>
 
-          <div className="flex items-center gap-4 text-[11px] text-slate-400">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-[11px] text-slate-400 font-bold uppercase">
             <button
               onClick={() => setCurrentTab('leaderboard')}
-              className="text-amber-400 hover:underline font-semibold"
+              className="text-[#CCFF00] hover:underline"
             >
               🏆 Global Leaderboard
             </button>
             <span>·</span>
             <button
               onClick={() => setIsOddsModalOpen(true)}
-              className="text-slate-400 hover:underline font-semibold"
+              className="text-slate-400 hover:text-white"
             >
-              Provably Fair Odds & $350 Top Pull
+              Provably Fair Odds &amp; $20,000 Jackpots
+            </button>
+            <span>·</span>
+            <button
+              onClick={() => setIsSupportModalOpen(true)}
+              className="text-slate-300 hover:text-[#CCFF00] transition-colors"
+            >
+              📧 Support (support@pokeymint.com)
             </button>
           </div>
         </div>
       </footer>
 
       {/* Modals */}
+      <SupportEmailModal
+        isOpen={isSupportModalOpen}
+        onClose={() => setIsSupportModalOpen(false)}
+        currentUser={currentUser}
+      />
+
       <CoinStoreModal
         isOpen={isCoinStoreOpen}
         onClose={() => setIsCoinStoreOpen(false)}

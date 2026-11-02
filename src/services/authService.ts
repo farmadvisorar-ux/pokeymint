@@ -1,4 +1,5 @@
 import { UserProfile, UserWallet, VaultCard } from '../types/pokemon';
+import { sendWelcomeEmail } from './emailService';
 
 const CURRENT_USER_KEY = 'pokemint_current_user_v2';
 const ACCOUNTS_KEY = 'pokemint_accounts_v2';
@@ -12,7 +13,7 @@ export interface StoredAccount {
 const ADMIN_ACCOUNT: StoredAccount = {
   profile: {
     id: 'ADM-001',
-    email: 'admin@pokemint.io',
+    email: 'admin@pokeymint.com',
     username: 'PlatformAdmin',
     avatarSeed: 'admin',
     createdAt: 1704067200000,
@@ -97,6 +98,7 @@ export function registerUser(
     avatarSeed: username.toLowerCase().replace(/[^a-z0-9]/g, '') || 'trainer',
     createdAt: Date.now(),
     role: cleanEmail.includes('admin') ? 'admin' : 'trainer',
+    hasClaimedFreePack: false, // All new signups receive 1 free welcome pack
   };
 
   accounts.push({
@@ -119,6 +121,8 @@ export function registerUser(
     };
     saveUserWallet(newProfile.id, initialWallet);
     saveUserVault(newProfile.id, []);
+    // Dispatch automated welcome email from noreply@pokeymint.com
+    sendWelcomeEmail(cleanEmail, newProfile.username);
   } catch {
     // ignore
   }
@@ -143,6 +147,44 @@ export function loginUser(
 
   setCurrentUser(found.profile);
   return { success: true, profile: found.profile };
+}
+
+export function markFreePackClaimed(userId: string): void {
+  try {
+    const accounts = getStoredAccounts();
+    const userAcc = accounts.find((a) => a.profile.id === userId);
+    if (userAcc) {
+      userAcc.profile.hasClaimedFreePack = true;
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    }
+    const current = getCurrentUser();
+    if (current && current.id === userId) {
+      current.hasClaimedFreePack = true;
+      setCurrentUser(current);
+      window.dispatchEvent(new CustomEvent('pokemint_user_updated'));
+    }
+  } catch {
+    // ignore
+  }
+}
+
+export function resetUserFreePack(userId: string): void {
+  try {
+    const accounts = getStoredAccounts();
+    const userAcc = accounts.find((a) => a.profile.id === userId);
+    if (userAcc) {
+      userAcc.profile.hasClaimedFreePack = false;
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    }
+    const current = getCurrentUser();
+    if (current && current.id === userId) {
+      current.hasClaimedFreePack = false;
+      setCurrentUser(current);
+      window.dispatchEvent(new CustomEvent('pokemint_user_updated'));
+    }
+  } catch {
+    // ignore
+  }
 }
 
 // User-specific Wallet & Vault persistence

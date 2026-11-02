@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { LeaderboardTrainer, UserProfile, VaultCard } from '../types/pokemon';
 import { getLeaderboard, getUserRankStats } from '../services/leaderboardService';
-import { Trophy, Crown, Flame, ArrowUpRight, Coins, Sparkles, Shield, User, Zap } from 'lucide-react';
+import { Trophy, Crown, Flame, ArrowUpRight, Sparkles, Shield, User, Zap, Search, ChevronRight } from 'lucide-react';
 import { sound } from '../utils/audio';
 
 interface LeaderboardViewProps {
@@ -21,37 +21,72 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
   onOpenPacks,
   onOpenCoinStore,
 }) => {
-  const leaderboard = getLeaderboard(currentUser, vault, packsOpened, liquidTcgFunds);
-  const userRankStats = getUserRankStats(currentUser, vault, packsOpened, liquidTcgFunds);
+  const [filterTab, setFilterTab] = useState<'all' | 'top_sirs' | 'elite'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [displayCount, setDisplayCount] = useState(30);
 
-  const top1 = leaderboard[0];
-  const top2 = leaderboard[1];
-  const top3 = leaderboard[2];
+  const rawLeaderboard = useMemo(
+    () => getLeaderboard(currentUser, vault, packsOpened, liquidTcgFunds),
+    [currentUser, vault, packsOpened, liquidTcgFunds]
+  );
+
+  const userRankStats = useMemo(
+    () => getUserRankStats(currentUser, vault, packsOpened, liquidTcgFunds),
+    [currentUser, vault, packsOpened, liquidTcgFunds]
+  );
+
+  // Filter & Search Logic
+  const filteredBoard = useMemo(() => {
+    let list = [...rawLeaderboard];
+
+    if (filterTab === 'top_sirs') {
+      list.sort((a, b) => b.sirCount - a.sirCount || b.tcgFundsUsd - a.tcgFundsUsd);
+    } else if (filterTab === 'elite') {
+      list = list.slice(0, 25);
+    }
+
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(
+        (t) =>
+          t.username.toLowerCase().includes(q) ||
+          t.id.toLowerCase().includes(q) ||
+          t.bestCardName.toLowerCase().includes(q)
+      );
+    }
+
+    return list;
+  }, [rawLeaderboard, filterTab, searchQuery]);
+
+  const top1 = rawLeaderboard[0];
+  const top2 = rawLeaderboard[1];
+  const top3 = rawLeaderboard[2];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 space-y-8 pb-24">
+    <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 space-y-8 pb-28 select-none">
       {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800/80 pb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#222636] pb-6">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold text-amber-400">
-            <Trophy className="w-4 h-4" />
-            <span>GLOBAL TRAINER RANKINGS · POKÉMINT PREMIER LEAGUE</span>
+          <div className="flex items-center gap-2 text-xs font-black tracking-widest uppercase text-[#CCFF00]">
+            <Trophy className="w-4 h-4 fill-current" />
+            <span>GLOBAL TRAINER RANKINGS · POKÉMINT PREMIER LEAGUE (150 RANKED)</span>
           </div>
-          <h1 className="text-2xl md:text-4xl font-black text-white font-display mt-0.5">
-            TCG Funds Leaderboard
+          <h1 className="text-3xl md:text-5xl font-black text-white uppercase tracking-tight mt-1">
+            Trainer Leaderboard
           </h1>
-          <p className="text-xs text-slate-400 mt-1 max-w-2xl">
-            Trainers compete for the #1 spot based on total <strong className="text-emerald-400">TCG Funds & Portfolio Value</strong> accumulated from digital pack rips. Rip packs, build your collection value, and climb to the top of the world.
+          <p className="text-xs text-slate-400 mt-1 max-w-2xl font-medium">
+            Trainers battle for the <strong className="text-[#CCFF00]">#1 World Spot</strong>. Pull rare{' '}
+            <strong className="text-amber-400">Secret Illustration Rares (SIR)</strong> & high-roller grails to climb the ranks and take the crown.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-3">
           <button
             onClick={() => {
               sound.playCardSlide();
               onOpenPacks();
             }}
-            className="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-xs shadow-lg transition-transform active:scale-95 whitespace-nowrap"
+            className="lastpack-btn-lime flex items-center gap-2 text-black font-black uppercase px-6 py-3 rounded-xl text-xs shadow-xl shadow-[#CCFF00]/20 active:scale-95 cursor-pointer"
           >
             <Flame className="w-4 h-4 fill-current" />
             <span>Rip Packs to Climb #1</span>
@@ -59,149 +94,197 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
         </div>
       </div>
 
-      {/* Your Rank Active Standings Banner */}
-      <div className="p-4 md:p-5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-slate-900 to-emerald-500/10 border-2 border-amber-500/40 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-400 via-orange-500 to-rose-500 p-0.5 shadow-lg shrink-0">
-            <div className="w-full h-full bg-slate-950 rounded-[14px] flex flex-col items-center justify-center">
-              <span className="text-[10px] font-bold text-slate-400 leading-tight">RANK</span>
-              <span className="text-xl font-black text-amber-400 font-mono leading-none">
+      {/* USER ACTIVE STANDING & HYPE CLIMB BAR */}
+      <div className="p-5 md:p-6 rounded-2xl bg-gradient-to-r from-[#121622] via-[#0E1017] to-[#151D10] border-2 border-[#CCFF00]/40 shadow-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative overflow-hidden">
+        {/* Glow ambient light */}
+        <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#CCFF00]/10 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="flex items-center gap-5 z-10">
+          <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-gradient-to-tr from-[#CCFF00] via-emerald-400 to-cyan-500 p-0.5 shadow-xl shrink-0">
+            <div className="w-full h-full bg-[#08090D] rounded-[14px] flex flex-col items-center justify-center">
+              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">RANK</span>
+              <span className="text-2xl md:text-3xl font-black text-[#CCFF00] font-mono leading-none mt-0.5">
                 #{userRankStats.currentRank}
               </span>
             </div>
           </div>
 
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-white">
-                {currentUser ? currentUser.username : 'Guest Player (Login to Rank)'}
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="text-base font-black text-white tracking-wide">
+                {currentUser ? currentUser.username : 'Guest Challenger (Register to Save Rank)'}
               </span>
-              {currentUser && (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700">
-                  {currentUser.id}
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#1A1D2B] text-[#CCFF00] border border-[#2B3148]">
+                {currentUser ? currentUser.id : 'ACTIVE RUN'}
+              </span>
+              {userRankStats.isFirstPlace ? (
+                <span className="flex items-center gap-1 text-[11px] font-black px-2.5 py-0.5 rounded bg-[#CCFF00] text-black shadow-lg shadow-[#CCFF00]/30 animate-pulse">
+                  <Crown className="w-3.5 h-3.5 fill-current" />
+                  REIGNING WORLD CHAMPION
                 </span>
-              )}
-              {userRankStats.isFirstPlace && (
-                <span className="flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500 text-slate-950">
-                  <Crown className="w-3 h-3 fill-current" />
-                  REIGNING CHAMPION
+              ) : (
+                <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                  Climbing Challenger
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-3 text-xs">
+
+            <div className="flex flex-wrap items-center gap-4 text-xs font-mono">
               <span className="text-slate-400">
                 Your TCG Funds:{' '}
-                <strong className="text-emerald-400 font-mono font-bold text-sm">
+                <strong className="text-white font-bold text-sm">
                   ${userRankStats.userTcgFunds.toFixed(2)} USD
                 </strong>
               </span>
-              <span className="text-slate-600">·</span>
-              <span className="text-slate-400 font-mono">{vault.length} Cards Owned</span>
+              <span className="text-slate-600">|</span>
+              <span className="text-slate-400 flex items-center gap-1.5">
+                <Flame className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+                <span>SIR Hits:</span>
+                <strong className="text-[#CCFF00] font-black text-sm">{userRankStats.userSirCount}</strong>
+              </span>
+              <span className="text-slate-600">|</span>
+              <span className="text-slate-400">{vault.length} Cards in Vault</span>
             </div>
           </div>
         </div>
 
-        {/* Motivational Gap Tracker */}
-        <div className="flex items-center gap-3 self-end md:self-auto">
+        {/* Motivational Gap Tracker & Overtake Button */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 z-10">
           {!userRankStats.isFirstPlace && userRankStats.nextCompetitor && (
-            <div className="text-left md:text-right text-xs">
-              <span className="text-slate-400 block text-[11px]">
-                Gap to #{userRankStats.currentRank - 1} ({userRankStats.nextCompetitor.username}):
+            <div className="text-left lg:text-right">
+              <span className="text-slate-400 block text-[11px] font-semibold">
+                Gap to #{userRankStats.currentRank - 1} (@{userRankStats.nextCompetitor.username}):
               </span>
-              <span className="font-mono text-amber-300 font-bold text-sm">
-                +${userRankStats.gapUsd.toFixed(2)} TCG Funds needed
+              <span className="font-mono text-[#CCFF00] font-black text-base">
+                +${userRankStats.gapUsd.toFixed(2)} USD needed
+              </span>
+              <span className="block text-[10px] text-slate-500 font-mono mt-0.5">
+                Gap to #1 Crown: ${userRankStats.gapToRank1Usd.toFixed(2)}
               </span>
             </div>
           )}
 
           <button
-            onClick={onOpenPacks}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-md transition-all active:scale-95"
+            onClick={() => {
+              sound.playCardSlide();
+              onOpenPacks();
+            }}
+            className="lastpack-btn-lime flex items-center gap-2 text-black font-black uppercase px-6 py-3 rounded-xl text-xs shadow-xl active:scale-95 cursor-pointer whitespace-nowrap"
           >
-            <Zap className="w-3.5 h-3.5 fill-current" />
-            <span>Overtake Next Rank</span>
+            <Zap className="w-4 h-4 fill-current" />
+            <span>Rip to Surge to #1 ➔</span>
           </button>
         </div>
       </div>
 
       {/* PODIUM TOP 3 SHOWCASE */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 pt-4 items-end">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-4 items-end">
         {/* Rank #2 Silver */}
         {top2 && (
-          <div className="order-2 md:order-1 rounded-2xl bg-slate-900/90 border border-slate-800 p-5 flex flex-col items-center text-center space-y-3 relative hover:border-slate-700 transition-all">
-            <div className="w-12 h-12 rounded-xl bg-slate-700/50 border border-slate-600 flex items-center justify-center text-slate-300 font-black text-xl shadow-md">
+          <div className="order-2 md:order-1 rounded-2xl bg-[#0D0E15] border border-[#222636] p-5 flex flex-col items-center text-center space-y-3 relative hover:border-[#38BDF8]/60 transition-all shadow-xl">
+            <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-600 flex items-center justify-center text-slate-200 font-black text-2xl font-mono shadow-md">
               #2
             </div>
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 py-0.5 rounded bg-slate-800 border border-slate-700">
-                {top2.badge || 'Contender'}
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 px-2.5 py-0.5 rounded bg-slate-900 border border-slate-700">
+                {top2.badge}
               </span>
-              <h3 className="text-base font-bold text-white mt-1.5">{top2.username}</h3>
-              <span className="text-[11px] font-mono text-slate-500">{top2.id}</span>
+              <h3 className="text-lg font-black text-white mt-1">{top2.username}</h3>
+              <span className="text-[10px] font-mono text-slate-500">{top2.id}</span>
             </div>
 
-            <div className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-0.5">
-              <span className="text-[10px] text-slate-400 block">TCG Portfolio Funds</span>
-              <span className="text-xl font-black font-mono text-slate-200">
-                ${top2.tcgFundsUsd.toFixed(2)} USD
+            {/* HUGE SIR COUNTER */}
+            <div className="w-full py-2.5 px-3 rounded-xl bg-[#12141F] border border-[#222636] flex items-center justify-between">
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total SIRs</span>
+              <div className="flex items-center gap-1.5">
+                <Flame className="w-4 h-4 text-amber-400 fill-amber-400" />
+                <span className="text-xl font-black font-mono text-[#CCFF00]">{top2.sirCount}</span>
+                <span className="text-[10px] text-slate-400 font-bold uppercase">HITS</span>
+              </div>
+            </div>
+
+            <div className="w-full p-2.5 rounded-xl bg-[#08090D] border border-[#1A1D2B] space-y-0.5">
+              <span className="text-[10px] text-slate-400 block uppercase font-bold">TCG Funds & Value</span>
+              <span className="text-xl font-black font-mono text-white">
+                ${top2.tcgFundsUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}
               </span>
             </div>
 
-            <div className="flex items-center gap-2 text-[11px] text-slate-400">
+            <div className="flex items-center gap-2.5 text-[11px] text-slate-300 w-full bg-[#12141F] p-2 rounded-xl border border-[#222636]">
               <img
                 src={top2.bestCardImage}
                 alt={top2.bestCardName}
-                className="w-7 h-10 object-cover rounded border border-slate-700 shadow"
+                className="w-8 h-11 object-cover rounded border border-slate-700 shadow shrink-0"
               />
-              <div className="text-left">
-                <span className="text-[10px] text-slate-500 block">Top Pull</span>
-                <span className="font-semibold text-white truncate max-w-[120px] block">
+              <div className="text-left overflow-hidden">
+                <span className="text-[9px] text-slate-400 font-bold block uppercase">Prized Grail</span>
+                <span className="font-bold text-white truncate block max-w-[150px]">
                   {top2.bestCardName}
+                </span>
+                <span className="text-[10px] text-emerald-400 font-mono font-bold">
+                  ${top2.biggestHitUsd?.toLocaleString() || '350.00'}
                 </span>
               </div>
             </div>
           </div>
         )}
 
-        {/* Rank #1 Gold Champion */}
+        {/* Rank #1 Gold World Champion */}
         {top1 && (
-          <div className="order-1 md:order-2 rounded-2xl bg-gradient-to-b from-amber-500/20 via-slate-900 to-slate-950 border-2 border-amber-400/80 p-6 flex flex-col items-center text-center space-y-3.5 relative shadow-2xl shadow-amber-950/40 -translate-y-2">
-            <div className="absolute -top-4 px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-black text-xs flex items-center gap-1 shadow-lg">
-              <Crown className="w-3.5 h-3.5 fill-current" />
-              <span>GLOBAL #1 CHAMPION</span>
+          <div className="order-1 md:order-2 rounded-2xl bg-gradient-to-b from-[#1E2512] via-[#0E1118] to-[#08090D] border-2 border-[#CCFF00] p-6 flex flex-col items-center text-center space-y-3.5 relative shadow-2xl shadow-[#CCFF00]/15 -translate-y-3">
+            <div className="absolute -top-4 px-4 py-1.5 rounded-full bg-[#CCFF00] text-black font-black text-xs flex items-center gap-1.5 shadow-xl shadow-[#CCFF00]/40 uppercase tracking-wider animate-pulse">
+              <Crown className="w-4 h-4 fill-current" />
+              <span>REIGNING WORLD CHAMPION #1</span>
             </div>
 
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-400 to-yellow-500 p-0.5 shadow-xl mt-2">
-              <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center text-amber-400 font-black text-2xl font-mono">
+            <div className="w-18 h-18 rounded-2xl bg-gradient-to-tr from-[#CCFF00] via-yellow-400 to-amber-500 p-1 shadow-2xl mt-2">
+              <div className="w-full h-full bg-[#08090D] rounded-[12px] flex items-center justify-center text-[#CCFF00] font-black text-3xl font-mono">
                 #1
               </div>
             </div>
 
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300 px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30">
-                {top1.badge || 'Reigning Champion'}
+              <span className="text-[11px] font-black uppercase tracking-wider text-[#CCFF00] px-3 py-1 rounded-full bg-[#CCFF00]/10 border border-[#CCFF00]/30">
+                {top1.badge}
               </span>
-              <h3 className="text-lg font-black text-white mt-1.5">{top1.username}</h3>
-              <span className="text-[11px] font-mono text-slate-500">{top1.id}</span>
+              <h3 className="text-2xl font-black text-white mt-1.5 tracking-tight">{top1.username}</h3>
+              <span className="text-[11px] font-mono text-slate-400">{top1.id}</span>
             </div>
 
-            <div className="w-full p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-0.5">
-              <span className="text-[10px] text-amber-300 block font-semibold">Total TCG Funds</span>
-              <span className="text-2xl font-black font-mono text-emerald-400">
-                ${top1.tcgFundsUsd.toFixed(2)} USD
+            {/* HUGE SIR COUNTER FOR #1 */}
+            <div className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#161C10] to-[#111420] border-2 border-[#CCFF00]/50 flex items-center justify-between shadow-lg">
+              <span className="text-xs font-black uppercase tracking-wider text-slate-300">Huge SIR Pulled</span>
+              <div className="flex items-center gap-2">
+                <Flame className="w-5 h-5 text-amber-400 fill-amber-400 animate-bounce" />
+                <span className="text-2xl md:text-3xl font-black font-mono text-[#CCFF00] drop-shadow-[0_0_10px_rgba(204,255,0,0.6)]">
+                  {top1.sirCount}
+                </span>
+                <span className="text-xs text-[#CCFF00] font-black uppercase">SIRs</span>
+              </div>
+            </div>
+
+            <div className="w-full p-3 rounded-xl bg-[#08090D] border border-[#222636] space-y-0.5">
+              <span className="text-[10px] text-slate-400 block font-bold uppercase">Total TCG Funds</span>
+              <span className="text-2xl font-black font-mono text-[#CCFF00]">
+                ${top1.tcgFundsUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} USD
               </span>
             </div>
 
-            <div className="flex items-center gap-2.5 text-[11px] text-slate-400 bg-slate-950/80 p-2 rounded-xl border border-slate-800 w-full justify-center">
+            <div className="flex items-center gap-3 text-xs text-slate-300 w-full bg-[#12141F] p-3 rounded-xl border border-[#CCFF00]/30 justify-center">
               <img
                 src={top1.bestCardImage}
                 alt={top1.bestCardName}
-                className="w-8 h-11 object-cover rounded border border-amber-500/40 shadow"
+                className="w-10 h-14 object-cover rounded border-2 border-[#CCFF00] shadow-lg shrink-0"
               />
-              <div className="text-left">
-                <span className="text-[10px] text-amber-400 block font-bold">Crown Jewel Grail</span>
-                <span className="font-bold text-white truncate max-w-[140px] block">
+              <div className="text-left overflow-hidden">
+                <span className="text-[10px] text-[#CCFF00] font-black uppercase block tracking-wider">
+                  Crown Jewel Grail Hit
+                </span>
+                <span className="font-black text-white truncate block max-w-[160px]">
                   {top1.bestCardName}
+                </span>
+                <span className="text-xs text-emerald-400 font-mono font-black">
+                  ${top1.biggestHitUsd?.toLocaleString() || '20,000.00'} USD
                 </span>
               </div>
             </div>
@@ -210,35 +293,48 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
 
         {/* Rank #3 Bronze */}
         {top3 && (
-          <div className="order-3 rounded-2xl bg-slate-900/90 border border-slate-800 p-5 flex flex-col items-center text-center space-y-3 relative hover:border-slate-700 transition-all">
-            <div className="w-12 h-12 rounded-xl bg-amber-800/40 border border-amber-700/60 flex items-center justify-center text-amber-400 font-black text-xl shadow-md">
+          <div className="order-3 rounded-2xl bg-[#0D0E15] border border-[#222636] p-5 flex flex-col items-center text-center space-y-3 relative hover:border-amber-600/60 transition-all shadow-xl">
+            <div className="w-12 h-12 rounded-xl bg-amber-950/60 border border-amber-800 flex items-center justify-center text-amber-400 font-black text-2xl font-mono shadow-md">
               #3
             </div>
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400/80 px-2 py-0.5 rounded bg-slate-800 border border-slate-700">
-                {top3.badge || 'Master Tier'}
+              <span className="text-[10px] font-black uppercase tracking-wider text-amber-400 px-2.5 py-0.5 rounded bg-slate-900 border border-amber-900/50">
+                {top3.badge}
               </span>
-              <h3 className="text-base font-bold text-white mt-1.5">{top3.username}</h3>
-              <span className="text-[11px] font-mono text-slate-500">{top3.id}</span>
+              <h3 className="text-lg font-black text-white mt-1">{top3.username}</h3>
+              <span className="text-[10px] font-mono text-slate-500">{top3.id}</span>
             </div>
 
-            <div className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-0.5">
-              <span className="text-[10px] text-slate-400 block">TCG Portfolio Funds</span>
-              <span className="text-xl font-black font-mono text-amber-300">
-                ${top3.tcgFundsUsd.toFixed(2)} USD
+            {/* HUGE SIR COUNTER */}
+            <div className="w-full py-2.5 px-3 rounded-xl bg-[#12141F] border border-[#222636] flex items-center justify-between">
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total SIRs</span>
+              <div className="flex items-center gap-1.5">
+                <Flame className="w-4 h-4 text-amber-400 fill-amber-400" />
+                <span className="text-xl font-black font-mono text-[#CCFF00]">{top3.sirCount}</span>
+                <span className="text-[10px] text-slate-400 font-bold uppercase">HITS</span>
+              </div>
+            </div>
+
+            <div className="w-full p-2.5 rounded-xl bg-[#08090D] border border-[#1A1D2B] space-y-0.5">
+              <span className="text-[10px] text-slate-400 block uppercase font-bold">TCG Funds & Value</span>
+              <span className="text-xl font-black font-mono text-white">
+                ${top3.tcgFundsUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}
               </span>
             </div>
 
-            <div className="flex items-center gap-2 text-[11px] text-slate-400">
+            <div className="flex items-center gap-2.5 text-[11px] text-slate-300 w-full bg-[#12141F] p-2 rounded-xl border border-[#222636]">
               <img
                 src={top3.bestCardImage}
                 alt={top3.bestCardName}
-                className="w-7 h-10 object-cover rounded border border-slate-700 shadow"
+                className="w-8 h-11 object-cover rounded border border-slate-700 shadow shrink-0"
               />
-              <div className="text-left">
-                <span className="text-[10px] text-slate-500 block">Top Pull</span>
-                <span className="font-semibold text-white truncate max-w-[120px] block">
+              <div className="text-left overflow-hidden">
+                <span className="text-[9px] text-slate-400 font-bold block uppercase">Prized Grail</span>
+                <span className="font-bold text-white truncate block max-w-[150px]">
                   {top3.bestCardName}
+                </span>
+                <span className="text-[10px] text-emerald-400 font-mono font-bold">
+                  ${top3.biggestHitUsd?.toLocaleString() || '12,500.00'}
                 </span>
               </div>
             </div>
@@ -246,115 +342,211 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
         )}
       </div>
 
-      {/* FULL LEADERBOARD TABLE */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between px-1">
-          <h2 className="text-base font-bold text-white flex items-center gap-2">
-            <span>Global Trainer Standings</span>
-            <span className="text-xs text-slate-500 font-mono">({leaderboard.length} Trainers Ranked)</span>
-          </h2>
-          <span className="text-[11px] text-slate-400">Ranked by total TCG Market Funds</span>
+      {/* FILTER CONTROLS & SEARCH */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-[#222636]">
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setFilterTab('all')}
+            className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-colors cursor-pointer ${
+              filterTab === 'all'
+                ? 'lastpack-btn-lime text-black shadow-md'
+                : 'bg-[#12141F] text-slate-300 hover:text-white border border-[#222636]'
+            }`}
+          >
+            All 150 Trainers
+          </button>
+          <button
+            onClick={() => setFilterTab('top_sirs')}
+            className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1.5 ${
+              filterTab === 'top_sirs'
+                ? 'lastpack-btn-lime text-black shadow-md'
+                : 'bg-[#12141F] text-slate-300 hover:text-white border border-[#222636]'
+            }`}
+          >
+            <Flame className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+            <span>Top SIR Pullers</span>
+          </button>
+          <button
+            onClick={() => setFilterTab('elite')}
+            className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-colors cursor-pointer ${
+              filterTab === 'elite'
+                ? 'lastpack-btn-lime text-black shadow-md'
+                : 'bg-[#12141F] text-slate-300 hover:text-white border border-[#222636]'
+            }`}
+          >
+            Top 25 Elite
+          </button>
         </div>
 
-        <div className="border border-slate-800 rounded-2xl overflow-hidden bg-slate-900/80 shadow-xl">
+        {/* Search Bar */}
+        <div className="relative w-full sm:w-64">
+          <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            placeholder="Search trainer, card..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full bg-[#0D0E15] border border-[#222636] focus:border-[#CCFF00] rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none transition-colors"
+          />
+        </div>
+      </div>
+
+      {/* FULL LEADERBOARD TABLE - STRICT ALIGNED LAYERS */}
+      <div className="space-y-3">
+        <div className="border border-[#222636] rounded-2xl overflow-hidden bg-[#0D0E15] shadow-2xl">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-950 text-slate-400 text-[11px] border-b border-slate-800">
+            <table className="w-full text-left text-xs min-w-[850px]">
+              <thead className="bg-[#08090D] text-slate-400 text-[11px] font-black uppercase tracking-wider border-b border-[#222636]">
                 <tr>
-                  <th className="py-3 px-4 font-bold">Rank</th>
-                  <th className="py-3 px-4 font-bold">Trainer</th>
-                  <th className="py-3 px-4 font-bold text-right">TCG Funds ($ USD)</th>
-                  <th className="py-3 px-4 font-bold text-center">Cards Owned</th>
-                  <th className="py-3 px-4 font-bold text-center">Packs Ripped</th>
-                  <th className="py-3 px-4 font-bold">Prized Pull</th>
+                  <th className="py-3.5 px-4 w-20 text-center">Rank</th>
+                  <th className="py-3.5 px-4 min-w-[200px]">Trainer</th>
+                  <th className="py-3.5 px-4 w-36 text-center text-amber-300">
+                    <span className="flex items-center justify-center gap-1">
+                      <Flame className="w-3.5 h-3.5 fill-current" />
+                      <span>SIRs Pulled</span>
+                    </span>
+                  </th>
+                  <th className="py-3.5 px-4 min-w-[220px]">Prized Pull</th>
+                  <th className="py-3.5 px-4 w-28 text-center">Packs Ripped</th>
+                  <th className="py-3.5 px-4 w-44 text-right text-[#CCFF00]">TCG Funds ($ USD)</th>
+                  <th className="py-3.5 px-4 w-32 text-center">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
-                {leaderboard.map((trainer) => (
-                  <tr
-                    key={trainer.id}
-                    className={`transition-colors ${
-                      trainer.isCurrentUser
-                        ? 'bg-amber-500/15 border-l-4 border-l-amber-400 text-white font-semibold'
-                        : 'hover:bg-slate-800/40 text-slate-300'
-                    }`}
-                  >
-                    {/* Rank */}
-                    <td className="py-3 px-4 font-mono font-bold">
-                      <div className="flex items-center gap-1.5">
-                        {trainer.rank === 1 ? (
-                          <span className="w-6 h-6 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center text-xs font-black">
-                            1
-                          </span>
-                        ) : trainer.rank === 2 ? (
-                          <span className="w-6 h-6 rounded-full bg-slate-300 text-slate-950 flex items-center justify-center text-xs font-black">
-                            2
-                          </span>
-                        ) : trainer.rank === 3 ? (
-                          <span className="w-6 h-6 rounded-full bg-amber-700 text-white flex items-center justify-center text-xs font-black">
-                            3
-                          </span>
-                        ) : (
-                          <span className="text-slate-400 w-6 text-center">{trainer.rank}</span>
-                        )}
-                      </div>
-                    </td>
-
-                    {/* Trainer Info */}
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-amber-400 font-bold shrink-0">
-                          {trainer.username.substring(0, 1).toUpperCase()}
+              <tbody className="divide-y divide-[#1A1D2B]">
+                {filteredBoard.slice(0, displayCount).map((trainer) => {
+                  const isTop3 = trainer.rank <= 3;
+                  return (
+                    <tr
+                      key={trainer.id}
+                      className={`transition-colors ${
+                        trainer.isCurrentUser
+                          ? 'bg-[#1E2512] border-l-4 border-l-[#CCFF00] text-white font-bold'
+                          : 'hover:bg-[#12141F] text-slate-300'
+                      }`}
+                    >
+                      {/* 1. Rank */}
+                      <td className="py-3.5 px-4 font-mono font-black text-center">
+                        <div className="flex items-center justify-center">
+                          {trainer.rank === 1 ? (
+                            <span className="w-7 h-7 rounded-lg bg-[#CCFF00] text-black flex items-center justify-center text-xs font-black shadow-lg shadow-[#CCFF00]/40">
+                              #1
+                            </span>
+                          ) : trainer.rank === 2 ? (
+                            <span className="w-7 h-7 rounded-lg bg-slate-300 text-black flex items-center justify-center text-xs font-black shadow-md">
+                              #2
+                            </span>
+                          ) : trainer.rank === 3 ? (
+                            <span className="w-7 h-7 rounded-lg bg-amber-700 text-white flex items-center justify-center text-xs font-black shadow-md">
+                              #3
+                            </span>
+                          ) : (
+                            <span className="text-slate-400 font-bold text-sm">#{trainer.rank}</span>
+                          )}
                         </div>
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-bold text-white">{trainer.username}</span>
-                            {trainer.isCurrentUser && (
-                              <span className="px-1.5 py-0.2 rounded bg-amber-500 text-slate-950 font-black text-[9px]">
-                                YOU
-                              </span>
-                            )}
+                      </td>
+
+                      {/* 2. Trainer Info */}
+                      <td className="py-3.5 px-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-xl bg-[#1A1D2B] border border-[#2B3148] flex items-center justify-center text-[#CCFF00] font-black text-sm shrink-0 shadow">
+                            {trainer.username.substring(0, 1).toUpperCase()}
                           </div>
-                          <span className="text-[10px] text-slate-500 font-mono">{trainer.id}</span>
+                          <div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-bold text-white text-xs truncate max-w-[150px]">
+                                {trainer.username}
+                              </span>
+                              {trainer.isCurrentUser && (
+                                <span className="px-1.5 py-0.5 rounded bg-[#CCFF00] text-black font-black text-[9px]">
+                                  YOU
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-[10px] text-slate-500 font-mono block">
+                              {trainer.badge || 'Trainer'}
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                    </td>
+                      </td>
 
-                    {/* TCG Funds ($) */}
-                    <td className="py-3 px-4 text-right">
-                      <span className="font-mono text-sm font-bold text-emerald-400">
-                        ${trainer.tcgFundsUsd.toFixed(2)}
-                      </span>
-                    </td>
+                      {/* 3. HUGE SIR NUMBER */}
+                      <td className="py-3.5 px-4 text-center">
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#141724] border border-[#252A40]">
+                          <Flame className="w-4 h-4 text-amber-400 fill-amber-400" />
+                          <span className="font-mono text-base font-black text-[#CCFF00] drop-shadow-[0_0_6px_rgba(204,255,0,0.4)]">
+                            {trainer.sirCount}
+                          </span>
+                          <span className="text-[9px] text-slate-400 font-bold uppercase">SIR</span>
+                        </div>
+                      </td>
 
-                    {/* Cards */}
-                    <td className="py-3 px-4 text-center font-mono text-slate-300">
-                      {trainer.totalCards}
-                    </td>
+                      {/* 4. Prized Pull */}
+                      <td className="py-3.5 px-4">
+                        <div className="flex items-center gap-2.5">
+                          <img
+                            src={trainer.bestCardImage}
+                            alt={trainer.bestCardName}
+                            className="w-6 h-9 object-cover rounded border border-slate-700 shadow shrink-0"
+                          />
+                          <div className="overflow-hidden">
+                            <span className="text-xs font-semibold text-slate-200 truncate block max-w-[160px]">
+                              {trainer.bestCardName}
+                            </span>
+                            <span className="text-[10px] font-mono text-emerald-400 font-bold">
+                              ${trainer.biggestHitUsd?.toLocaleString() || '350.00'} USD
+                            </span>
+                          </div>
+                        </div>
+                      </td>
 
-                    {/* Packs */}
-                    <td className="py-3 px-4 text-center font-mono text-slate-400">
-                      {trainer.packsRipped}
-                    </td>
+                      {/* 5. Packs Ripped */}
+                      <td className="py-3.5 px-4 text-center font-mono font-bold text-slate-300">
+                        {trainer.packsRipped.toLocaleString()}
+                      </td>
 
-                    {/* Prized Card */}
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-2">
-                        <img
-                          src={trainer.bestCardImage}
-                          alt={trainer.bestCardName}
-                          className="w-5 h-7 object-cover rounded border border-slate-700 shrink-0"
-                        />
-                        <span className="text-[11px] truncate max-w-[130px] text-slate-300">
-                          {trainer.bestCardName}
+                      {/* 6. TCG Funds ($) */}
+                      <td className="py-3.5 px-4 text-right">
+                        <span className="font-mono text-sm font-black text-white">
+                          ${trainer.tcgFundsUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                         </span>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+
+                      {/* 7. Action Button */}
+                      <td className="py-3.5 px-4 text-center">
+                        <button
+                          onClick={() => {
+                            sound.playCardSlide();
+                            onOpenPacks();
+                          }}
+                          className="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-[#1A1D2B] hover:bg-[#CCFF00] hover:text-black text-slate-300 transition-colors cursor-pointer border border-[#2B3148]"
+                        >
+                          {trainer.isCurrentUser ? 'Rip More' : 'Overtake'}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
+
+          {/* Show More Pagination */}
+          {displayCount < filteredBoard.length && (
+            <div className="p-4 bg-[#08090D] border-t border-[#222636] flex items-center justify-center gap-3">
+              <button
+                onClick={() => setDisplayCount((prev) => Math.min(prev + 30, filteredBoard.length))}
+                className="lastpack-btn-lime text-black font-black uppercase text-xs px-6 py-2.5 rounded-xl cursor-pointer"
+              >
+                Load Next 30 Trainers ({filteredBoard.length - displayCount} remaining)
+              </button>
+              <button
+                onClick={() => setDisplayCount(filteredBoard.length)}
+                className="bg-[#12141F] hover:bg-[#1A1D2B] text-slate-300 font-black uppercase text-xs px-4 py-2.5 rounded-xl border border-[#222636] cursor-pointer"
+              >
+                Show All {filteredBoard.length}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

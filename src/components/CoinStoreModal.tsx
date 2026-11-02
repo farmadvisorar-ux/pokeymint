@@ -79,6 +79,8 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
   const [activeTab, setActiveTab] = useState<'crypto' | 'tcg_funds'>('crypto');
   const [depositMode, setDepositMode] = useState<'preset' | 'custom'>('preset');
   const [selectedPkg, setSelectedPkg] = useState<PackageOption>(PACKAGES[0]);
+  const [customInputType, setCustomInputType] = useState<'coins' | 'usd'>('coins');
+  const [customCoinsInput, setCustomCoinsInput] = useState<string>('25000');
   const [customCashAmount, setCustomCashAmount] = useState<string>('25');
   const [tcgSpendAmount, setTcgSpendAmount] = useState<string>(Math.min(25, availableTcgFunds).toFixed(2));
 
@@ -110,14 +112,26 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
   // Active chosen crypto asset
   const currentAsset = cryptoAssets.find((a) => a.symbol === selectedCrypto) || cryptoAssets[0];
 
-  // Calculate effective USD and Coins
-  const parsedCustomUsd = Math.max(settings.minDepositUsd, parseFloat(customCashAmount) || settings.minDepositUsd);
-  const customYield = calculateDepositCoins(parsedCustomUsd);
+  // Calculate effective USD and Coins based on selection or entered amounts
+  let parsedCustomUsd = settings.minDepositUsd;
+  let customCoins = settings.minDepositUsd * 1000;
+
+  if (customInputType === 'coins') {
+    const rawCoins = parseInt(customCoinsInput, 10);
+    customCoins = isNaN(rawCoins) || rawCoins < settings.minDepositUsd * 1000 ? settings.minDepositUsd * 1000 : rawCoins;
+    parsedCustomUsd = customCoins / 1000;
+  } else {
+    parsedCustomUsd = Math.max(settings.minDepositUsd, parseFloat(customCashAmount) || settings.minDepositUsd);
+    const customYield = calculateDepositCoins(parsedCustomUsd);
+    customCoins = customYield.totalCoins;
+  }
 
   const effectiveUsd = depositMode === 'preset' ? selectedPkg.usd : parsedCustomUsd;
-  const effectiveCoins = depositMode === 'preset' ? selectedPkg.coins : customYield.totalCoins;
+  const effectiveCoins = depositMode === 'preset' ? selectedPkg.coins : customCoins;
   const effectiveName =
-    depositMode === 'preset' ? selectedPkg.name : `$${parsedCustomUsd.toFixed(2)} Custom Deposit`;
+    depositMode === 'preset'
+      ? selectedPkg.name
+      : `${effectiveCoins.toLocaleString()} PokéCoins ($${parsedCustomUsd.toFixed(2)}) Custom Deposit`;
 
   // Live conversion for currently selected crypto
   const conversion = calculateCryptoConversion(effectiveUsd, currentAsset.symbol);
@@ -283,7 +297,7 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
             }`}
           >
             <Coins className="w-4 h-4" />
-            <span>Deposit Crypto (7 Chains)</span>
+            <span>Deposit Crypto (5 Chains)</span>
           </button>
 
           <button
@@ -472,48 +486,93 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
                   })}
                 </div>
               ) : (
-                /* Custom Cash Amount (Minimum $25) */
+                /* Custom Amount Input: PokéCoins or USD */
                 <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="font-semibold text-slate-300 text-xs">Enter Deposit Value ($USD):</label>
-                    <span className="text-[11px] text-amber-400 font-mono font-bold">
-                      Minimum ${settings.minDepositUsd.toFixed(2)}
-                    </span>
+                    <span className="font-semibold text-slate-300 text-xs">Enter Amount of Coins to Purchase:</span>
+                    <div className="flex bg-slate-900 rounded-lg p-0.5 border border-slate-800 text-[11px]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCustomInputType('coins');
+                          setCustomCoinsInput((Math.max(settings.minDepositUsd, parseFloat(customCashAmount) || 25) * 1000).toString());
+                        }}
+                        className={`px-2.5 py-0.5 rounded-md transition-all font-bold ${
+                          customInputType === 'coins' ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-400'
+                        }`}
+                      >
+                        PokéCoins
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCustomInputType('usd');
+                          setCustomCashAmount(((parseInt(customCoinsInput, 10) || 25000) / 1000).toFixed(2));
+                        }}
+                        className={`px-2.5 py-0.5 rounded-md transition-all font-bold ${
+                          customInputType === 'usd' ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-400'
+                        }`}
+                      >
+                        $USD
+                      </button>
+                    </div>
                   </div>
 
-                  <div className="relative">
-                    <DollarSign className="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      type="number"
-                      min={settings.minDepositUsd}
-                      step="5"
-                      value={customCashAmount}
-                      onChange={(e) => setCustomCashAmount(e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-4 py-2 text-base font-mono font-bold text-white focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
+                  {customInputType === 'coins' ? (
+                    <div className="relative">
+                      <Coins className="w-5 h-5 text-amber-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="number"
+                        min={settings.minDepositUsd * 1000}
+                        step="5000"
+                        value={customCoinsInput}
+                        onChange={(e) => setCustomCoinsInput(e.target.value)}
+                        placeholder="e.g. 50000"
+                        className="w-full bg-slate-900 border border-slate-700 rounded-xl pl-10 pr-24 py-2.5 text-base font-mono font-bold text-white focus:outline-none focus:border-amber-400"
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono text-amber-400 font-bold">
+                        PokéCoins
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="relative">
+                      <DollarSign className="w-5 h-5 text-emerald-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="number"
+                        min={settings.minDepositUsd}
+                        step="5"
+                        value={customCashAmount}
+                        onChange={(e) => setCustomCashAmount(e.target.value)}
+                        placeholder="25"
+                        className="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-20 py-2.5 text-base font-mono font-bold text-white focus:outline-none focus:border-amber-400"
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono text-emerald-400 font-bold">
+                        USD Value
+                      </span>
+                    </div>
+                  )}
 
                   <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-between text-xs">
-                    <span className="text-slate-300">Coins You Will Receive:</span>
-                    <span className="font-mono text-base font-bold text-amber-400">
-                      {customYield.totalCoins.toLocaleString()} PokéCoins
+                    <span className="text-slate-300">Receiving:</span>
+                    <span className="font-mono text-sm font-bold text-amber-400">
+                      {effectiveCoins.toLocaleString()} Coins (${effectiveUsd.toFixed(2)} USD)
                     </span>
                   </div>
                 </div>
               )}
 
-              {/* 2. Supported Cryptocurrencies Selector (SOL, BTC, ETH + USDT, DOGE, XRP, SUI) */}
+              {/* 2. Supported Cryptocurrencies Selector (BTC, SOL, ETH, USDT, SUI) */}
               <div className="space-y-2 pt-1">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-xs text-slate-300 block">
                     2. Choose Cryptocurrency to Pay:
                   </span>
                   <span className="text-[11px] text-slate-400 font-mono">
-                    7 Supported Chains
+                    5 Supported Chains
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                   {cryptoAssets.map((asset) => {
                     const isSelected = selectedCrypto === asset.symbol;
                     return (
@@ -540,12 +599,15 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
                           >
                             {asset.symbol}
                           </span>
-                          <span className="text-[10px] text-slate-400 font-mono">
-                            ${asset.rateUsd.toLocaleString()}
+                          <span className="text-[9px] text-slate-400 font-mono px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800">
+                            {asset.network}
                           </span>
                         </div>
                         <div className="text-[11px] font-bold text-white truncate">{asset.name}</div>
-                        <div className="text-[9px] text-slate-400 truncate">{asset.network}</div>
+                        <div className="text-[9px] text-emerald-400 font-medium truncate flex items-center gap-1 mt-0.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />
+                          <span>Instant Live Rate</span>
+                        </div>
                       </button>
                     );
                   })}
@@ -554,23 +616,36 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
 
               {/* 3. Crypto Transfer Details & Destination Address */}
               <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-4">
-                {/* Live Crypto Conversion Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-900 border border-slate-800">
-                  <div>
-                    <span className="text-[11px] text-slate-400 block">Total Due in {currentAsset.symbol}:</span>
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-xl font-black font-mono text-amber-400">
-                        {conversion.cryptoAmount} {currentAsset.symbol}
+                {/* Live Crypto Pricing Breakdown: Automatically tells them exactly how much to deposit */}
+                <div className="p-4 rounded-xl bg-gradient-to-r from-slate-900 via-slate-900/90 to-amber-950/20 border border-amber-500/40 space-y-2.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <span className="text-xs text-slate-300 flex items-center gap-1.5 font-medium">
+                        <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                        <span>Live Crypto Pricing for <strong className="text-amber-400 font-mono">{effectiveCoins.toLocaleString()} PokéCoins</strong>:</span>
                       </span>
-                      <span className="text-xs text-slate-400 font-mono">
-                        ≈ ${effectiveUsd.toFixed(2)} USD
+                      <div className="flex items-baseline gap-2 mt-1.5">
+                        <span className="text-xs uppercase font-bold text-slate-400 tracking-wider">Deposit Required:</span>
+                        <span className="text-2xl font-black font-mono text-emerald-400 tracking-tight">
+                          {conversion.cryptoAmount} {currentAsset.symbol}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="sm:text-right">
+                      <span className="text-[11px] text-slate-400 block font-mono">Order Value:</span>
+                      <span className="text-sm font-mono font-bold text-white">
+                        ${effectiveUsd.toFixed(2)} USD
                       </span>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <span className="text-[10px] text-slate-400 block">1 {currentAsset.symbol} =</span>
-                    <span className="text-xs font-mono font-bold text-emerald-400">
-                      ${currentAsset.rateUsd.toLocaleString()} USD
+
+                  <div className="p-2 rounded-lg bg-slate-950/70 border border-slate-800/80 text-[11px] text-slate-300 flex items-center justify-between">
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                      Live On-Chain Conversion:
+                    </span>
+                    <span className="font-mono text-amber-300 font-semibold">
+                      Send exactly {conversion.cryptoAmount} {currentAsset.symbol} to receive {effectiveCoins.toLocaleString()} Coins
                     </span>
                   </div>
                 </div>
@@ -626,32 +701,6 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
                         </button>
                       </div>
                     </div>
-
-                    {/* XRP Destination Tag Warning */}
-                    {currentAsset.symbol === 'XRP' && currentAsset.memoTag && (
-                      <div className="p-2.5 rounded-lg bg-amber-500/15 border border-amber-500/40 space-y-1.5">
-                        <div className="flex items-center gap-1.5 text-amber-300 text-xs font-bold">
-                          <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-                          <span>Destination Tag Required for XRP</span>
-                        </div>
-                        <p className="text-[11px] text-amber-200/90 leading-tight">
-                          You must include this Destination Tag in your XRP transfer to credit your PokéMint wallet.
-                        </p>
-                        <div className="flex items-center gap-1.5 pt-1">
-                          <div className="px-3 py-1 rounded bg-slate-950 font-mono text-xs font-bold text-amber-300 border border-amber-500/30">
-                            {currentAsset.memoTag}
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyText(currentAsset.memoTag || '', 'tag')}
-                            className="px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-semibold flex items-center gap-1 transition-colors"
-                          >
-                            {copiedTag ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                            <span>{copiedTag ? 'Copied' : 'Copy Tag'}</span>
-                          </button>
-                        </div>
-                      </div>
-                    )}
 
                     <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
                       <Lock className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
