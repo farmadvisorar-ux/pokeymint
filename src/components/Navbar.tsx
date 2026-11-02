@@ -48,44 +48,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   onClaimFreePack,
   onOpenSupport,
 }) => {
-  const [showBanner, setShowBanner] = useState<boolean>(true);
-
   return (
-    <div className="sticky top-0 z-40">
-      {/* POKEYmint.com Coin MoonShoot Listing Announcement Banner */}
-      {showBanner && (
-        <div className="bg-gradient-to-r from-[#090B12] via-[#1A1230] to-[#090B12] border-b border-[#CCFF00]/30 px-3 sm:px-6 py-2 relative overflow-hidden transition-all duration-300">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#CCFF00]/15 via-purple-500/10 to-transparent pointer-events-none" />
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 relative">
-            <div className="flex-1 flex items-center justify-center gap-2 sm:gap-3 text-xs font-bold tracking-wide text-white">
-              <span className="flex h-2 w-2 relative shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#CCFF00] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#CCFF00]"></span>
-              </span>
-              <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#CCFF00]/15 text-[#CCFF00] border border-[#CCFF00]/40 shrink-0">
-                🚀 LISTING ALERT
-              </span>
-              <span className="font-extrabold uppercase text-slate-100 flex items-center gap-1.5 flex-wrap justify-center text-center">
-                <span className="text-[#CCFF00] font-black drop-shadow-[0_0_10px_rgba(204,255,0,0.4)]">POKEYmint.com Coin</span>
-                <span className="text-white">now listed on</span>
-                <span className="text-amber-300 font-black tracking-wider bg-purple-950/90 border border-purple-500/50 px-2 py-0.5 rounded-md shadow-sm">
-                  🌕 MoonShoot
-                </span>
-              </span>
-            </div>
-            <button
-              onClick={() => setShowBanner(false)}
-              className="text-slate-400 hover:text-white p-1 rounded-md hover:bg-white/10 transition-colors shrink-0"
-              title="Dismiss announcement"
-              aria-label="Dismiss banner"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      <header className="bg-[#0B0C10]/95 backdrop-blur-md border-b border-[#1A1C24] px-4 md:px-8 py-3">
+    <>
+      <header className="sticky top-0 z-40 bg-[#0B0C10]/95 backdrop-blur-md border-b border-[#1A1C24] px-4 md:px-8 py-3">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 md:gap-6">
           {/* Zone 1: Lastpack-Style Brand & Core Nav */}
           <div className="flex items-center gap-4 lg:gap-6 shrink-0">
@@ -352,6 +317,6 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
         </div>
       </header>
-    </div>
+    </>
   );
 };

@@ -705,34 +705,48 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
         </div>
       </div>
 
-      {/* FLOATING BOTTOM-RIGHT NOTIFICATION TOAST (Matching Lastpack Screenshot Identically!) */}
+      {/* FLOATING BOTTOM-RIGHT MOONSHOOT LISTING TOAST WITH SLIGHT FLOATING & GLOW ANIMATION */}
       {showPackToast && (
-        <div className="fixed bottom-6 right-4 sm:right-6 z-40 bg-[#0E1017]/98 border border-[#232738] border-t-2 border-t-[#CCFF00] rounded-2xl p-4 shadow-2xl flex items-center gap-4 max-w-md backdrop-blur-md animate-in slide-in-from-bottom-5">
-          <img
-            src="/packs/pack-whale-2500.png"
-            alt="Pack"
-            className="w-12 h-16 object-contain rounded drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]"
-          />
+        <div className="fixed bottom-6 right-4 sm:right-6 z-40 bg-gradient-to-r from-[#0E1017]/98 via-[#18122B]/98 to-[#0E1017]/98 border border-[#2A2E42] border-t-2 border-t-[#CCFF00] rounded-2xl p-4 shadow-2xl flex items-center gap-4 max-w-md backdrop-blur-md animate-float-subtle animate-pulse-glow-lime group transition-all duration-300">
+          {/* Animated Coin & Moon Emblem with Orbit Effect */}
+          <div className="relative w-12 h-14 shrink-0 flex items-center justify-center">
+            <div className="absolute inset-0 bg-[#CCFF00]/20 rounded-xl blur-md group-hover:bg-[#CCFF00]/30 transition-all animate-pulse" />
+            <div className="relative w-12 h-12 rounded-xl bg-gradient-to-br from-[#1C2030] to-[#12141F] border border-[#CCFF00]/40 flex items-center justify-center text-2xl shadow-inner select-none">
+              <span className="transform -translate-y-0.5 group-hover:scale-110 transition-transform inline-block">
+                🌕
+              </span>
+              <span className="absolute -top-1 -right-1 text-xs">🚀</span>
+            </div>
+          </div>
+
           <div className="flex-1 min-w-0 pr-1">
-            <span className="text-[10px] font-black uppercase text-[#CCFF00] tracking-wider block">
-              NEW PACK
-            </span>
-            <h4 className="text-sm font-black text-white uppercase tracking-tight truncate">
-              POKEMON $2500 PACK
+            <div className="flex items-center gap-1.5 mb-0.5">
+              <span className="flex h-1.5 w-1.5 relative">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#CCFF00] opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#CCFF00]"></span>
+              </span>
+              <span className="text-[10px] font-black uppercase text-[#CCFF00] tracking-wider block">
+                MOONSHOOT LISTING
+              </span>
+            </div>
+            <h4 className="text-sm font-black text-white uppercase tracking-tight truncate flex items-center gap-1">
+              <span>POKEYmint.com Coin</span>
             </h4>
-            <p className="text-xs text-slate-400 truncate">
-              $2500 Pokemon packs just launched!
+            <p className="text-xs text-amber-300 font-bold tracking-wide truncate">
+              now listed on MoonShoot
             </p>
           </div>
+
           <button
-            onClick={() => scrollToPack('pokemon-2500-pack')}
-            className="lastpack-btn-lime text-xs font-black uppercase px-4 py-2.5 rounded-xl shrink-0 whitespace-nowrap active:scale-95 cursor-pointer shadow-md"
+            onClick={onOpenCoinStore}
+            className="lastpack-btn-lime text-xs font-black uppercase px-4 py-2.5 rounded-xl shrink-0 whitespace-nowrap active:scale-95 cursor-pointer shadow-lg shadow-[#CCFF00]/25 hover:shadow-[#CCFF00]/40 transition-all"
           >
-            VIEW PACK
+            TRADE NOW
           </button>
           <button
             onClick={() => setShowPackToast(false)}
-            className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/5 transition-colors"
+            className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors"
+            title="Dismiss announcement"
           >
             <X className="w-4 h-4" />
           </button>
