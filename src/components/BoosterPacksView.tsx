@@ -438,11 +438,19 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Left Column: Text & CTAs */}
             <div className="lg:col-span-7 space-y-5">
-              {/* Capsule Pill (From Lastpack Screenshot) */}
-              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#12141C] border border-[#242738] text-[11px] font-black uppercase text-white tracking-widest">
-                <span>100% SELL BACK</span>
-                <span className="text-slate-600">•</span>
-                <span className="text-slate-300">5 DAY SHIPPING</span>
+              {/* Capsule Pill & MoonShoot Listing Badge */}
+              <div className="flex flex-wrap items-center gap-2.5">
+                <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#12141C] border border-[#242738] text-[11px] font-black uppercase text-white tracking-widest">
+                  <span>100% SELL BACK</span>
+                  <span className="text-slate-600">•</span>
+                  <span className="text-slate-300">5 DAY SHIPPING</span>
+                </div>
+
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r from-purple-950/80 to-indigo-950/80 border border-purple-500/40 text-[11px] font-black uppercase tracking-wider text-purple-200 shadow-md">
+                  <span className="text-amber-300">🌕 MoonShoot</span>
+                  <span className="text-slate-500">·</span>
+                  <span className="text-[#CCFF00]">POKEYmint.com Coin Live</span>
+                </div>
               </div>
 
               {/* Massive Impact Title */}
