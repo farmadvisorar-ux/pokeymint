@@ -70,7 +70,7 @@ $g.DrawRectangle($badgePen, $badgeRect)
 
 $badgeFont = New-Object System.Drawing.Font("Arial", 9, [System.Drawing.FontStyle]::Bold)
 $badgeTextBrush = New-Object System.Drawing.SolidBrush($limeColor)
-$g.DrawString("100% SELL BACK - 5-DAY SHIPPING - FAIR ODDS", $badgeFont, $badgeTextBrush, 75, 65)
+$g.DrawString("100% SELL BACK - INSTANT BUYBACK - FAIR ODDS", $badgeFont, $badgeTextBrush, 75, 65)
 
 # Logo & Brand Name
 # Hexagon icon

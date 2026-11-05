@@ -180,7 +180,7 @@ export const SupportEmailModal: React.FC<SupportEmailModalProps> = ({
                   <option value="general">General Support</option>
                   <option value="deposit">Deposit &amp; Crypto Payments</option>
                   <option value="packs">Pack Opening &amp; Odds</option>
-                  <option value="shipping">Card Vault &amp; Physical Shipping</option>
+                  <option value="shipping">Card Vault &amp; Digital Stash</option>
                 </select>
               </div>
 
