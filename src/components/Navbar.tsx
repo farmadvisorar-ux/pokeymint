@@ -19,9 +19,9 @@ import {
 import { sound } from '../utils/audio';
 import { UserProfile } from '../types/pokemon';
 
-// External trading links for POKEY Coin (Ready to update with your exact URLs)
-export const JUPITER_BUY_URL = 'https://jup.ag'; // REPLACE_WITH_YOUR_JUPITER_LINK
-export const MOONSHOOT_BUY_URL = 'https://moonshot.cc'; // REPLACE_WITH_YOUR_MOONSHOOT_LINK
+// External trading links for POKEY Coin
+export const JUPITER_BUY_URL = 'https://jup.ag/tokens/6Co6T9nJYGkd3jc43MdAobqYptCHRw7mZ3qms9qUjupx';
+export const MOONSHOOT_BUY_URL = 'https://moonshot.com/3SmrpzaFWZPVAz26HTyxUnLcTEkY48hTkkrsgZvTmoon?ref=NIHKdt&via=share';
 
 interface NavbarProps {
   currentTab: 'packs' | 'leaderboard' | 'vault' | 'explorer' | 'odds' | 'admin';
