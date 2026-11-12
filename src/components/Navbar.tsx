@@ -19,6 +19,10 @@ import {
 import { sound } from '../utils/audio';
 import { UserProfile } from '../types/pokemon';
 
+// External trading links for POKEY Coin (Ready to update with your exact URLs)
+export const JUPITER_BUY_URL = 'https://jup.ag'; // REPLACE_WITH_YOUR_JUPITER_LINK
+export const MOONSHOOT_BUY_URL = 'https://moonshot.cc'; // REPLACE_WITH_YOUR_MOONSHOOT_LINK
+
 interface NavbarProps {
   currentTab: 'packs' | 'leaderboard' | 'vault' | 'explorer' | 'odds' | 'admin';
   setCurrentTab: (tab: 'packs' | 'leaderboard' | 'vault' | 'explorer' | 'odds' | 'admin') => void;
@@ -50,6 +54,39 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   return (
     <>
+      {/* TOP ANNOUNCEMENT BANNER: POKEY Coin now for sale on Jupiter */}
+      <div className="bg-gradient-to-r from-[#06080F] via-[#0D1C2E] to-[#06080F] border-b border-[#CCFF00]/30 px-3 sm:px-6 py-2 relative overflow-hidden z-50">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#CCFF00]/15 via-cyan-500/10 to-transparent pointer-events-none" />
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 relative">
+          <div className="flex-1 flex items-center justify-center gap-2 sm:gap-3 text-xs font-bold tracking-wide text-white flex-wrap text-center">
+            <span className="flex h-2 w-2 relative shrink-0">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#CCFF00] opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#CCFF00]"></span>
+            </span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-cyan-950/80 text-cyan-300 border border-cyan-500/40 shrink-0">
+              🪐 JUPITER DEX
+            </span>
+            <span className="font-extrabold uppercase text-slate-100 flex items-center gap-1.5 flex-wrap justify-center">
+              <span className="text-[#CCFF00] font-black drop-shadow-[0_0_10px_rgba(204,255,0,0.5)]">POKEY Coin</span>
+              <span className="text-white">now for sale on</span>
+              <span className="text-cyan-300 font-black tracking-wider bg-cyan-950/90 border border-cyan-500/50 px-2 py-0.5 rounded-md shadow-sm">
+                Jupiter
+              </span>
+            </span>
+          </div>
+
+          <a
+            href={JUPITER_BUY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="lastpack-btn-lime px-3 sm:px-4 py-1 text-[11px] font-black uppercase rounded-lg flex items-center gap-1.5 shadow-md shadow-[#CCFF00]/20 shrink-0 active:scale-95 cursor-pointer hover:scale-105 transition-transform"
+          >
+            <span>BUY ON JUPITER</span>
+            <ArrowRight className="w-3 h-3" />
+          </a>
+        </div>
+      </div>
+
       <header className="sticky top-0 z-40 bg-[#0B0C10]/95 backdrop-blur-md border-b border-[#1A1C24] px-4 md:px-8 py-3">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 md:gap-6">
           {/* Zone 1: Lastpack-Style Brand & Core Nav */}

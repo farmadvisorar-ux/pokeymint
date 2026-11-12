@@ -20,6 +20,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { sound } from '../utils/audio';
+import { JUPITER_BUY_URL, MOONSHOOT_BUY_URL } from './Navbar';
 
 interface BoosterPacksViewProps {
   onSelectPack: (pack: BoosterPack, count: number) => void;
@@ -438,7 +439,7 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Left Column: Text & CTAs */}
             <div className="lg:col-span-7 space-y-5">
-              {/* Capsule Pill & MoonShoot Listing Badge */}
+              {/* Capsule Pills: Fair Odds, Jupiter & MoonShoot */}
               <div className="flex flex-wrap items-center gap-2.5">
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#12141C] border border-[#242738] text-[11px] font-black uppercase text-white tracking-widest">
                   <span className="text-[#CCFF00]">100% SELL BACK</span>
@@ -446,11 +447,27 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
                   <span className="text-slate-300">PROVABLY FAIR</span>
                 </div>
 
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r from-emerald-950/80 to-cyan-950/80 border border-emerald-500/40 text-[11px] font-black uppercase tracking-wider text-emerald-200 shadow-md">
-                  <span className="text-cyan-300">🪐 Jupiter DEX</span>
+                <a
+                  href={JUPITER_BUY_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r from-cyan-950/80 to-blue-950/80 border border-cyan-500/40 text-[11px] font-black uppercase tracking-wider text-cyan-200 shadow-md hover:border-cyan-400 transition-colors"
+                >
+                  <span className="text-cyan-300">🪐 Jupiter</span>
                   <span className="text-slate-500">·</span>
-                  <span className="text-[#CCFF00]">Now Live on Jupiter</span>
-                </div>
+                  <span className="text-[#CCFF00]">Now For Sale</span>
+                </a>
+
+                <a
+                  href={MOONSHOOT_BUY_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r from-purple-950/80 to-indigo-950/80 border border-purple-500/40 text-[11px] font-black uppercase tracking-wider text-purple-200 shadow-md hover:border-purple-400 transition-colors"
+                >
+                  <span className="text-amber-300">🌕 MoonShoot</span>
+                  <span className="text-slate-500">·</span>
+                  <span className="text-[#CCFF00]">Live Listed</span>
+                </a>
               </div>
 
               {/* Massive Impact Title */}
@@ -495,13 +512,13 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
           </div>
         </div>
 
-        {/* FEATURED BANNER: NOW LIVE ON JUPITER */}
-        <div className="relative rounded-3xl overflow-hidden border border-[#232738] border-l-4 border-l-[#CCFF00] bg-gradient-to-r from-[#0B0E17] via-[#10192A] to-[#0A0D15] p-5 sm:p-7 shadow-2xl group transition-all duration-300 hover:border-[#CCFF00]/60">
-          <div className="absolute -top-24 -right-24 w-72 h-72 bg-[#CCFF00]/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-24 left-1/3 w-60 h-60 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-5 sm:gap-6">
-              <div className="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-2xl overflow-hidden border-2 border-[#CCFF00]/50 shadow-[0_0_25px_rgba(204,255,0,0.35)] group-hover:scale-105 transition-transform duration-300">
+        {/* DUAL FEATURED BANNERS: JUPITER & MOONSHOOT */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {/* Banner 1: POKEY Coin Now Live on Jupiter */}
+          <div className="relative rounded-3xl overflow-hidden border border-[#232738] border-l-4 border-l-[#CCFF00] bg-gradient-to-br from-[#0B0E17] via-[#10192A] to-[#0A0D15] p-5 sm:p-6 shadow-2xl group transition-all duration-300 hover:border-[#CCFF00]/60 flex flex-col justify-between">
+            <div className="absolute -top-20 -right-20 w-56 h-56 bg-[#CCFF00]/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="relative z-10 flex items-start gap-4 sm:gap-5 mb-5">
+              <div className="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-2xl overflow-hidden border-2 border-[#CCFF00]/50 shadow-[0_0_20px_rgba(204,255,0,0.3)] group-hover:scale-105 transition-transform duration-300">
                 <img
                   src="/pokey-coin-jupiter.webp"
                   alt="POKEY Coin Now Live on Jupiter"
@@ -509,32 +526,75 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="flex h-2 w-2 relative shrink-0">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#CCFF00] opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-[#CCFF00]"></span>
                   </span>
-                  <span className="text-[11px] font-black uppercase text-[#CCFF00] tracking-wider bg-[#CCFF00]/15 border border-[#CCFF00]/30 px-2.5 py-0.5 rounded-full">
-                    🪐 Official Solana DEX Listing
+                  <span className="text-[10px] font-black uppercase text-[#CCFF00] tracking-wider bg-[#CCFF00]/15 border border-[#CCFF00]/30 px-2 py-0.5 rounded-full">
+                    🪐 Solana DEX
                   </span>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white font-display">
-                  Now Live on <span className="text-[#CCFF00] drop-shadow-[0_0_12px_rgba(204,255,0,0.5)]">Jupiter</span>
+                <h3 className="text-lg sm:text-xl font-black uppercase tracking-tight text-white font-display">
+                  Now Live on <span className="text-[#CCFF00] drop-shadow-[0_0_10px_rgba(204,255,0,0.5)]">Jupiter</span>
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-300 max-w-xl font-medium">
-                  POKEY Coin is officially live and trading on Jupiter! Swap tokens, provide liquidity, and power your PokéMint pack unboxings directly on Solana.
+                <p className="text-xs text-slate-300 line-clamp-2 font-medium">
+                  POKEY Coin is officially live and trading on Jupiter! Swap tokens and power your pack rips on Solana.
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-3 shrink-0 w-full md:w-auto justify-end">
-              <button
-                onClick={onOpenCoinStore}
-                className="lastpack-btn-lime px-6 py-3 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-[#CCFF00]/25 active:scale-95 cursor-pointer w-full md:w-auto"
+            <div className="relative z-10 flex items-center justify-between pt-2 border-t border-white/5">
+              <span className="text-[11px] font-bold text-slate-400">Deep Solana Liquidity</span>
+              <a
+                href={JUPITER_BUY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="lastpack-btn-lime px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-md shadow-[#CCFF00]/20 active:scale-95 cursor-pointer hover:scale-105 transition-transform"
               >
-                <span>TRADE ON JUPITER</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+                <span>BUY ON JUPITER</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+
+          {/* Banner 2: POKEYmint.com Coin on MoonShoot */}
+          <div className="relative rounded-3xl overflow-hidden border border-[#232738] border-l-4 border-l-amber-400 bg-gradient-to-br from-[#0C0B17] via-[#1B132E] to-[#0A0914] p-5 sm:p-6 shadow-2xl group transition-all duration-300 hover:border-amber-400/60 flex flex-col justify-between">
+            <div className="absolute -top-20 -right-20 w-56 h-56 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="relative z-10 flex items-start gap-4 sm:gap-5 mb-5">
+              <div className="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-2xl overflow-hidden border-2 border-amber-400/50 bg-gradient-to-br from-[#1E1435] via-[#2A1647] to-[#120B22] flex items-center justify-center text-3xl sm:text-4xl shadow-[0_0_20px_rgba(245,158,11,0.3)] group-hover:scale-105 transition-transform duration-300 select-none">
+                <span className="transform -translate-y-1 inline-block">🌕</span>
+                <span className="absolute -top-1 -right-1 text-sm">🚀</span>
+              </div>
+              <div className="space-y-1.5 flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-2 w-2 relative shrink-0">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-400"></span>
+                  </span>
+                  <span className="text-[10px] font-black uppercase text-amber-300 tracking-wider bg-amber-950/70 border border-amber-400/30 px-2 py-0.5 rounded-full">
+                    🌕 Official Listing
+                  </span>
+                </div>
+                <h3 className="text-lg sm:text-xl font-black uppercase tracking-tight text-white font-display">
+                  Listed on <span className="text-amber-300 drop-shadow-[0_0_10px_rgba(245,158,11,0.5)]">MoonShoot</span>
+                </h3>
+                <p className="text-xs text-slate-300 line-clamp-2 font-medium">
+                  POKEYmint.com Coin is officially trading on MoonShoot! Jump in early and join the moon mission.
+                </p>
+              </div>
+            </div>
+            <div className="relative z-10 flex items-center justify-between pt-2 border-t border-white/5">
+              <span className="text-[11px] font-bold text-slate-400">Official Token Launch</span>
+              <a
+                href={MOONSHOOT_BUY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-md shadow-amber-500/20 active:scale-95 cursor-pointer hover:scale-105 transition-transform"
+              >
+                <span>BUY ON MOONSHOOT</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
             </div>
           </div>
         </div>
@@ -749,9 +809,9 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
         </div>
       </div>
 
-      {/* FLOATING BOTTOM-RIGHT JUPITER LISTING TOAST WITH SLIGHT FLOATING & GLOW ANIMATION */}
+      {/* FLOATING BOTTOM-RIGHT DUAL LISTING TOAST WITH SLIGHT FLOATING & GLOW ANIMATION */}
       {showPackToast && (
-        <div className="fixed bottom-6 right-4 sm:right-6 z-40 bg-gradient-to-r from-[#0E1017]/98 via-[#131A26]/98 to-[#0E1017]/98 border border-[#2A2E42] border-t-2 border-t-[#CCFF00] rounded-2xl p-4 shadow-2xl flex items-center gap-4 max-w-md backdrop-blur-md animate-float-subtle animate-pulse-glow-lime group transition-all duration-300">
+        <div className="fixed bottom-6 right-4 sm:right-6 z-40 bg-gradient-to-r from-[#0E1017]/98 via-[#131A26]/98 to-[#0E1017]/98 border border-[#2A2E42] border-t-2 border-t-[#CCFF00] rounded-2xl p-4 shadow-2xl flex items-center gap-3.5 max-w-md backdrop-blur-md animate-float-subtle animate-pulse-glow-lime group transition-all duration-300">
           {/* POKEY Coin Photo Thumbnail */}
           <div className="relative w-14 h-14 shrink-0 rounded-xl overflow-hidden border border-[#CCFF00]/50 shadow-md group-hover:scale-105 transition-transform">
             <img
@@ -769,23 +829,35 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#CCFF00]"></span>
               </span>
               <span className="text-[10px] font-black uppercase text-[#CCFF00] tracking-wider block">
-                JUPITER DEX LISTING
+                TOKEN LISTINGS LIVE
               </span>
             </div>
             <h4 className="text-sm font-black text-white uppercase tracking-tight truncate flex items-center gap-1">
               <span>POKEY Coin</span>
             </h4>
-            <p className="text-xs text-amber-300 font-bold tracking-wide truncate">
-              now live on Jupiter
+            <p className="text-xs text-slate-300 font-bold tracking-wide truncate">
+              Buy on <span className="text-cyan-300">Jupiter</span> &amp; <span className="text-amber-300">MoonShoot</span>
             </p>
           </div>
 
-          <button
-            onClick={onOpenCoinStore}
-            className="lastpack-btn-lime text-xs font-black uppercase px-4 py-2.5 rounded-xl shrink-0 whitespace-nowrap active:scale-95 cursor-pointer shadow-lg shadow-[#CCFF00]/25 hover:shadow-[#CCFF00]/40 transition-all"
-          >
-            TRADE NOW
-          </button>
+          <div className="flex flex-col sm:flex-row items-center gap-1.5 shrink-0">
+            <a
+              href={JUPITER_BUY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="lastpack-btn-lime text-[11px] font-black uppercase px-3 py-1.5 rounded-lg shrink-0 whitespace-nowrap active:scale-95 cursor-pointer shadow-md shadow-[#CCFF00]/20 hover:scale-105 transition-transform"
+            >
+              JUPITER
+            </a>
+            <a
+              href={MOONSHOOT_BUY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 text-[11px] font-black uppercase px-2.5 py-1.5 rounded-lg shrink-0 whitespace-nowrap active:scale-95 cursor-pointer hover:scale-105 transition-transform"
+            >
+              MOONSHOOT
+            </a>
+          </div>
           <button
             onClick={() => setShowPackToast(false)}
             className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors"
