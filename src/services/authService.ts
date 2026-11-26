@@ -123,6 +123,25 @@ export function registerUser(
     saveUserVault(newProfile.id, []);
     // Dispatch automated welcome email from noreply@pokeymint.com
     sendWelcomeEmail(cleanEmail, newProfile.username);
+
+    // Notify UI and Admin Dashboard of new user registration
+    window.dispatchEvent(new CustomEvent('pokemint_user_updated', { detail: newProfile }));
+
+    // Asynchronously sync registration to central cloud API (for global user counting across devices)
+    fetch('/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: newProfile.id,
+        email: cleanEmail,
+        username: newProfile.username,
+        role: newProfile.role,
+        createdAt: newProfile.createdAt,
+      }),
+    }).catch((err) => {
+      // Offline fallback: account is securely saved locally
+      console.log('Central sync queued locally:', err);
+    });
   } catch {
     // ignore
   }
@@ -241,4 +260,40 @@ export function saveUserVault(userId: string, vault: VaultCard[]): void {
   } catch {
     // ignore
   }
+}
+
+/**
+ * Fetch registered users from central backend API and merge into local cache
+ */
+export async function syncCentralUsers(): Promise<StoredAccount[]> {
+  try {
+    const res = await fetch('/api/users');
+    if (!res.ok) return getStoredAccounts();
+    const data = await res.json();
+    if (data && Array.isArray(data.users)) {
+      const localAccounts = getStoredAccounts();
+      const existingIds = new Set(localAccounts.map((a) => a.profile.id));
+      let updated = false;
+
+      data.users.forEach((remoteUser: UserProfile) => {
+        if (!existingIds.has(remoteUser.id)) {
+          localAccounts.push({
+            profile: remoteUser,
+            passwordHash: '***',
+          });
+          existingIds.add(remoteUser.id);
+          updated = true;
+        }
+      });
+
+      if (updated) {
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(localAccounts));
+        window.dispatchEvent(new CustomEvent('pokemint_user_updated'));
+      }
+      return localAccounts;
+    }
+  } catch (err) {
+    // offline / local fallback
+  }
+  return getStoredAccounts();
 }

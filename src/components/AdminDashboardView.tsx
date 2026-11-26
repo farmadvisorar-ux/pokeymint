@@ -51,6 +51,7 @@ import {
   saveCryptoGatewaySettings,
   testGatewayHandshake,
 } from '../services/adminService';
+import { syncCentralUsers } from '../services/authService';
 import { sound } from '../utils/audio';
 
 interface AdminDashboardViewProps {
@@ -96,9 +97,17 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
   useEffect(() => {
     refreshData();
+    // Sync central registered users across all devices
+    syncCentralUsers().then(() => {
+      setUsers(getAllUsersAdminSummary());
+    });
 
     const handleLedgerUpdate = () => {
       setLedger(getAuditLedger());
+      setUsers(getAllUsersAdminSummary());
+    };
+
+    const handleUserUpdate = () => {
       setUsers(getAllUsersAdminSummary());
     };
 
@@ -109,11 +118,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
     window.addEventListener('pokemint_ledger_updated', handleLedgerUpdate);
     window.addEventListener('pokemint_wallet_sync', handleLedgerUpdate);
+    window.addEventListener('pokemint_user_updated', handleUserUpdate);
     window.addEventListener('pokemint_gateway_settings_changed', handleGatewayUpdate);
     window.addEventListener('pokemint_crypto_settings_changed', handleGatewayUpdate);
     return () => {
       window.removeEventListener('pokemint_ledger_updated', handleLedgerUpdate);
       window.removeEventListener('pokemint_wallet_sync', handleLedgerUpdate);
+      window.removeEventListener('pokemint_user_updated', handleUserUpdate);
       window.removeEventListener('pokemint_gateway_settings_changed', handleGatewayUpdate);
       window.removeEventListener('pokemint_crypto_settings_changed', handleGatewayUpdate);
     };
