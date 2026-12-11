@@ -20,12 +20,13 @@ import { recordAuditLedgerEntry, isAdminSessionActive, verifyAdminPasskey } from
 import {
   getCurrentUser,
   setCurrentUser,
+  clearCurrentUser,
   markFreePackClaimed,
-  resetUserFreePack,
   loadUserWallet,
   saveUserWallet,
   loadUserVault,
   saveUserVault,
+  syncUserSessionToCloud,
 } from './services/authService';
 
 const DAILY_STORAGE_KEY = 'pokemint_last_daily';
@@ -174,21 +175,43 @@ export default function App() {
   };
 
   // Switch / Login User Profile Handler
-  const handleUserChange = (newProfile: UserProfile, isNewSignup: boolean = false) => {
+  const handleUserChange = (
+    newProfile: UserProfile,
+    isNewSignup: boolean = false,
+    cloudWallet?: UserWallet,
+    cloudVault?: VaultCard[]
+  ) => {
     setCurrentUser(newProfile);
     setProfile(newProfile);
-    const newWallet = loadUserWallet(newProfile.id);
-    const newVault = loadUserVault(newProfile.id, []);
-    setWallet(newWallet);
-    setVault(newVault);
+    const nextWallet = cloudWallet || loadUserWallet(newProfile.id);
+    const nextVault = cloudVault || loadUserVault(newProfile.id, []);
+    saveUserWallet(newProfile.id, nextWallet);
+    saveUserVault(newProfile.id, nextVault);
+    setWallet(nextWallet);
+    setVault(nextVault);
 
-    // If new signup and hasn't claimed their 1 free pack yet, automatically rip it!
     if (isNewSignup && !newProfile.hasClaimedFreePack) {
       setTimeout(() => {
         handleSelectPack(FREE_WELCOME_PACK, 1);
       }, 500);
     }
   };
+
+  // Sync active user profile & balance with Cloud DB on page load
+  useEffect(() => {
+    if (!currentUser) return;
+    syncUserSessionToCloud(currentUser, wallet, vault).then((cloudData) => {
+      if (cloudData?.wallet) {
+        setWallet(cloudData.wallet);
+      }
+      if (Array.isArray(cloudData?.vault) && cloudData.vault.length > 0 && vault.length === 0) {
+        setVault(cloudData.vault);
+      }
+      if (cloudData?.profile) {
+        setProfile(cloudData.profile);
+      }
+    });
+  }, [currentUser?.id]);
 
   const handleLogout = () => {
     setProfile(null);
@@ -201,11 +224,7 @@ export default function App() {
       liquidTcgFundsUsd: 0,
     });
     setVault([]);
-    try {
-      localStorage.removeItem('pokemint_current_user_v2');
-    } catch {
-      // ignore
-    }
+    clearCurrentUser();
   };
 
   // Sync wallet state with admin grants or background updates
@@ -255,20 +274,30 @@ export default function App() {
         return;
       }
 
-      // Mark claimed permanently for this account
+      const updatedProfile: UserProfile = { ...currentUser, hasClaimedFreePack: true };
+      const updatedWallet: UserWallet = {
+        ...wallet,
+        packsOpened: wallet.packsOpened + 1,
+      };
+
       markFreePackClaimed(currentUser.id);
-      setProfile((prev) => (prev ? { ...prev, hasClaimedFreePack: true } : prev));
-      setWallet((prev) => ({
-        ...prev,
-        packsOpened: prev.packsOpened + 1,
-      }));
+      setProfile(updatedProfile);
+      setWallet(updatedWallet);
+
+      const details = 'Ripped 1x FREE New Trainer Welcome Booster (Strictly 1 per account on signup).';
       recordAuditLedgerEntry({
         userId: currentUser.id,
         username: currentUser.username,
         type: 'pack_rip',
         amountCoins: 0,
-        details: `Ripped 1x FREE New Trainer Welcome Booster (Strictly 1 per account on signup).`,
+        details,
         status: 'completed',
+      });
+
+      syncUserSessionToCloud(updatedProfile, updatedWallet, vault, {
+        type: 'pack_rip',
+        amountCoins: 0,
+        details,
       });
 
       sound.playCardSlide();
@@ -287,22 +316,28 @@ export default function App() {
       return;
     }
 
-    // Deduct coins and log stats
-    setWallet((prev) => ({
-      ...prev,
-      coins: prev.coins - totalCost,
-      totalCoinsSpent: prev.totalCoinsSpent + totalCost,
-      packsOpened: prev.packsOpened + count,
-    }));
+    const updatedWallet: UserWallet = {
+      ...wallet,
+      coins: wallet.coins - totalCost,
+      totalCoinsSpent: wallet.totalCoinsSpent + totalCost,
+      packsOpened: wallet.packsOpened + count,
+    };
+    setWallet(updatedWallet);
 
-    // Record pack rip event in audit ledger
+    const details = `Ripped ${count}x ${pack.name} (-${totalCost.toLocaleString()} PokéCoins).`;
     recordAuditLedgerEntry({
       userId: currentUser.id,
       username: currentUser.username,
       type: 'pack_rip',
       amountCoins: totalCost,
-      details: `Ripped ${count}x ${pack.name} (-${totalCost.toLocaleString()} PokéCoins).`,
+      details,
       status: 'completed',
+    });
+
+    syncUserSessionToCloud(currentUser, updatedWallet, vault, {
+      type: 'pack_rip',
+      amountCoins: totalCost,
+      details,
     });
 
     setActiveRipping({ pack, count, sessionId: Date.now() });
@@ -320,43 +355,49 @@ export default function App() {
       const updated = [...newVaultItems, ...prev];
       if (currentUser?.id) {
         saveUserVault(currentUser.id, updated);
+        syncUserSessionToCloud(currentUser, wallet, updated);
       }
       return updated;
     });
   };
 
   const handleSellCardsFromRip = (cards: PokemonCard[], totalCoins: number) => {
-    // Remove sold cards from vault
-    setVault((prev) => {
-      let remainingSold = [...cards];
-      const updated = prev.filter((item) => {
-        const foundIdx = remainingSold.findIndex((r) => r.id === item.card.id || r.name === item.card.name);
-        if (foundIdx >= 0) {
-          remainingSold.splice(foundIdx, 1);
-          return false;
-        }
-        return true;
-      });
-      if (currentUser?.id) {
-        saveUserVault(currentUser.id, updated);
+    let remainingSold = [...cards];
+    const updatedVault = vault.filter((item) => {
+      const foundIdx = remainingSold.findIndex(
+        (r) => r.id === item.card.id || r.name === item.card.name
+      );
+      if (foundIdx >= 0) {
+        remainingSold.splice(foundIdx, 1);
+        return false;
       }
-      return updated;
+      return true;
     });
 
-    setWallet((prev) => ({
-      ...prev,
-      coins: prev.coins + totalCoins,
-      totalCoinsReclaimed: prev.totalCoinsReclaimed + totalCoins,
-    }));
+    const updatedWallet: UserWallet = {
+      ...wallet,
+      coins: wallet.coins + totalCoins,
+      totalCoinsReclaimed: wallet.totalCoinsReclaimed + totalCoins,
+    };
+
+    setVault(updatedVault);
+    setWallet(updatedWallet);
 
     if (currentUser) {
+      saveUserVault(currentUser.id, updatedVault);
+      const details = `Immediate sellback of ${cards.length} ripped bulk card(s) for +${totalCoins.toLocaleString()} PokéCoins.`;
       recordAuditLedgerEntry({
         userId: currentUser.id,
         username: currentUser.username,
         type: 'sellback',
         amountCoins: totalCoins,
-        details: `Immediate sellback of ${cards.length} ripped bulk card(s) for +${totalCoins.toLocaleString()} PokéCoins.`,
+        details,
         status: 'completed',
+      });
+      syncUserSessionToCloud(currentUser, updatedWallet, updatedVault, {
+        type: 'sellback',
+        amountCoins: totalCoins,
+        details,
       });
     }
   };
@@ -364,21 +405,30 @@ export default function App() {
   // Vault Management callbacks
   const handleSellSingleVaultCard = (instanceId: string, card: PokemonCard) => {
     sound.playCoins();
-    setVault((prev) => prev.filter((item) => item.instanceId !== instanceId));
-    setWallet((prev) => ({
-      ...prev,
-      coins: prev.coins + card.coinSellValue,
-      totalCoinsReclaimed: prev.totalCoinsReclaimed + card.coinSellValue,
-    }));
+    const updatedVault = vault.filter((item) => item.instanceId !== instanceId);
+    const updatedWallet: UserWallet = {
+      ...wallet,
+      coins: wallet.coins + card.coinSellValue,
+      totalCoinsReclaimed: wallet.totalCoinsReclaimed + card.coinSellValue,
+    };
+
+    setVault(updatedVault);
+    setWallet(updatedWallet);
 
     if (currentUser) {
+      const details = `Vault card sellback: ${card.name} for +${card.coinSellValue.toLocaleString()} PokéCoins.`;
       recordAuditLedgerEntry({
         userId: currentUser.id,
         username: currentUser.username,
         type: 'sellback',
         amountCoins: card.coinSellValue,
-        details: `Vault card sellback: ${card.name} for +${card.coinSellValue.toLocaleString()} PokéCoins.`,
+        details,
         status: 'completed',
+      });
+      syncUserSessionToCloud(currentUser, updatedWallet, updatedVault, {
+        type: 'sellback',
+        amountCoins: card.coinSellValue,
+        details,
       });
     }
   };
@@ -388,21 +438,30 @@ export default function App() {
     const totalCoins = cards.reduce((sum, c) => sum + c.coinSellValue, 0);
     const idSet = new Set(instanceIds);
 
-    setVault((prev) => prev.filter((item) => !idSet.has(item.instanceId)));
-    setWallet((prev) => ({
-      ...prev,
-      coins: prev.coins + totalCoins,
-      totalCoinsReclaimed: prev.totalCoinsReclaimed + totalCoins,
-    }));
+    const updatedVault = vault.filter((item) => !idSet.has(item.instanceId));
+    const updatedWallet: UserWallet = {
+      ...wallet,
+      coins: wallet.coins + totalCoins,
+      totalCoinsReclaimed: wallet.totalCoinsReclaimed + totalCoins,
+    };
+
+    setVault(updatedVault);
+    setWallet(updatedWallet);
 
     if (currentUser) {
+      const details = `Batch sellback of ${cards.length} vault cards for +${totalCoins.toLocaleString()} PokéCoins.`;
       recordAuditLedgerEntry({
         userId: currentUser.id,
         username: currentUser.username,
         type: 'sellback',
         amountCoins: totalCoins,
-        details: `Batch sellback of ${cards.length} vault cards for +${totalCoins.toLocaleString()} PokéCoins.`,
+        details,
         status: 'completed',
+      });
+      syncUserSessionToCloud(currentUser, updatedWallet, updatedVault, {
+        type: 'sellback',
+        amountCoins: totalCoins,
+        details,
       });
     }
   };
@@ -415,8 +474,20 @@ export default function App() {
     );
   };
 
-  // Coin Deposit handler (triggered after verified on-chain crypto settlement)
-  const handleDepositSuccess = (coins: number, usd: number, packageName: string) => {
+  // Coin Deposit handler (triggered ONLY after verified on-chain Solana settlement)
+  const handleDepositSuccess = (
+    coins: number,
+    usd: number,
+    _packageName: string,
+    serverWallet?: UserWallet
+  ) => {
+    if (serverWallet) {
+      setWallet(serverWallet);
+      if (currentUser?.id) {
+        saveUserWallet(currentUser.id, serverWallet);
+      }
+      return;
+    }
     setWallet((prev) => ({
       ...prev,
       coins: prev.coins + coins,
@@ -427,21 +498,29 @@ export default function App() {
   // Spend TCG Funds to Purchase Coins
   const handleConvertTcgFunds = (amountUsd: number, coinsGranted: number) => {
     sound.playCoins();
-    setWallet((prev) => ({
-      ...prev,
-      coins: prev.coins + coinsGranted,
-      liquidTcgFundsUsd: Math.max(0, (prev.liquidTcgFundsUsd || 0) - amountUsd),
-    }));
+    const updatedWallet: UserWallet = {
+      ...wallet,
+      coins: wallet.coins + coinsGranted,
+      liquidTcgFundsUsd: Math.max(0, (wallet.liquidTcgFundsUsd || 0) - amountUsd),
+    };
+    setWallet(updatedWallet);
 
     if (currentUser) {
+      const details = `Converted $${amountUsd.toFixed(2)} accumulated TCG Funds into +${coinsGranted.toLocaleString()} PokéCoins.`;
       recordAuditLedgerEntry({
         userId: currentUser.id,
         username: currentUser.username,
         type: 'tcg_convert',
         amountCoins: coinsGranted,
         amountUsd,
-        details: `Converted $${amountUsd.toFixed(2)} accumulated TCG Funds into +${coinsGranted.toLocaleString()} PokéCoins.`,
+        details,
         status: 'completed',
+      });
+      syncUserSessionToCloud(currentUser, updatedWallet, vault, {
+        type: 'tcg_convert',
+        amountCoins: coinsGranted,
+        amountUsd,
+        details,
       });
     }
   };
@@ -454,10 +533,14 @@ export default function App() {
       // ignore
     }
     setCanClaimDaily(false);
-    setWallet((prev) => ({
-      ...prev,
-      coins: prev.coins + 1000,
-    }));
+    const updatedWallet: UserWallet = {
+      ...wallet,
+      coins: wallet.coins + 1000,
+    };
+    setWallet(updatedWallet);
+    if (currentUser) {
+      syncUserSessionToCloud(currentUser, updatedWallet, vault);
+    }
   };
 
   // Card Inspector trigger

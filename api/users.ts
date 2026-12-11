@@ -1,10 +1,7 @@
-import { getRegisteredUsers, VercelRequest, VercelResponse } from './_db';
+import { VercelRequest, VercelResponse, setCorsHeaders, listAllUsers, getStorageStatus } from './_db';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  // Enable CORS
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  setCorsHeaders(res);
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
@@ -15,11 +12,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    const users = await getRegisteredUsers();
+    const records = await listAllUsers();
+    const summaries = records.map((r) => ({
+      profile: r.profile,
+      wallet: r.wallet,
+      vaultCardCount: r.vaultCardCount || (Array.isArray(r.vault) ? r.vault.length : 0),
+      totalTcgFundsUsd: r.totalTcgFundsUsd || 0,
+    }));
+
     return res.status(200).json({
       success: true,
-      totalCount: users.length,
-      users,
+      totalCount: records.length,
+      storageStatus: getStorageStatus(),
+      users: records.map((r) => r.profile),
+      summaries,
     });
   } catch (err: any) {
     console.error('Users handler error:', err);

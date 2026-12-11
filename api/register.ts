@@ -1,10 +1,20 @@
-import { addRegisteredUser, RegisteredUser, VercelRequest, VercelResponse } from './_db';
+import {
+  VercelRequest,
+  VercelResponse,
+  setCorsHeaders,
+  getUserByEmail,
+  saveUserRecord,
+  appendLedgerEntry,
+  hashPassword,
+  signUserToken,
+  CloudUserProfile,
+  CloudUserWallet,
+  CloudUserRecord,
+  listAllUsers,
+} from './_db';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  // Enable CORS
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  setCorsHeaders(res);
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
@@ -15,30 +25,89 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    const { id, email, username, role, createdAt } = req.body || {};
+    const { id, email, password, username } = req.body || {};
+    const cleanEmail = String(email || '').trim().toLowerCase();
 
-    if (!email || !id) {
-      return res.status(400).json({ error: 'Missing required fields: id and email.' });
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      return res.status(400).json({ success: false, error: 'A valid email address is required.' });
     }
 
-    const newUser: RegisteredUser = {
-      id: String(id),
-      email: String(email).trim().toLowerCase(),
-      username: username ? String(username).trim() : String(email).split('@')[0],
-      role: role ? String(role) : 'trainer',
-      createdAt: createdAt ? Number(createdAt) : Date.now(),
+    if (!password || String(password).length < 6) {
+      return res.status(400).json({
+        success: false,
+        error: 'Password must be at least 6 characters.',
+      });
+    }
+
+    const existing = await getUserByEmail(cleanEmail);
+    if (existing) {
+      return res.status(409).json({
+        success: false,
+        error: 'An account with this email already exists. Please log in.',
+      });
+    }
+
+    const randomDigits = Math.floor(10000 + Math.random() * 90000);
+    const cleanUsername = String(username || '').trim() || cleanEmail.split('@')[0];
+
+    const profile: CloudUserProfile = {
+      id: id && String(id).startsWith('TRN-') ? String(id) : `TRN-${randomDigits}`,
+      email: cleanEmail,
+      username: cleanUsername,
+      avatarSeed: cleanUsername.toLowerCase().replace(/[^a-z0-9]/g, '') || 'trainer',
+      createdAt: Date.now(),
+      role: cleanEmail === 'admin@pokeymint.com' ? 'admin' : 'trainer',
+      hasClaimedFreePack: false,
     };
 
-    const updatedList = await addRegisteredUser(newUser);
+    const wallet: CloudUserWallet = {
+      coins: 0,
+      totalDepositedUsd: 0,
+      totalCoinsSpent: 0,
+      totalCoinsReclaimed: 0,
+      packsOpened: 0,
+      liquidTcgFundsUsd: 0,
+    };
+
+    const record: CloudUserRecord = {
+      profile,
+      passwordHash: hashPassword(String(password)),
+      wallet,
+      vault: [],
+      vaultCardCount: 0,
+      totalTcgFundsUsd: 0,
+      updatedAt: Date.now(),
+    };
+
+    await saveUserRecord(record);
+
+    await appendLedgerEntry({
+      userId: profile.id,
+      username: profile.username,
+      type: 'signup',
+      amountCoins: 0,
+      gateway: 'internal',
+      details: `New trainer registered: ${profile.username} (${profile.email}) — 1 Free Welcome Pack unlocked.`,
+      status: 'completed',
+    });
+
+    const allUsers = await listAllUsers();
+    const token = signUserToken(profile.id, profile.email);
 
     return res.status(200).json({
       success: true,
-      message: 'User registered and counted successfully.',
-      user: newUser,
-      totalCount: updatedList.length,
+      profile,
+      wallet,
+      vault: [],
+      token,
+      totalCount: allUsers.length,
     });
   } catch (err: any) {
     console.error('Registration handler error:', err);
-    return res.status(500).json({ error: 'Internal server error', details: err?.message });
+    return res.status(500).json({
+      success: false,
+      error: 'Internal server error during registration.',
+      details: err?.message,
+    });
   }
 }

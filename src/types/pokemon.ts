@@ -156,7 +156,7 @@ export interface AdminEconomySettings {
   maintenanceMode: boolean;
 }
 
-export type CryptoSymbol = 'BTC' | 'SOL' | 'ETH' | 'USDT' | 'SUI';
+export type CryptoSymbol = 'SOL';
 
 export interface CryptoAsset {
   symbol: CryptoSymbol;
@@ -174,10 +174,6 @@ export interface CryptoAsset {
 
 export interface CryptoGatewaySettings {
   SOL: string;
-  BTC: string;
-  ETH: string;
-  USDT: string;
-  SUI: string;
   lastTestedAt?: number;
 }
 
@@ -192,7 +188,7 @@ export interface AuditLedgerEntry {
   timestamp: number;
   userId: string;
   username: string;
-  type: 'deposit' | 'pack_rip' | 'sellback' | 'admin_grant' | 'tcg_convert';
+  type: 'deposit' | 'pack_rip' | 'sellback' | 'admin_grant' | 'tcg_convert' | 'signup';
   amountUsd?: number;
   amountCoins: number;
   gateway?: 'crypto' | 'internal';

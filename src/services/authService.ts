@@ -1,15 +1,15 @@
-import { UserProfile, UserWallet, VaultCard } from '../types/pokemon';
+import { AuditLedgerEntry, UserProfile, UserWallet, VaultCard } from '../types/pokemon';
 import { sendWelcomeEmail } from './emailService';
 
 const CURRENT_USER_KEY = 'pokemint_current_user_v2';
 const ACCOUNTS_KEY = 'pokemint_accounts_v2';
+const AUTH_TOKEN_KEY = 'pokemint_auth_token_v3';
 
 export interface StoredAccount {
   profile: UserProfile;
   passwordHash: string;
 }
 
-// Master Admin Seed Account
 const ADMIN_ACCOUNT: StoredAccount = {
   profile: {
     id: 'ADM-001',
@@ -18,9 +18,30 @@ const ADMIN_ACCOUNT: StoredAccount = {
     avatarSeed: 'admin',
     createdAt: 1704067200000,
     role: 'admin',
+    hasClaimedFreePack: true,
   },
-  passwordHash: 'admin2026',
+  passwordHash: '***',
 };
+
+export function getAuthToken(): string | null {
+  try {
+    return localStorage.getItem(AUTH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setAuthToken(token: string | null): void {
+  try {
+    if (token) {
+      localStorage.setItem(AUTH_TOKEN_KEY, token);
+    } else {
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+    }
+  } catch {
+    // ignore
+  }
+}
 
 export function getStoredAccounts(): StoredAccount[] {
   try {
@@ -34,13 +55,24 @@ export function getStoredAccounts(): StoredAccount[] {
   } catch {
     // fallback
   }
-  const defaults = [ADMIN_ACCOUNT];
+  return [ADMIN_ACCOUNT];
+}
+
+function cacheProfileInLocalAccounts(profile: UserProfile): void {
   try {
-    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(defaults));
+    const accounts = getStoredAccounts();
+    const idx = accounts.findIndex(
+      (a) => a.profile.id === profile.id || a.profile.email.toLowerCase() === profile.email.toLowerCase()
+    );
+    if (idx >= 0) {
+      accounts[idx] = { profile, passwordHash: accounts[idx].passwordHash || '***' };
+    } else {
+      accounts.push({ profile, passwordHash: '***' });
+    }
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
   } catch {
     // ignore
   }
-  return defaults;
 }
 
 export function getCurrentUser(): UserProfile | null {
@@ -58,6 +90,7 @@ export function getCurrentUser(): UserProfile | null {
 export function setCurrentUser(profile: UserProfile): void {
   try {
     localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(profile));
+    cacheProfileInLocalAccounts(profile);
   } catch {
     // ignore
   }
@@ -66,16 +99,26 @@ export function setCurrentUser(profile: UserProfile): void {
 export function clearCurrentUser(): void {
   try {
     localStorage.removeItem(CURRENT_USER_KEY);
+    localStorage.removeItem(AUTH_TOKEN_KEY);
   } catch {
     // ignore
   }
 }
 
-export function registerUser(
+/**
+ * Cloud-backed Trainer Registration (POST /api/register)
+ */
+export async function registerUser(
   email: string,
   password: string,
   username: string
-): { success: boolean; error?: string; profile?: UserProfile } {
+): Promise<{
+  success: boolean;
+  error?: string;
+  profile?: UserProfile;
+  wallet?: UserWallet;
+  vault?: VaultCard[];
+}> {
   const cleanEmail = email.trim().toLowerCase();
   if (!cleanEmail || !cleanEmail.includes('@')) {
     return { success: false, error: 'A valid email address is required.' };
@@ -84,34 +127,27 @@ export function registerUser(
     return { success: false, error: 'Password must be at least 6 characters.' };
   }
 
-  const accounts = getStoredAccounts();
-  const existing = accounts.find((a) => a.profile.email.toLowerCase() === cleanEmail);
-  if (existing) {
-    return { success: false, error: 'An account with this email already exists. Please log in.' };
-  }
-
-  const randomDigits = Math.floor(10000 + Math.random() * 90000);
-  const newProfile: UserProfile = {
-    id: `TRN-${randomDigits}`,
-    email: cleanEmail,
-    username: username.trim() || cleanEmail.split('@')[0],
-    avatarSeed: username.toLowerCase().replace(/[^a-z0-9]/g, '') || 'trainer',
-    createdAt: Date.now(),
-    role: cleanEmail.includes('admin') ? 'admin' : 'trainer',
-    hasClaimedFreePack: false, // All new signups receive 1 free welcome pack
-  };
-
-  accounts.push({
-    profile: newProfile,
-    passwordHash: password,
-  });
-
   try {
-    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
-    setCurrentUser(newProfile);
+    const res = await fetch('/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: cleanEmail,
+        password,
+        username: username.trim() || cleanEmail.split('@')[0],
+      }),
+    });
 
-    // Initialize clean, live-mode wallet with 0 coins
-    const initialWallet: UserWallet = {
+    const data = await res.json();
+    if (!res.ok || !data.success || !data.profile) {
+      return {
+        success: false,
+        error: data?.error || 'Could not create trainer account.',
+      };
+    }
+
+    const newProfile: UserProfile = data.profile;
+    const initialWallet: UserWallet = data.wallet || {
       coins: 0,
       totalDepositedUsd: 0,
       totalCoinsSpent: 0,
@@ -119,53 +155,135 @@ export function registerUser(
       packsOpened: 0,
       liquidTcgFundsUsd: 0,
     };
-    saveUserWallet(newProfile.id, initialWallet);
-    saveUserVault(newProfile.id, []);
-    // Dispatch automated welcome email from noreply@pokeymint.com
-    sendWelcomeEmail(cleanEmail, newProfile.username);
+    const initialVault: VaultCard[] = Array.isArray(data.vault) ? data.vault : [];
 
-    // Notify UI and Admin Dashboard of new user registration
+    if (data.token) {
+      setAuthToken(data.token);
+    }
+    setCurrentUser(newProfile);
+    saveUserWallet(newProfile.id, initialWallet);
+    saveUserVault(newProfile.id, initialVault);
+    sendWelcomeEmail(cleanEmail, newProfile.username);
     window.dispatchEvent(new CustomEvent('pokemint_user_updated', { detail: newProfile }));
 
-    // Asynchronously sync registration to central cloud API (for global user counting across devices)
-    fetch('/api/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        id: newProfile.id,
-        email: cleanEmail,
-        username: newProfile.username,
-        role: newProfile.role,
-        createdAt: newProfile.createdAt,
-      }),
-    }).catch((err) => {
-      // Offline fallback: account is securely saved locally
-      console.log('Central sync queued locally:', err);
-    });
-  } catch {
-    // ignore
+    return {
+      success: true,
+      profile: newProfile,
+      wallet: initialWallet,
+      vault: initialVault,
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      error: 'Unable to connect to registration server. Please check your connection and try again.',
+    };
   }
-
-  return { success: true, profile: newProfile };
 }
 
-export function loginUser(
+/**
+ * Cloud-backed Trainer Login (POST /api/login)
+ */
+export async function loginUser(
   email: string,
   password: string
-): { success: boolean; error?: string; profile?: UserProfile } {
-  const accounts = getStoredAccounts();
+): Promise<{
+  success: boolean;
+  error?: string;
+  profile?: UserProfile;
+  wallet?: UserWallet;
+  vault?: VaultCard[];
+}> {
   const cleanEmail = email.trim().toLowerCase();
-  const found = accounts.find((a) => a.profile.email.toLowerCase() === cleanEmail);
-  if (!found) {
-    return { success: false, error: 'No account found with this email. Please sign up.' };
+  if (!cleanEmail || !password) {
+    return { success: false, error: 'Email and password are required.' };
   }
 
-  if (found.passwordHash !== password) {
-    return { success: false, error: 'Incorrect password. Please try again.' };
-  }
+  try {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: cleanEmail, password }),
+    });
 
-  setCurrentUser(found.profile);
-  return { success: true, profile: found.profile };
+    const data = await res.json();
+    if (!res.ok || !data.success || !data.profile) {
+      return {
+        success: false,
+        error: data?.error || 'Invalid email or password.',
+      };
+    }
+
+    const profile: UserProfile = data.profile;
+    const wallet: UserWallet = data.wallet || loadUserWallet(profile.id);
+    const vault: VaultCard[] = Array.isArray(data.vault) ? data.vault : loadUserVault(profile.id, []);
+
+    if (data.token) {
+      setAuthToken(data.token);
+    }
+    setCurrentUser(profile);
+    saveUserWallet(profile.id, wallet);
+    saveUserVault(profile.id, vault);
+    window.dispatchEvent(new CustomEvent('pokemint_user_updated', { detail: profile }));
+
+    return {
+      success: true,
+      profile,
+      wallet,
+      vault,
+    };
+  } catch {
+    return {
+      success: false,
+      error: 'Unable to reach authentication server. Please try again.',
+    };
+  }
+}
+
+/**
+ * Sync active user profile, gameplay wallet updates, vault cards, and non-deposit ledger events with Cloud DB
+ */
+export async function syncUserSessionToCloud(
+  profile: UserProfile,
+  wallet?: UserWallet,
+  vault?: VaultCard[],
+  ledgerEntry?: Pick<AuditLedgerEntry, 'type' | 'amountCoins' | 'amountUsd' | 'details'>
+): Promise<{ profile?: UserProfile; wallet?: UserWallet; vault?: VaultCard[] } | null> {
+  try {
+    const token = getAuthToken();
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+
+    const res = await fetch('/api/sync', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        profile,
+        wallet,
+        vault,
+        ledgerEntry,
+      }),
+    });
+
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data?.token) {
+      setAuthToken(data.token);
+    }
+    if (data?.profile) {
+      setCurrentUser(data.profile);
+    }
+    if (data?.wallet && profile.id) {
+      saveUserWallet(profile.id, data.wallet);
+    }
+    if (Array.isArray(data?.vault) && profile.id) {
+      saveUserVault(profile.id, data.vault);
+    }
+    return data;
+  } catch {
+    return null;
+  }
 }
 
 export function markFreePackClaimed(userId: string): void {
@@ -206,7 +324,6 @@ export function resetUserFreePack(userId: string): void {
   }
 }
 
-// User-specific Wallet & Vault persistence
 export function getUserWalletStorageKey(userId: string): string {
   return `pokemint_wallet_${userId}`;
 }
@@ -222,7 +339,6 @@ export function loadUserWallet(userId: string): UserWallet {
   } catch {
     // ignore
   }
-  // Live mode: initial wallet starts at 0 coins (requires deposit or daily reward)
   return {
     coins: 0,
     totalDepositedUsd: 0,
@@ -263,37 +379,30 @@ export function saveUserVault(userId: string, vault: VaultCard[]): void {
 }
 
 /**
- * Fetch registered users from central backend API and merge into local cache
+ * Fetch registered users & wallet summaries from central backend API
  */
 export async function syncCentralUsers(): Promise<StoredAccount[]> {
   try {
     const res = await fetch('/api/users');
     if (!res.ok) return getStoredAccounts();
     const data = await res.json();
-    if (data && Array.isArray(data.users)) {
-      const localAccounts = getStoredAccounts();
-      const existingIds = new Set(localAccounts.map((a) => a.profile.id));
-      let updated = false;
 
-      data.users.forEach((remoteUser: UserProfile) => {
-        if (!existingIds.has(remoteUser.id)) {
-          localAccounts.push({
-            profile: remoteUser,
-            passwordHash: '***',
-          });
-          existingIds.add(remoteUser.id);
-          updated = true;
+    if (data && Array.isArray(data.summaries)) {
+      const accounts: StoredAccount[] = data.summaries.map((s: any) => {
+        if (s.profile?.id && s.wallet) {
+          saveUserWallet(s.profile.id, s.wallet);
         }
+        return {
+          profile: s.profile,
+          passwordHash: '***',
+        };
       });
-
-      if (updated) {
-        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(localAccounts));
-        window.dispatchEvent(new CustomEvent('pokemint_user_updated'));
-      }
-      return localAccounts;
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+      window.dispatchEvent(new CustomEvent('pokemint_user_updated'));
+      return accounts;
     }
-  } catch (err) {
-    // offline / local fallback
+  } catch {
+    // offline fallback
   }
   return getStoredAccounts();
 }

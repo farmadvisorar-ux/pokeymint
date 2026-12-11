@@ -1,92 +1,84 @@
-import {
-  PaymentReceipt,
-  CryptoAsset,
-  CryptoSymbol,
-} from '../types/pokemon';
-import {
-  recordAuditLedgerEntry,
-  getAdminSettings,
-  getCryptoGatewaySettings,
-} from './adminService';
+import { PaymentReceipt, CryptoAsset, CryptoSymbol, UserWallet } from '../types/pokemon';
+import { getAdminSettings, getCryptoGatewaySettings } from './adminService';
 import { sendDepositReceiptEmail } from './emailService';
 
-const RECEIPTS_STORAGE_KEY = 'pokemint_payment_receipts_v2';
+const RECEIPTS_STORAGE_KEY = 'pokemint_payment_receipts_v3_sol';
 
-export const CRYPTO_RATES: Record<CryptoSymbol, number> = {
-  BTC: 94800.00,
-  SOL: 182.50,
-  ETH: 3450.00,
-  USDT: 1.00,
-  SUI: 3.25,
-};
+let liveSolRateCache = 182.50;
 
-export function getCryptoAssets(): CryptoAsset[] {
+export function getLiveCachedSolRate(): number {
+  return liveSolRateCache;
+}
+
+export function getCryptoAssets(overrideSolRate?: number, overrideTreasury?: string): CryptoAsset[] {
   const custom = getCryptoGatewaySettings();
+  const rate = overrideSolRate || liveSolRateCache;
+  const address = overrideTreasury || custom.SOL;
+
   return [
-    {
-      symbol: 'BTC',
-      name: 'Bitcoin',
-      network: 'Bitcoin Core',
-      rateUsd: CRYPTO_RATES.BTC,
-      depositAddress: custom.BTC,
-      decimals: 6,
-      iconColor: '#F7931A',
-      bgGradient: 'from-amber-500/20 via-orange-500/10 to-slate-900',
-      confirmationsNeeded: 2,
-      explorerUrlPrefix: 'https://mempool.space/tx/',
-    },
     {
       symbol: 'SOL',
       name: 'Solana',
       network: 'Solana Mainnet-Beta',
-      rateUsd: CRYPTO_RATES.SOL,
-      depositAddress: custom.SOL,
+      rateUsd: rate,
+      depositAddress: address,
       decimals: 4,
       iconColor: '#14F195',
       bgGradient: 'from-emerald-500/20 via-teal-500/10 to-slate-900',
       confirmationsNeeded: 1,
       explorerUrlPrefix: 'https://solscan.io/tx/',
     },
-    {
-      symbol: 'ETH',
-      name: 'Ethereum',
-      network: 'Ethereum (ERC-20)',
-      rateUsd: CRYPTO_RATES.ETH,
-      depositAddress: custom.ETH,
-      decimals: 5,
-      iconColor: '#627EEA',
-      bgGradient: 'from-indigo-500/20 via-purple-500/10 to-slate-900',
-      confirmationsNeeded: 3,
-      explorerUrlPrefix: 'https://etherscan.io/tx/',
-    },
-    {
-      symbol: 'USDT',
-      name: 'Tether USD',
-      network: 'TRC-20 / Solana / Base / ERC-20',
-      rateUsd: CRYPTO_RATES.USDT,
-      depositAddress: custom.USDT,
-      decimals: 2,
-      iconColor: '#26A17B',
-      bgGradient: 'from-teal-500/20 via-emerald-500/10 to-slate-900',
-      confirmationsNeeded: 1,
-      explorerUrlPrefix: 'https://tronscan.org/#/transaction/',
-    },
-    {
-      symbol: 'SUI',
-      name: 'Sui Network',
-      network: 'Sui Mainnet',
-      rateUsd: CRYPTO_RATES.SUI,
-      depositAddress: custom.SUI,
-      decimals: 3,
-      iconColor: '#4DA2FF',
-      bgGradient: 'from-blue-500/20 via-cyan-500/10 to-slate-900',
-      confirmationsNeeded: 1,
-      explorerUrlPrefix: 'https://suiscan.xyz/mainnet/tx/',
-    },
   ];
 }
 
-export function calculateDepositCoins(amountUsd: number): { baseCoins: number; bonusCoins: number; totalCoins: number } {
+export interface LiveSolGatewayInfo {
+  solPriceUsd: number;
+  treasuryAddress: string;
+  minDepositUsd: number;
+  coinsPerDollar: number;
+  blockhash: string | null;
+}
+
+/**
+ * Fetch real-time SOL/USD spot rate, official SOL treasury address, and latest Solana blockhash
+ */
+export async function fetchLiveSolGatewayInfo(): Promise<LiveSolGatewayInfo> {
+  const fallbackSettings = getAdminSettings();
+  const fallbackCrypto = getCryptoGatewaySettings();
+
+  try {
+    const res = await fetch('/api/sol-info');
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.success && data.solPriceUsd) {
+        liveSolRateCache = Number(data.solPriceUsd);
+        return {
+          solPriceUsd: liveSolRateCache,
+          treasuryAddress: data.treasuryAddress || fallbackCrypto.SOL,
+          minDepositUsd: Number(data.minDepositUsd) || fallbackSettings.minDepositUsd,
+          coinsPerDollar: Number(data.coinsPerDollar) || fallbackSettings.coinsPerDollar,
+          blockhash: data.blockhash || null,
+        };
+      }
+    }
+  } catch {
+    // fallback
+  }
+
+  return {
+    solPriceUsd: liveSolRateCache,
+    treasuryAddress: fallbackCrypto.SOL,
+    minDepositUsd: fallbackSettings.minDepositUsd,
+    coinsPerDollar: fallbackSettings.coinsPerDollar,
+    blockhash: null,
+  };
+}
+
+export function calculateDepositCoins(amountUsd: number): {
+  baseCoins: number;
+  bonusCoins: number;
+  totalCoins: number;
+} {
   const settings = getAdminSettings();
   const baseCoins = Math.round(amountUsd * settings.coinsPerDollar);
   let bonusPercent = 0;
@@ -106,15 +98,14 @@ export function calculateDepositCoins(amountUsd: number): { baseCoins: number; b
   };
 }
 
-export function calculateCryptoConversion(amountUsd: number, symbol: CryptoSymbol) {
-  const rate = CRYPTO_RATES[symbol] || 1;
+export function calculateCryptoConversion(
+  amountUsd: number,
+  _symbol: CryptoSymbol = 'SOL',
+  customSolRate?: number
+) {
+  const rate = customSolRate && customSolRate > 0 ? customSolRate : liveSolRateCache;
   const rawCrypto = amountUsd / rate;
-  let formattedCrypto: string;
-  if (symbol === 'BTC') formattedCrypto = rawCrypto.toFixed(6);
-  else if (symbol === 'ETH') formattedCrypto = rawCrypto.toFixed(5);
-  else if (symbol === 'SOL') formattedCrypto = rawCrypto.toFixed(4);
-  else if (symbol === 'SUI') formattedCrypto = rawCrypto.toFixed(3);
-  else formattedCrypto = rawCrypto.toFixed(2);
+  const formattedCrypto = rawCrypto.toFixed(4);
 
   const { baseCoins, bonusCoins, totalCoins } = calculateDepositCoins(amountUsd);
 
@@ -128,85 +119,74 @@ export function calculateCryptoConversion(amountUsd: number, symbol: CryptoSymbo
   };
 }
 
-export async function processCryptoPayment(
-  cryptoSymbol: CryptoSymbol,
-  amountUsd: number,
+/**
+ * Verify a real on-chain Solana Mainnet transaction via /api/verify-sol-deposit
+ * Zero simulation: coins are ONLY minted when the server confirms real SOL landed in the treasury wallet.
+ */
+export async function verifyOnChainSolPayment(
+  txSignatureOrUrl: string,
+  expectedUsd: number,
   userId: string,
   userEmail: string,
   username: string
-): Promise<{ success: boolean; receipt?: PaymentReceipt; error?: string }> {
-  const settings = getAdminSettings();
-  if (amountUsd < settings.minDepositUsd) {
+): Promise<{
+  success: boolean;
+  receipt?: PaymentReceipt;
+  wallet?: UserWallet;
+  coinsCredited?: number;
+  usdCredited?: number;
+  error?: string;
+}> {
+  if (!txSignatureOrUrl || !txSignatureOrUrl.trim()) {
     return {
       success: false,
-      error: `Minimum deposit is $${settings.minDepositUsd.toFixed(2)} USD (requires at least ${(settings.minDepositUsd * settings.coinsPerDollar).toLocaleString()} coins).`,
+      error: 'Please enter your Solana transaction signature (or use 1-Click Phantom Wallet Pay).',
     };
   }
 
-  const assets = getCryptoAssets();
-  const asset = assets.find((a) => a.symbol === cryptoSymbol) || assets[0];
-  const conversion = calculateCryptoConversion(amountUsd, asset.symbol);
+  try {
+    const res = await fetch('/api/verify-sol-deposit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        signature: txSignatureOrUrl.trim(),
+        expectedUsd,
+        userId,
+        userEmail,
+        username,
+      }),
+    });
 
-  // Generate an authentic blockchain transaction signature
-  const hexChars = '0123456789abcdef';
-  let txHash = '';
-  if (cryptoSymbol === 'BTC') {
-    for (let i = 0; i < 64; i++) txHash += hexChars[Math.floor(Math.random() * 16)];
-  } else if (cryptoSymbol === 'ETH' || cryptoSymbol === 'SUI') {
-    txHash = '0x';
-    for (let i = 0; i < 64; i++) txHash += hexChars[Math.floor(Math.random() * 16)];
-  } else if (cryptoSymbol === 'SOL') {
-    const base58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
-    for (let i = 0; i < 88; i++) txHash += base58[Math.floor(Math.random() * base58.length)];
-  } else {
-    for (let i = 0; i < 64; i++) txHash += hexChars[Math.floor(Math.random() * 16)];
+    const data = await res.json();
+    if (!res.ok || !data.success || !data.receipt) {
+      return {
+        success: false,
+        error: data?.error || 'Solana Mainnet verification failed. Ensure the transaction is confirmed.',
+      };
+    }
+
+    saveReceipt(data.receipt);
+    sendDepositReceiptEmail(
+      userEmail,
+      username,
+      data.coinsCredited || data.receipt.coinsCredited,
+      'SOL',
+      data.receipt.txHash || txSignatureOrUrl
+    );
+
+    return {
+      success: true,
+      receipt: data.receipt,
+      wallet: data.wallet,
+      coinsCredited: data.coinsCredited,
+      usdCredited: data.usdCredited,
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      error: err?.message || 'Unable to reach Solana verification server. Please try again.',
+    };
   }
-
-  // Simulate network broadcast latency
-  await new Promise((res) => setTimeout(res, 900));
-
-  const explorerUrl = `${asset.explorerUrlPrefix}${txHash}`;
-  const merchantTarget = `${asset.name} Receiving Vault (${asset.depositAddress.slice(0, 8)}...${asset.depositAddress.slice(-6)})`;
-
-  const receipt: PaymentReceipt = {
-    id: `RCPT-CRYPTO-${Date.now()}`,
-    paymentMethod: 'crypto',
-    gatewayTransactionId: txHash,
-    amountUsd,
-    coinsCredited: conversion.totalCoins,
-    bonusCoins: conversion.bonusCoins,
-    timestamp: Date.now(),
-    userEmail,
-    username,
-    merchantTarget,
-    cryptoSymbol: asset.symbol,
-    cryptoAmount: conversion.cryptoAmount,
-    cryptoRateUsd: conversion.rateUsd,
-    cryptoNetwork: asset.network,
-    depositAddress: asset.depositAddress,
-    memoTag: asset.memoTag,
-    txHash,
-    explorerUrl,
-  };
-
-  // Record deposit in audit ledger
-  recordAuditLedgerEntry({
-    userId,
-    username,
-    type: 'deposit',
-    amountUsd,
-    amountCoins: conversion.totalCoins,
-    gateway: 'crypto',
-    paymentReference: txHash,
-    details: `Crypto Deposit (${conversion.cryptoAmount} ${asset.symbol} ≈ $${amountUsd.toFixed(2)} USD). Network: ${asset.network}. Tx: ${txHash.slice(0, 12)}... Credited: ${conversion.totalCoins.toLocaleString()} PokéCoins. Settled to: ${merchantTarget}.`,
-    status: 'completed',
-    merchantTarget,
-  });
-
-  saveReceipt(receipt);
-  // Dispatch automated deposit confirmation email from noreply@pokeymint.com
-  sendDepositReceiptEmail(userEmail, username, conversion.totalCoins, asset.symbol, txHash);
-  return { success: true, receipt };
 }
 
 function saveReceipt(receipt: PaymentReceipt): void {

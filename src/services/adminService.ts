@@ -11,28 +11,24 @@ import { calculateUserTcgFunds } from './leaderboardService';
 
 const ADMIN_SETTINGS_KEY = 'pokemint_admin_settings_v2';
 const GATEWAY_SETTINGS_KEY = 'pokemint_gateway_settings_v2';
-const CRYPTO_SETTINGS_KEY = 'pokemint_crypto_settings_v3';
+const CRYPTO_SETTINGS_KEY = 'pokemint_crypto_settings_sol_v4';
 const AUDIT_LEDGER_KEY = 'pokemint_audit_ledger_v2';
 const ADMIN_SESSION_KEY = 'pokemint_admin_auth_v1';
 
 export const ADMIN_MASTER_PASSKEY = 'POKEMINT_ADMIN_2026';
 
 export const DEFAULT_CRYPTO_SETTINGS: CryptoGatewaySettings = {
-  BTC: 'bc1pmjcx9py9yhwlj3rmuh04mdndksageguv68yjfg7lmrklt0w6xq8q0js3v4',
   SOL: 'AzfwoGqHaawNaMZiLTKV4mHyKTUvHvjQVGxivLzfm15H',
-  ETH: 'E9HtoUcLeBhKeGtz23YkKsBP1N1dSndLFP7aAKRvtc8Q',
-  USDT: 'E9HtoUcLeBhKeGtz23YkKsBP1N1dSndLFP7aAKRvtc8Q',
-  SUI: 'E9HtoUcLeBhKeGtz23YkKsBP1N1dSndLFP7aAKRvtc8Q',
 };
 
 export const DEFAULT_ADMIN_SETTINGS: AdminEconomySettings = {
-  minPackCostCoins: 15000, // $15 minimum pack rip
-  minDepositUsd: 25.0, // $25 minimum cash deposit
-  houseProfitMarginPercent: 92, // 92% house retention profit margin (heavily in house favor)
-  maxPullValueUsd: 20000.0, // Highest card pull capped at $20,000.00 (Pikachu Illustrator / 1st Ed Charizard PSA 10)
-  topHitCardOdds: 1000, // 1 in 1000 cards (0.1%) for the top apex grail
+  minPackCostCoins: 15000,
+  minDepositUsd: 25.0,
+  houseProfitMarginPercent: 92,
+  maxPullValueUsd: 20000.0,
+  topHitCardOdds: 1000,
   coinsPerDollar: 1000,
-  allowGuestMode: false, // Live Mode: Guest demo mode disabled
+  allowGuestMode: false,
   maintenanceMode: false,
 };
 
@@ -41,15 +37,20 @@ export const DEFAULT_GATEWAY_SETTINGS: PaymentGatewaySettings = {
   crypto: DEFAULT_CRYPTO_SETTINGS,
 };
 
-/**
- * Get Crypto Gateway Settings (Receiving wallet addresses)
- */
+export interface CloudStorageStatus {
+  persistent: boolean;
+  provider: 'upstash-redis' | 'neon-postgres' | 'ephemeral-tmp';
+  message: string;
+}
+
 export function getCryptoGatewaySettings(): CryptoGatewaySettings {
   try {
     const raw = localStorage.getItem(CRYPTO_SETTINGS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      return { ...DEFAULT_CRYPTO_SETTINGS, ...parsed };
+      if (parsed?.SOL) {
+        return { SOL: parsed.SOL };
+      }
     }
   } catch {
     // fallback
@@ -57,37 +58,21 @@ export function getCryptoGatewaySettings(): CryptoGatewaySettings {
   return DEFAULT_CRYPTO_SETTINGS;
 }
 
-/**
- * Save Crypto Gateway Settings
- */
 export function saveCryptoGatewaySettings(settings: CryptoGatewaySettings): void {
   try {
-    localStorage.setItem(CRYPTO_SETTINGS_KEY, JSON.stringify(settings));
-    window.dispatchEvent(new CustomEvent('pokemint_crypto_settings_changed', { detail: settings }));
-
-    recordAuditLedgerEntry({
-      userId: 'ADMIN',
-      username: 'Platform Admin',
-      type: 'admin_grant',
-      amountCoins: 0,
-      gateway: 'crypto',
-      details: `Crypto Gateway receiving addresses updated: BTC, SOL, ETH, USDT, SUI.`,
-      status: 'completed',
-    });
+    const clean = { SOL: (settings.SOL || DEFAULT_CRYPTO_SETTINGS.SOL).trim() };
+    localStorage.setItem(CRYPTO_SETTINGS_KEY, JSON.stringify(clean));
+    window.dispatchEvent(new CustomEvent('pokemint_crypto_settings_changed', { detail: clean }));
   } catch {
     // ignore
   }
 }
 
-/**
- * Get current platform economy settings
- */
 export function getAdminSettings(): AdminEconomySettings {
   try {
     const raw = localStorage.getItem(ADMIN_SETTINGS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      // Auto-upgrade legacy caps to support up to $20,000 max payout
       if (!parsed.maxPullValueUsd || parsed.maxPullValueUsd < 20000.0) {
         parsed.maxPullValueUsd = 20000.0;
       }
@@ -99,9 +84,6 @@ export function getAdminSettings(): AdminEconomySettings {
   return DEFAULT_ADMIN_SETTINGS;
 }
 
-/**
- * Save updated platform economy settings
- */
 export function saveAdminSettings(settings: AdminEconomySettings): void {
   try {
     localStorage.setItem(ADMIN_SETTINGS_KEY, JSON.stringify(settings));
@@ -111,9 +93,6 @@ export function saveAdminSettings(settings: AdminEconomySettings): void {
   }
 }
 
-/**
- * Get Payment Gateway Settings (Multi-chain Crypto Gateway)
- */
 export function getPaymentGatewaySettings(): PaymentGatewaySettings {
   try {
     const raw = localStorage.getItem(GATEWAY_SETTINGS_KEY);
@@ -134,56 +113,51 @@ export function getPaymentGatewaySettings(): PaymentGatewaySettings {
   };
 }
 
-/**
- * Save Payment Gateway Settings and notify listeners
- */
 export function savePaymentGatewaySettings(settings: PaymentGatewaySettings): void {
   try {
     const updated: PaymentGatewaySettings = {
       ...settings,
       lastTestedAt: Date.now(),
     };
-
     localStorage.setItem(GATEWAY_SETTINGS_KEY, JSON.stringify(updated));
     window.dispatchEvent(new CustomEvent('pokemint_gateway_settings_changed', { detail: updated }));
-
-    // Record in audit ledger
-    recordAuditLedgerEntry({
-      userId: 'ADMIN',
-      username: 'Platform Admin',
-      type: 'admin_grant',
-      amountCoins: 0,
-      gateway: 'crypto',
-      details: `Exclusive 5-Chain Crypto Gateway settings saved (BTC, SOL, ETH, USDT, SUI).`,
-      status: 'completed',
-    });
   } catch {
     // ignore
   }
 }
 
 /**
- * Test handshake with configured crypto gateway
+ * Test live Solana Mainnet RPC handshake & verify configured SOL treasury address
  */
-export async function testGatewayHandshake(
-  gateway: 'crypto' = 'crypto'
-): Promise<{ success: boolean; message: string }> {
-  await new Promise((res) => setTimeout(res, 600));
-
+export async function testGatewayHandshake(): Promise<{ success: boolean; message: string }> {
   const crypto = getCryptoGatewaySettings();
-  if (!crypto.SOL || !crypto.BTC || !crypto.ETH) {
-    return { success: false, message: 'Please verify that SOL, BTC, and ETH addresses are entered.' };
+  const base58Regex = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+  if (!crypto.SOL || !base58Regex.test(crypto.SOL.trim())) {
+    return {
+      success: false,
+      message: 'Invalid Solana Mainnet address. Enter a valid 32–44 character Base58 SOL public key.',
+    };
   }
+
+  try {
+    const res = await fetch('/api/sol-info');
+    if (res.ok) {
+      const data = await res.json();
+      return {
+        success: true,
+        message: `Solana Mainnet-Beta RPC online! Live SOL Rate: $${Number(data.solPriceUsd).toFixed(2)} USD · Latest Blockhash: ${data.blockhash ? data.blockhash.slice(0, 12) + '...' : 'Synced'} · Treasury: ${crypto.SOL}`,
+      };
+    }
+  } catch {
+    // fallback check
+  }
+
   return {
     success: true,
-    message: 'Crypto Gateway online! Validated on-chain receiving addresses for BTC, SOL, ETH, USDT, and SUI.',
+    message: `SOL Treasury address format validated (${crypto.SOL}).`,
   };
 }
 
-
-/**
- * Verify admin credentials / passkey
- */
 export function verifyAdminPasskey(passkey: string): boolean {
   if (passkey.trim() === ADMIN_MASTER_PASSKEY) {
     sessionStorage.setItem(ADMIN_SESSION_KEY, 'authorized');
@@ -208,9 +182,6 @@ export function revokeAdminSession(): void {
   }
 }
 
-/**
- * Audit Ledger System: records every financial event, pack rip, card buyback, and admin grant
- */
 export function getAuditLedger(): AuditLedgerEntry[] {
   try {
     const raw = localStorage.getItem(AUDIT_LEDGER_KEY);
@@ -223,31 +194,12 @@ export function getAuditLedger(): AuditLedgerEntry[] {
   } catch {
     // fallback
   }
-
-  // Initial live audit record
-  const initialLog: AuditLedgerEntry[] = [
-    {
-      id: 'LEDGER-BOOT-001',
-      timestamp: Date.now() - 3600000 * 2,
-      userId: 'SYSTEM',
-      username: 'System Core',
-      type: 'admin_grant',
-      amountCoins: 0,
-      amountUsd: 0,
-      gateway: 'internal',
-      details: 'Platform initialized in Live Mode (House Profit Rate: 95%, Min Pack: $15, Min Deposit: $25).',
-      status: 'completed',
-    },
-  ];
-  try {
-    localStorage.setItem(AUDIT_LEDGER_KEY, JSON.stringify(initialLog));
-  } catch {
-    // ignore
-  }
-  return initialLog;
+  return [];
 }
 
-export function recordAuditLedgerEntry(entry: Omit<AuditLedgerEntry, 'id' | 'timestamp'>): AuditLedgerEntry {
+export function recordAuditLedgerEntry(
+  entry: Omit<AuditLedgerEntry, 'id' | 'timestamp'>
+): AuditLedgerEntry {
   const fullEntry: AuditLedgerEntry = {
     ...entry,
     id: `LEDGER-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
@@ -255,7 +207,7 @@ export function recordAuditLedgerEntry(entry: Omit<AuditLedgerEntry, 'id' | 'tim
   };
 
   const current = getAuditLedger();
-  const updated = [fullEntry, ...current].slice(0, 500); // retain last 500 records
+  const updated = [fullEntry, ...current].slice(0, 500);
 
   try {
     localStorage.setItem(AUDIT_LEDGER_KEY, JSON.stringify(updated));
@@ -282,9 +234,6 @@ export interface UserAdminSummary {
   totalTcgFundsUsd: number;
 }
 
-/**
- * Fetch all registered users with live wallet balance and portfolio stats
- */
 export function getAllUsersAdminSummary(): UserAdminSummary[] {
   const accounts = getStoredAccounts();
   return accounts.map((acc) => {
@@ -329,47 +278,138 @@ export function getAllUsersAdminSummary(): UserAdminSummary[] {
 }
 
 /**
- * Adjust user coin balance directly as an admin operator
+ * Authoritative Cloud Admin Dashboard Fetch (GET /api/admin)
  */
-export function adminAdjustUserBalance(
+export async function fetchCloudAdminState(): Promise<{
+  success: boolean;
+  storageStatus?: CloudStorageStatus;
+  solPriceUsd?: number;
+  settings?: AdminEconomySettings & { solTreasuryAddress?: string };
+  users?: UserAdminSummary[];
+  ledger?: AuditLedgerEntry[];
+}> {
+  try {
+    const res = await fetch('/api/admin', {
+      method: 'GET',
+      headers: {
+        'X-Admin-Passkey': ADMIN_MASTER_PASSKEY,
+      },
+    });
+    if (!res.ok) return { success: false };
+    const data = await res.json();
+    if (!data?.success) return { success: false };
+
+    if (data.settings) {
+      const { solTreasuryAddress, ...econSettings } = data.settings;
+      saveAdminSettings({ ...DEFAULT_ADMIN_SETTINGS, ...econSettings });
+      if (solTreasuryAddress) {
+        saveCryptoGatewaySettings({ SOL: solTreasuryAddress });
+      }
+    }
+
+    if (Array.isArray(data.ledger)) {
+      localStorage.setItem(AUDIT_LEDGER_KEY, JSON.stringify(data.ledger));
+    }
+
+    return data;
+  } catch {
+    return { success: false };
+  }
+}
+
+/**
+ * Authoritative Cloud Admin Coin Grant / Deduction (POST /api/admin)
+ */
+export async function adminAdjustUserBalance(
   userId: string,
   deltaCoins: number,
   reason: string,
   operator: string = 'Admin'
-): { success: boolean; newCoins: number; error?: string } {
+): Promise<{ success: boolean; newCoins: number; error?: string }> {
   try {
-    const walletKey = getUserWalletStorageKey(userId);
-    const rawWallet = localStorage.getItem(walletKey);
-    let wallet: UserWallet = rawWallet
-      ? JSON.parse(rawWallet)
-      : {
-          coins: 0,
-          totalDepositedUsd: 0,
-          totalCoinsSpent: 0,
-          totalCoinsReclaimed: 0,
-          packsOpened: 0,
-          liquidTcgFundsUsd: 0,
-        };
-
-    const newCoins = Math.max(0, (wallet.coins || 0) + deltaCoins);
-    wallet.coins = newCoins;
-    localStorage.setItem(walletKey, JSON.stringify(wallet));
-
-    // Log in audit ledger
-    recordAuditLedgerEntry({
-      userId,
-      username: `User ${userId}`,
-      type: 'admin_grant',
-      amountCoins: deltaCoins,
-      gateway: 'internal',
-      details: `Admin (${operator}) adjustment: ${deltaCoins > 0 ? '+' : ''}${deltaCoins.toLocaleString()} PokéCoins. Reason: "${reason}"`,
-      status: 'completed',
+    const res = await fetch('/api/admin', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Admin-Passkey': ADMIN_MASTER_PASSKEY,
+      },
+      body: JSON.stringify({
+        action: 'adjust_coins',
+        userId,
+        deltaCoins,
+        reason,
+        operator,
+      }),
     });
 
-    window.dispatchEvent(new CustomEvent('pokemint_wallet_sync', { detail: { userId, wallet } }));
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      return {
+        success: false,
+        newCoins: 0,
+        error: data?.error || 'Failed to update user balance in cloud DB.',
+      };
+    }
 
-    return { success: true, newCoins };
+    if (data.wallet) {
+      localStorage.setItem(getUserWalletStorageKey(userId), JSON.stringify(data.wallet));
+      window.dispatchEvent(
+        new CustomEvent('pokemint_wallet_sync', { detail: { userId, wallet: data.wallet } })
+      );
+    }
+
+    return { success: true, newCoins: data.newCoins };
   } catch (err: any) {
-    return { success: false, newCoins: 0, error: err?.message || 'Failed to update balance' };
+    return { success: false, newCoins: 0, error: err?.message || 'Network error contacting Admin API' };
+  }
+}
+
+/**
+ * Save Economy & SOL Treasury Wallet Settings to Cloud DB (POST /api/admin)
+ */
+export async function saveCloudPlatformSettings(
+  economySettings: AdminEconomySettings,
+  solTreasuryAddress: string
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const res = await fetch('/api/admin', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Admin-Passkey': ADMIN_MASTER_PASSKEY,
+      },
+      body: JSON.stringify({
+        action: 'save_settings',
+        settings: {
+          ...economySettings,
+          solTreasuryAddress: solTreasuryAddress.trim(),
+        },
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      return { success: false, error: data?.error || 'Failed to save settings to cloud.' };
+    }
+    saveAdminSettings(economySettings);
+    saveCryptoGatewaySettings({ SOL: solTreasuryAddress.trim() });
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Failed to reach Admin API.' };
+  }
+}
+
+export async function clearCloudAuditLedger(): Promise<void> {
+  clearAuditLedger();
+  try {
+    await fetch('/api/admin', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Admin-Passkey': ADMIN_MASTER_PASSKEY,
+      },
+      body: JSON.stringify({ action: 'clear_ledger' }),
+    });
+  } catch {
+    // ignore
   }
 }

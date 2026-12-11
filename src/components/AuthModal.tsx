@@ -1,14 +1,30 @@
 import React, { useState } from 'react';
-import { UserProfile } from '../types/pokemon';
-import { loginUser, registerUser, getStoredAccounts } from '../services/authService';
+import { UserProfile, UserWallet, VaultCard } from '../types/pokemon';
+import { loginUser, registerUser } from '../services/authService';
 import { sound } from '../utils/audio';
-import { X, User, Mail, Lock, ShieldCheck, Sparkles, LogIn, UserPlus, CheckCircle2 } from 'lucide-react';
+import {
+  X,
+  User,
+  Mail,
+  Lock,
+  ShieldCheck,
+  Sparkles,
+  LogIn,
+  UserPlus,
+  CheckCircle2,
+  RefreshCw,
+} from 'lucide-react';
 
 interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   currentUser: UserProfile | null;
-  onLoginSuccess: (profile: UserProfile, isNewSignup?: boolean) => void;
+  onLoginSuccess: (
+    profile: UserProfile,
+    isNewSignup?: boolean,
+    cloudWallet?: UserWallet,
+    cloudVault?: VaultCard[]
+  ) => void;
   onLogout: () => void;
 }
 
@@ -19,60 +35,68 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onLoginSuccess,
   onLogout,
 }) => {
-  const [tab, setTab] = useState<'profile' | 'login' | 'signup'>(currentUser ? 'profile' : 'login');
+  const [tab, setTab] = useState<'profile' | 'login' | 'signup'>(currentUser ? 'profile' : 'signup');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
-  const accounts = getStoredAccounts();
-
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setError(null);
-    const res = loginUser(email, password);
-    if (res.success && res.profile) {
-      sound.playCoins();
-      setSuccessMsg(`Welcome back, Trainer ${res.profile.username}!`);
-      setTimeout(() => {
-        onLoginSuccess(res.profile!);
-        onClose();
-      }, 700);
-    } else {
-      setError(res.error || 'Login failed. Please check your credentials.');
+    setSuccessMsg(null);
+    setIsSubmitting(true);
+
+    try {
+      const res = await loginUser(email, password);
+      if (res.success && res.profile) {
+        sound.playCoins();
+        setSuccessMsg(`Welcome back, Trainer ${res.profile.username}!`);
+        setTimeout(() => {
+          setSuccessMsg(null);
+          onLoginSuccess(res.profile!, false, res.wallet, res.vault);
+          onClose();
+        }, 600);
+      } else {
+        setError(res.error || 'Login failed. Please check your credentials.');
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  const handleSignup = (e: React.FormEvent) => {
+  const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setError(null);
+    setSuccessMsg(null);
+
     if (!email || !password) {
       setError('Please provide both email and password.');
       return;
     }
-    const res = registerUser(email, password, username);
-    if (res.success && res.profile) {
-      sound.playJackpot();
-      setSuccessMsg(`Account created! Launching your 1 Free Welcome Pack...`);
-      setTimeout(() => {
-        onLoginSuccess(res.profile!, true);
-        onClose();
-      }, 700);
-    } else {
-      setError(res.error || 'Failed to create account.');
-    }
-  };
 
-  const handleQuickSwitch = (accountEmail: string, pass: string) => {
-    setError(null);
-    const res = loginUser(accountEmail, pass);
-    if (res.success && res.profile) {
-      sound.playCardFlip();
-      onLoginSuccess(res.profile);
-      setTab('profile');
+    setIsSubmitting(true);
+    try {
+      const res = await registerUser(email, password, username);
+      if (res.success && res.profile) {
+        sound.playJackpot();
+        setSuccessMsg('Account created! Launching your 1 Free Welcome Pack...');
+        setTimeout(() => {
+          setSuccessMsg(null);
+          onLoginSuccess(res.profile!, true, res.wallet, res.vault);
+          onClose();
+        }, 650);
+      } else {
+        setError(res.error || 'Failed to create account.');
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -87,7 +111,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
             <div>
               <h2 className="text-base font-bold text-white font-display">Trainer Account</h2>
-              <p className="text-[11px] text-slate-400">Virtual Card Inventory & PokéCoins Wallet</p>
+              <p className="text-[11px] text-slate-400">Cloud Card Vault &amp; PokéCoins Wallet</p>
             </div>
           </div>
           <button
@@ -157,8 +181,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           )}
 
           {/* TAB 1: Profile View */}
-          {tab === 'profile' && (
-            currentUser ? (
+          {tab === 'profile' &&
+            (currentUser ? (
               <div className="space-y-4">
                 <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
                   <div className="flex items-center justify-between">
@@ -195,39 +219,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </div>
                 </div>
 
-                {/* Legal Notice */}
                 <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/60 text-[11px] text-slate-400 flex items-start gap-2">
                   <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                   <span>
-                    Your virtual card binder and PokéCoin balance are authenticated and secured under Trainer ID{' '}
+                    Your card binder and PokéCoin balance are synced across devices under Trainer ID{' '}
                     <strong className="text-white font-mono">{currentUser.id}</strong>.
                   </span>
                 </div>
-
-                {/* Switch Account */}
-                {accounts.length > 1 && (
-                  <div className="space-y-2 pt-2">
-                    <span className="text-xs font-semibold text-slate-400 block">
-                      Switch Account:
-                    </span>
-                    <div className="grid grid-cols-2 gap-2">
-                      {accounts.map((acc) => (
-                        <button
-                          key={acc.profile.id}
-                          onClick={() => handleQuickSwitch(acc.profile.email, acc.passwordHash)}
-                          className={`p-2.5 rounded-xl border text-left transition-all ${
-                            currentUser?.id === acc.profile.id
-                              ? 'border-amber-400 bg-amber-500/10 text-white'
-                              : 'border-slate-800 bg-slate-950 hover:border-slate-700 text-slate-300'
-                          }`}
-                        >
-                          <span className="block text-xs font-bold truncate">{acc.profile.username}</span>
-                          <span className="block text-[10px] text-slate-400 font-mono">{acc.profile.id}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
 
                 <button
                   onClick={() => {
@@ -265,8 +263,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </button>
                 </div>
               </div>
-            )
-          )}
+            ))}
 
           {/* TAB 2: Log In */}
           {tab === 'login' && (
@@ -280,7 +277,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="trainer@pokemint.io"
+                    placeholder="trainer@pokeymint.com"
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-amber-400"
                   />
                 </div>
@@ -303,10 +300,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
               <button
                 type="submit"
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#CCFF00] hover:bg-[#b8e600] text-black font-black text-xs uppercase tracking-wider shadow-lg shadow-[#CCFF00]/20 transition-all active:scale-95 cursor-pointer"
+                disabled={isSubmitting}
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#CCFF00] hover:bg-[#b8e600] disabled:opacity-60 text-black font-black text-xs uppercase tracking-wider shadow-lg shadow-[#CCFF00]/20 transition-all active:scale-95 cursor-pointer"
               >
-                <LogIn className="w-4 h-4" />
-                <span>Log In to Account</span>
+                {isSubmitting ? (
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                ) : (
+                  <LogIn className="w-4 h-4" />
+                )}
+                <span>{isSubmitting ? 'Signing In...' : 'Log In to Account'}</span>
               </button>
             </form>
           )}
@@ -315,7 +317,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {tab === 'signup' && (
             <form onSubmit={handleSignup} className="space-y-3.5">
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-300">Trainer Name / Username</label>
+                <label className="text-xs font-semibold text-slate-300">
+                  Trainer Name / Username
+                </label>
                 <div className="relative">
                   <User className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
@@ -361,15 +365,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
               <div className="p-3 rounded-xl bg-purple-950/40 border border-purple-800/50 text-[11px] text-purple-200 flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-[#CCFF00] shrink-0" />
-                <span>New trainers instantly unlock <strong>1 Free Starter Welcome Pack</strong> upon registration!</span>
+                <span>
+                  New trainers instantly unlock <strong>1 Free Starter Welcome Pack</strong> upon
+                  registration!
+                </span>
               </div>
 
               <button
                 type="submit"
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#CCFF00] hover:bg-[#b8e600] text-black font-black text-xs uppercase tracking-wider shadow-lg shadow-[#CCFF00]/20 transition-all active:scale-95 cursor-pointer"
+                disabled={isSubmitting}
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#CCFF00] hover:bg-[#b8e600] disabled:opacity-60 text-black font-black text-xs uppercase tracking-wider shadow-lg shadow-[#CCFF00]/20 transition-all active:scale-95 cursor-pointer"
               >
-                <UserPlus className="w-4 h-4" />
-                <span>Join Now &amp; Claim Free Pack</span>
+                {isSubmitting ? (
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                ) : (
+                  <UserPlus className="w-4 h-4" />
+                )}
+                <span>{isSubmitting ? 'Creating Account...' : 'Join Now & Claim Free Pack'}</span>
               </button>
             </form>
           )}

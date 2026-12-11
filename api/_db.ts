@@ -1,14 +1,12 @@
-export interface RegisteredUser {
-  id: string;
-  email: string;
-  username: string;
-  role: string;
-  createdAt: number;
-}
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
 
 export interface VercelRequest {
   method?: string;
   body?: any;
+  query?: Record<string, string | string[] | undefined>;
   headers?: Record<string, string | string[] | undefined>;
 }
 
@@ -19,66 +17,671 @@ export interface VercelResponse {
   end: () => void;
 }
 
-// In-memory serverless cache
-const globalUsers: RegisteredUser[] = [
-  {
-    id: 'ADM-001',
-    email: 'admin@pokeymint.com',
-    username: 'PlatformAdmin',
-    role: 'admin',
-    createdAt: 1704067200000,
-  },
-];
-
-export async function getRegisteredUsers(): Promise<RegisteredUser[]> {
-  // If Upstash Redis / Vercel KV is configured via environment variables
-  if (process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN) {
-    try {
-      const res = await fetch(`${process.env.KV_REST_API_URL}/get/pokemint_registered_users`, {
-        headers: {
-          Authorization: `Bearer ${process.env.KV_REST_API_TOKEN}`,
-        },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.result) {
-          const parsed = JSON.parse(data.result);
-          if (Array.isArray(parsed)) return parsed;
-        }
-      }
-    } catch (err) {
-      console.error('KV fetch error:', err);
-    }
-  }
-  return globalUsers;
+export interface CloudUserProfile {
+  id: string;
+  email: string;
+  username: string;
+  avatarSeed: string;
+  createdAt: number;
+  role: 'admin' | 'trainer';
+  hasClaimedFreePack?: boolean;
 }
 
-export async function addRegisteredUser(user: RegisteredUser): Promise<RegisteredUser[]> {
-  const existing = await getRegisteredUsers();
-  const cleanEmail = user.email.toLowerCase().trim();
-  const found = existing.find((u) => u.email.toLowerCase() === cleanEmail || u.id === user.id);
-  
-  if (!found) {
-    existing.push(user);
-    if (!globalUsers.some((u) => u.id === user.id)) {
-      globalUsers.push(user);
+export interface CloudUserWallet {
+  coins: number;
+  totalDepositedUsd: number;
+  totalCoinsSpent: number;
+  totalCoinsReclaimed: number;
+  packsOpened: number;
+  liquidTcgFundsUsd: number;
+  lastDailyClaimAt?: number;
+}
+
+export interface CloudUserRecord {
+  profile: CloudUserProfile;
+  passwordHash: string;
+  wallet: CloudUserWallet;
+  vault: any[];
+  vaultCardCount: number;
+  totalTcgFundsUsd: number;
+  updatedAt: number;
+}
+
+export interface CloudAuditEntry {
+  id: string;
+  timestamp: number;
+  userId: string;
+  username: string;
+  type: 'deposit' | 'pack_rip' | 'sellback' | 'admin_grant' | 'tcg_convert' | 'signup';
+  amountUsd?: number;
+  amountCoins: number;
+  gateway?: 'crypto' | 'internal';
+  paymentReference?: string;
+  details: string;
+  status: 'completed' | 'refunded' | 'failed';
+  merchantTarget?: string;
+}
+
+export interface CloudPlatformSettings {
+  minPackCostCoins: number;
+  minDepositUsd: number;
+  houseProfitMarginPercent: number;
+  maxPullValueUsd: number;
+  topHitCardOdds: number;
+  coinsPerDollar: number;
+  allowGuestMode: boolean;
+  maintenanceMode: boolean;
+  solTreasuryAddress: string;
+}
+
+export interface ClaimedTxRecord {
+  signature: string;
+  userId: string;
+  username: string;
+  userEmail: string;
+  lamports: number;
+  solAmount: number;
+  usdValue: number;
+  coinsCredited: number;
+  claimedAt: number;
+}
+
+export const DEFAULT_SOL_TREASURY =
+  process.env.SOL_TREASURY_ADDRESS || 'AzfwoGqHaawNaMZiLTKV4mHyKTUvHvjQVGxivLzfm15H';
+
+export const ADMIN_MASTER_PASSKEY =
+  process.env.ADMIN_MASTER_PASSKEY || 'POKEMINT_ADMIN_2026';
+
+const TOKEN_SECRET =
+  process.env.AUTH_TOKEN_SECRET ||
+  process.env.UPSTASH_REDIS_REST_TOKEN ||
+  process.env.KV_REST_API_TOKEN ||
+  'pokemint-hmac-secret-2026-v3';
+
+export const DEFAULT_PLATFORM_SETTINGS: CloudPlatformSettings = {
+  minPackCostCoins: 15000,
+  minDepositUsd: 25.0,
+  houseProfitMarginPercent: 92,
+  maxPullValueUsd: 20000.0,
+  topHitCardOdds: 1000,
+  coinsPerDollar: 1000,
+  allowGuestMode: false,
+  maintenanceMode: false,
+  solTreasuryAddress: DEFAULT_SOL_TREASURY,
+};
+
+// Password & Session Token Cryptography
+export function hashPassword(plain: string): string {
+  const salt = 'pokemint_salt_v3';
+  return crypto.createHash('sha256').update(`${salt}:${plain}`).digest('hex');
+}
+
+export function verifyPassword(plain: string, storedHash: string): boolean {
+  if (!plain || !storedHash || storedHash === '***') return false;
+  const hashed = hashPassword(plain);
+  if (storedHash === hashed) return true;
+  // Support legacy plain match for seed admin migration
+  if (storedHash === plain) return true;
+  return false;
+}
+
+export function signUserToken(userId: string, email: string): string {
+  const payload = `${userId}:${email.toLowerCase()}`;
+  const sig = crypto.createHmac('sha256', TOKEN_SECRET).update(payload).digest('hex');
+  return `${Buffer.from(payload, 'utf8').toString('base64url')}.${sig}`;
+}
+
+export function verifyUserToken(token?: string | null): { userId: string; email: string } | null {
+  if (!token || typeof token !== 'string' || !token.includes('.')) return null;
+  try {
+    const [b64, sig] = token.split('.');
+    const payload = Buffer.from(b64, 'base64url').toString('utf8');
+    const expected = crypto.createHmac('sha256', TOKEN_SECRET).update(payload).digest('hex');
+    if (sig !== expected) return null;
+    const idx = payload.indexOf(':');
+    if (idx < 0) return null;
+    return {
+      userId: payload.slice(0, idx),
+      email: payload.slice(idx + 1),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function setCorsHeaders(res: VercelResponse): void {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Admin-Passkey');
+}
+
+// ============================================================================
+// STORAGE ENGINE: Upstash Redis -> Neon Postgres HTTP -> Local /tmp JSON Fallback
+// ============================================================================
+
+function getRedisCredentials(): { url: string; token: string } | null {
+  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+  if (url && token) {
+    return { url: url.replace(/\/$/, ''), token };
+  }
+  return null;
+}
+
+function getNeonConnectionString(): string | null {
+  const conn = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  if (conn && conn.includes('neon.tech')) {
+    return conn;
+  }
+  return null;
+}
+
+export function getStorageStatus(): {
+  persistent: boolean;
+  provider: 'upstash-redis' | 'neon-postgres' | 'ephemeral-tmp';
+  message: string;
+} {
+  if (getRedisCredentials()) {
+    return {
+      persistent: true,
+      provider: 'upstash-redis',
+      message: 'Connected to Upstash Redis persistent cloud database.',
+    };
+  }
+  if (getNeonConnectionString()) {
+    return {
+      persistent: true,
+      provider: 'neon-postgres',
+      message: 'Connected to Neon Serverless Postgres cloud database.',
+    };
+  }
+  return {
+    persistent: false,
+    provider: 'ephemeral-tmp',
+    message:
+      'Running on temporary serverless disk (/tmp). Connect Upstash Redis or Neon Postgres in Vercel -> Storage for permanent storage.',
+  };
+}
+
+// Upstash Redis Command Helper
+async function redisCmd(command: (string | number)[]): Promise<any> {
+  const creds = getRedisCredentials();
+  if (!creds) throw new Error('Redis credentials not configured');
+
+  const res = await fetch(creds.url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${creds.token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(command),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Upstash Redis HTTP ${res.status}: ${errText}`);
+  }
+  const data = await res.json();
+  if (data.error) {
+    throw new Error(`Upstash Redis error: ${data.error}`);
+  }
+  return data.result;
+}
+
+// Neon Postgres HTTP SQL Helper (Zero dependencies)
+let neonTableInitialized = false;
+async function neonQuery(query: string, params: any[] = []): Promise<any[]> {
+  const conn = getNeonConnectionString();
+  if (!conn) throw new Error('Neon connection string not configured');
+  const parsedUrl = new URL(conn);
+  const endpoint = `https://${parsedUrl.host}/sql`;
+
+  const execSql = async (q: string, p: any[]) => {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Neon-Connection-String': conn,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ query: q, params: p }),
+    });
+    if (!res.ok) {
+      throw new Error(`Neon HTTP ${res.status}: ${await res.text()}`);
     }
+    const data = await res.json();
+    return data.rows || [];
+  };
+
+  if (!neonTableInitialized) {
+    await execSql(
+      'CREATE TABLE IF NOT EXISTS pokemint_kv (namespace TEXT NOT NULL, k TEXT NOT NULL, v TEXT NOT NULL, updated_at BIGINT NOT NULL, PRIMARY KEY (namespace, k))',
+      []
+    );
+    neonTableInitialized = true;
   }
 
-  // If KV is configured, persist back to KV
-  if (process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN) {
-    try {
-      await fetch(`${process.env.KV_REST_API_URL}/set/pokemint_registered_users`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${process.env.KV_REST_API_TOKEN}`,
-        },
-        body: JSON.stringify(JSON.stringify(existing)),
+  return execSql(query, params);
+}
+
+// Local /tmp Fallback Store (Development & Pre-DB Setup)
+interface LocalStoreShape {
+  users: Record<string, CloudUserRecord>;
+  emailIndex: Record<string, string>;
+  usedTx: Record<string, ClaimedTxRecord>;
+  ledger: CloudAuditEntry[];
+  settings: CloudPlatformSettings;
+}
+
+const LOCAL_DB_PATH = path.join(os.tmpdir(), 'pokemint_cloud_store_v3.json');
+
+function createSeedAdminRecord(): CloudUserRecord {
+  return {
+    profile: {
+      id: 'ADM-001',
+      email: 'admin@pokeymint.com',
+      username: 'PlatformAdmin',
+      avatarSeed: 'admin',
+      createdAt: 1704067200000,
+      role: 'admin',
+      hasClaimedFreePack: true,
+    },
+    passwordHash: hashPassword('admin2026'),
+    wallet: {
+      coins: 0,
+      totalDepositedUsd: 0,
+      totalCoinsSpent: 0,
+      totalCoinsReclaimed: 0,
+      packsOpened: 0,
+      liquidTcgFundsUsd: 0,
+    },
+    vault: [],
+    vaultCardCount: 0,
+    totalTcgFundsUsd: 0,
+    updatedAt: 1704067200000,
+  };
+}
+
+function readLocalStore(): LocalStoreShape {
+  try {
+    if (fs.existsSync(LOCAL_DB_PATH)) {
+      const raw = fs.readFileSync(LOCAL_DB_PATH, 'utf8');
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.users) return parsed;
+    }
+  } catch (err) {
+    console.warn('Local store read fallback:', err);
+  }
+  const admin = createSeedAdminRecord();
+  const initial: LocalStoreShape = {
+    users: { [admin.profile.id]: admin },
+    emailIndex: { [admin.profile.email]: admin.profile.id },
+    usedTx: {},
+    ledger: [
+      {
+        id: 'LEDGER-BOOT-001',
+        timestamp: Date.now(),
+        userId: 'SYSTEM',
+        username: 'System Core',
+        type: 'admin_grant',
+        amountCoins: 0,
+        amountUsd: 0,
+        gateway: 'internal',
+        details: 'PokéMint SOL-Only On-Chain Treasury & Cloud User Ledger online.',
+        status: 'completed',
+      },
+    ],
+    settings: { ...DEFAULT_PLATFORM_SETTINGS },
+  };
+  writeLocalStore(initial);
+  return initial;
+}
+
+function writeLocalStore(store: LocalStoreShape): void {
+  try {
+    fs.writeFileSync(LOCAL_DB_PATH, JSON.stringify(store), 'utf8');
+  } catch (err) {
+    console.warn('Local store write fallback:', err);
+  }
+}
+
+// ============================================================================
+// UNIFIED DATA ACCESS OPERATIONS
+// ============================================================================
+
+export function computeVaultTcgFunds(vault: any[], liquidFunds: number = 0): number {
+  if (!Array.isArray(vault)) return Number((liquidFunds || 0).toFixed(2));
+  const cardsVal = vault.reduce((sum, item) => {
+    const price = item?.card?.tcgplayer?.marketPrice;
+    return sum + (typeof price === 'number' ? price : 0.25);
+  }, 0);
+  return Number((cardsVal + (liquidFunds || 0)).toFixed(2));
+}
+
+async function ensureSeedAdmin(): Promise<void> {
+  const existing = await getUserById('ADM-001');
+  if (!existing) {
+    const admin = createSeedAdminRecord();
+    await saveUserRecord(admin);
+  }
+}
+
+export async function getUserById(userId: string): Promise<CloudUserRecord | null> {
+  if (!userId) return null;
+  if (getRedisCredentials()) {
+    const raw = await redisCmd(['HGET', 'pokemint:users:v3', userId]);
+    return raw ? JSON.parse(raw) : null;
+  }
+  if (getNeonConnectionString()) {
+    const rows = await neonQuery('SELECT v FROM pokemint_kv WHERE namespace = $1 AND k = $2', [
+      'users',
+      userId,
+    ]);
+    return rows.length > 0 ? JSON.parse(rows[0].v) : null;
+  }
+  const store = readLocalStore();
+  return store.users[userId] || null;
+}
+
+export async function getUserByEmail(email: string): Promise<CloudUserRecord | null> {
+  const cleanEmail = email.trim().toLowerCase();
+  if (!cleanEmail) return null;
+
+  if (cleanEmail === 'admin@pokeymint.com') {
+    await ensureSeedAdmin();
+  }
+
+  if (getRedisCredentials()) {
+    const userId = await redisCmd(['HGET', 'pokemint:emails:v3', cleanEmail]);
+    if (userId) {
+      return getUserById(userId);
+    }
+    return null;
+  }
+  if (getNeonConnectionString()) {
+    const rows = await neonQuery('SELECT v FROM pokemint_kv WHERE namespace = $1 AND k = $2', [
+      'emails',
+      cleanEmail,
+    ]);
+    if (rows.length > 0) {
+      return getUserById(rows[0].v);
+    }
+    return null;
+  }
+  const store = readLocalStore();
+  const id = store.emailIndex[cleanEmail];
+  return id ? store.users[id] || null : null;
+}
+
+export async function saveUserRecord(record: CloudUserRecord): Promise<void> {
+  const cleanEmail = record.profile.email.trim().toLowerCase();
+  record.profile.email = cleanEmail;
+  record.vaultCardCount = Array.isArray(record.vault) ? record.vault.length : record.vaultCardCount || 0;
+  record.totalTcgFundsUsd = computeVaultTcgFunds(record.vault, record.wallet.liquidTcgFundsUsd || 0);
+  record.updatedAt = Date.now();
+
+  if (getRedisCredentials()) {
+    await Promise.all([
+      redisCmd(['HSET', 'pokemint:users:v3', record.profile.id, JSON.stringify(record)]),
+      redisCmd(['HSET', 'pokemint:emails:v3', cleanEmail, record.profile.id]),
+    ]);
+    return;
+  }
+  if (getNeonConnectionString()) {
+    const now = Date.now();
+    await neonQuery(
+      'INSERT INTO pokemint_kv (namespace, k, v, updated_at) VALUES ($1, $2, $3, $4) ON CONFLICT (namespace, k) DO UPDATE SET v = EXCLUDED.v, updated_at = EXCLUDED.updated_at',
+      ['users', record.profile.id, JSON.stringify(record), now]
+    );
+    await neonQuery(
+      'INSERT INTO pokemint_kv (namespace, k, v, updated_at) VALUES ($1, $2, $3, $4) ON CONFLICT (namespace, k) DO UPDATE SET v = EXCLUDED.v, updated_at = EXCLUDED.updated_at',
+      ['emails', cleanEmail, record.profile.id, now]
+    );
+    return;
+  }
+  const store = readLocalStore();
+  store.users[record.profile.id] = record;
+  store.emailIndex[cleanEmail] = record.profile.id;
+  writeLocalStore(store);
+}
+
+export async function listAllUsers(): Promise<CloudUserRecord[]> {
+  await ensureSeedAdmin();
+
+  if (getRedisCredentials()) {
+    const raw = await redisCmd(['HGETALL', 'pokemint:users:v3']);
+    const list: CloudUserRecord[] = [];
+    if (Array.isArray(raw)) {
+      for (let i = 1; i < raw.length; i += 2) {
+        try {
+          list.push(JSON.parse(raw[i]));
+        } catch {
+          // skip malformed
+        }
+      }
+    } else if (raw && typeof raw === 'object') {
+      Object.values(raw).forEach((v: any) => {
+        try {
+          list.push(typeof v === 'string' ? JSON.parse(v) : v);
+        } catch {
+          // skip
+        }
       });
-    } catch (err) {
-      console.error('KV persist error:', err);
     }
+    return list.sort((a, b) => b.profile.createdAt - a.profile.createdAt);
   }
 
-  return existing;
+  if (getNeonConnectionString()) {
+    const rows = await neonQuery('SELECT v FROM pokemint_kv WHERE namespace = $1', ['users']);
+    const list: CloudUserRecord[] = rows
+      .map((r) => {
+        try {
+          return JSON.parse(r.v);
+        } catch {
+          return null;
+        }
+      })
+      .filter(Boolean);
+    return list.sort((a, b) => b.profile.createdAt - a.profile.createdAt);
+  }
+
+  const store = readLocalStore();
+  return Object.values(store.users).sort((a, b) => b.profile.createdAt - a.profile.createdAt);
+}
+
+// Anti-Replay / Double-Spend Atomic Lock for Solana Signatures
+export async function isTxSignatureUsed(signature: string): Promise<boolean> {
+  if (getRedisCredentials()) {
+    const exists = await redisCmd(['HEXISTS', 'pokemint:used_tx:v3', signature]);
+    return Number(exists) === 1;
+  }
+  if (getNeonConnectionString()) {
+    const rows = await neonQuery('SELECT k FROM pokemint_kv WHERE namespace = $1 AND k = $2', [
+      'used_tx',
+      signature,
+    ]);
+    return rows.length > 0;
+  }
+  const store = readLocalStore();
+  return Boolean(store.usedTx[signature]);
+}
+
+export async function claimTxSignatureAtomically(claim: ClaimedTxRecord): Promise<boolean> {
+  if (getRedisCredentials()) {
+    const added = await redisCmd([
+      'HSETNX',
+      'pokemint:used_tx:v3',
+      claim.signature,
+      JSON.stringify(claim),
+    ]);
+    return Number(added) === 1;
+  }
+  if (getNeonConnectionString()) {
+    const rows = await neonQuery(
+      'INSERT INTO pokemint_kv (namespace, k, v, updated_at) VALUES ($1, $2, $3, $4) ON CONFLICT (namespace, k) DO NOTHING RETURNING k',
+      ['used_tx', claim.signature, JSON.stringify(claim), Date.now()]
+    );
+    return rows.length > 0;
+  }
+  const store = readLocalStore();
+  if (store.usedTx[claim.signature]) return false;
+  store.usedTx[claim.signature] = claim;
+  writeLocalStore(store);
+  return true;
+}
+
+// Central Audit Ledger
+export async function appendLedgerEntry(
+  entry: Omit<CloudAuditEntry, 'id' | 'timestamp'> & { id?: string; timestamp?: number }
+): Promise<CloudAuditEntry> {
+  const full: CloudAuditEntry = {
+    ...entry,
+    id: entry.id || `LEDGER-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+    timestamp: entry.timestamp || Date.now(),
+  };
+
+  if (getRedisCredentials()) {
+    await redisCmd(['LPUSH', 'pokemint:ledger:v3', JSON.stringify(full)]);
+    await redisCmd(['LTRIM', 'pokemint:ledger:v3', '0', '499']);
+    return full;
+  }
+  if (getNeonConnectionString()) {
+    await neonQuery(
+      'INSERT INTO pokemint_kv (namespace, k, v, updated_at) VALUES ($1, $2, $3, $4) ON CONFLICT (namespace, k) DO UPDATE SET v = EXCLUDED.v, updated_at = EXCLUDED.updated_at',
+      ['ledger', full.id, JSON.stringify(full), full.timestamp]
+    );
+    return full;
+  }
+  const store = readLocalStore();
+  store.ledger = [full, ...store.ledger].slice(0, 500);
+  writeLocalStore(store);
+  return full;
+}
+
+export async function getLedgerEntries(): Promise<CloudAuditEntry[]> {
+  if (getRedisCredentials()) {
+    const raw = await redisCmd(['LRANGE', 'pokemint:ledger:v3', '0', '499']);
+    if (Array.isArray(raw)) {
+      return raw
+        .map((item) => {
+          try {
+            return JSON.parse(item);
+          } catch {
+            return null;
+          }
+        })
+        .filter(Boolean);
+    }
+    return [];
+  }
+  if (getNeonConnectionString()) {
+    const rows = await neonQuery(
+      'SELECT v FROM pokemint_kv WHERE namespace = $1 ORDER BY updated_at DESC LIMIT 500',
+      ['ledger']
+    );
+    return rows
+      .map((r) => {
+        try {
+          return JSON.parse(r.v);
+        } catch {
+          return null;
+        }
+      })
+      .filter(Boolean);
+  }
+  const store = readLocalStore();
+  return store.ledger;
+}
+
+export async function clearLedgerEntries(): Promise<void> {
+  if (getRedisCredentials()) {
+    await redisCmd(['DEL', 'pokemint:ledger:v3']);
+    return;
+  }
+  if (getNeonConnectionString()) {
+    await neonQuery('DELETE FROM pokemint_kv WHERE namespace = $1', ['ledger']);
+    return;
+  }
+  const store = readLocalStore();
+  store.ledger = [];
+  writeLocalStore(store);
+}
+
+// Platform Settings & Official SOL Treasury Wallet
+export async function getPlatformSettings(): Promise<CloudPlatformSettings> {
+  if (getRedisCredentials()) {
+    const raw = await redisCmd(['GET', 'pokemint:settings:v3']);
+    if (raw) {
+      try {
+        return { ...DEFAULT_PLATFORM_SETTINGS, ...JSON.parse(raw) };
+      } catch {
+        // fallback
+      }
+    }
+    return { ...DEFAULT_PLATFORM_SETTINGS };
+  }
+  if (getNeonConnectionString()) {
+    const rows = await neonQuery('SELECT v FROM pokemint_kv WHERE namespace = $1 AND k = $2', [
+      'config',
+      'settings',
+    ]);
+    if (rows.length > 0) {
+      try {
+        return { ...DEFAULT_PLATFORM_SETTINGS, ...JSON.parse(rows[0].v) };
+      } catch {
+        // fallback
+      }
+    }
+    return { ...DEFAULT_PLATFORM_SETTINGS };
+  }
+  const store = readLocalStore();
+  return { ...DEFAULT_PLATFORM_SETTINGS, ...(store.settings || {}) };
+}
+
+export async function savePlatformSettings(
+  partial: Partial<CloudPlatformSettings>
+): Promise<CloudPlatformSettings> {
+  const current = await getPlatformSettings();
+  const updated: CloudPlatformSettings = {
+    ...current,
+    ...partial,
+    solTreasuryAddress: (partial.solTreasuryAddress || current.solTreasuryAddress || DEFAULT_SOL_TREASURY).trim(),
+  };
+
+  if (getRedisCredentials()) {
+    await redisCmd(['SET', 'pokemint:settings:v3', JSON.stringify(updated)]);
+    return updated;
+  }
+  if (getNeonConnectionString()) {
+    await neonQuery(
+      'INSERT INTO pokemint_kv (namespace, k, v, updated_at) VALUES ($1, $2, $3, $4) ON CONFLICT (namespace, k) DO UPDATE SET v = EXCLUDED.v, updated_at = EXCLUDED.updated_at',
+      ['config', 'settings', JSON.stringify(updated), Date.now()]
+    );
+    return updated;
+  }
+  const store = readLocalStore();
+  store.settings = updated;
+  writeLocalStore(store);
+  return updated;
+}
+
+export function calculateServerDepositCoins(
+  amountUsd: number,
+  coinsPerDollar: number = 1000
+): { baseCoins: number; bonusCoins: number; totalCoins: number } {
+  const baseCoins = Math.round(amountUsd * coinsPerDollar);
+  let bonusPercent = 0;
+
+  if (amountUsd >= 2000) bonusPercent = 0.30;
+  else if (amountUsd >= 1000) bonusPercent = 0.25;
+  else if (amountUsd >= 500) bonusPercent = 0.20;
+  else if (amountUsd >= 250) bonusPercent = 0.14;
+  else if (amountUsd >= 100) bonusPercent = 0.10;
+  else if (amountUsd >= 50) bonusPercent = 0.05;
+
+  const bonusCoins = Math.round(baseCoins * bonusPercent);
+  return {
+    baseCoins,
+    bonusCoins,
+    totalCoins: baseCoins + bonusCoins,
+  };
 }
