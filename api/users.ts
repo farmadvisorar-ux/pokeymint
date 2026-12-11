@@ -1,4 +1,4 @@
-import { VercelRequest, VercelResponse, setCorsHeaders, listAllUsers, getStorageStatus } from './_db';
+import { VercelRequest, VercelResponse, setCorsHeaders, listAllUsers, getStorageStatus } from './_db.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   setCorsHeaders(res);

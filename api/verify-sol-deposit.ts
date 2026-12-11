@@ -10,12 +10,12 @@ import {
   claimTxSignatureAtomically,
   appendLedgerEntry,
   calculateServerDepositCoins,
-} from './_db';
+} from './_db.js';
 import {
   extractSolanaSignature,
   fetchLiveSolPriceUsd,
   verifySolanaDepositOnChain,
-} from './_solana';
+} from './_solana.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   setCorsHeaders(res);

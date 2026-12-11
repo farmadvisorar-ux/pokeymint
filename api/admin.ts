@@ -12,8 +12,8 @@ import {
   getLedgerEntries,
   appendLedgerEntry,
   clearLedgerEntries,
-} from './_db';
-import { isValidSolanaAddress, fetchLiveSolPriceUsd } from './_solana';
+} from './_db.js';
+import { isValidSolanaAddress, fetchLiveSolPriceUsd } from './_solana.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   setCorsHeaders(res);

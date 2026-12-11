@@ -1,8 +1,9 @@
-import { VercelRequest, VercelResponse, setCorsHeaders, getPlatformSettings } from './_db';
-import { fetchLiveSolPriceUsd, fetchLatestSolanaBlockhash } from './_solana';
+import { VercelRequest, VercelResponse, setCorsHeaders, getPlatformSettings } from './_db.js';
+import { fetchLiveSolPriceDetailed, fetchLatestSolanaBlockhash } from './_solana.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   setCorsHeaders(res);
+  res.setHeader('Cache-Control', 'no-store, max-age=0');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
@@ -13,15 +14,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    const [settings, solPriceUsd, latestBlock] = await Promise.all([
+    const [settings, solPriceInfo, latestBlock] = await Promise.all([
       getPlatformSettings(),
-      fetchLiveSolPriceUsd(),
+      fetchLiveSolPriceDetailed(),
       fetchLatestSolanaBlockhash(),
     ]);
 
     return res.status(200).json({
       success: true,
-      solPriceUsd,
+      solPriceUsd: solPriceInfo.price,
+      isLive: solPriceInfo.isLive,
+      priceSource: solPriceInfo.source,
       treasuryAddress: settings.solTreasuryAddress,
       minDepositUsd: settings.minDepositUsd,
       coinsPerDollar: settings.coinsPerDollar,

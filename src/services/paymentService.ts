@@ -4,10 +4,16 @@ import { sendDepositReceiptEmail } from './emailService';
 
 const RECEIPTS_STORAGE_KEY = 'pokemint_payment_receipts_v3_sol';
 
-let liveSolRateCache = 182.50;
+let liveSolRateCache = 58.0;
 
 export function getLiveCachedSolRate(): number {
   return liveSolRateCache;
+}
+
+export function setLiveSolRateCache(priceUsd: number): void {
+  if (priceUsd > 1 && priceUsd < 10000) {
+    liveSolRateCache = Number(priceUsd.toFixed(2));
+  }
 }
 
 export function getCryptoAssets(overrideSolRate?: number, overrideTreasury?: string): CryptoAsset[] {
@@ -33,6 +39,8 @@ export function getCryptoAssets(overrideSolRate?: number, overrideTreasury?: str
 
 export interface LiveSolGatewayInfo {
   solPriceUsd: number;
+  isLive: boolean;
+  priceSource?: string;
   treasuryAddress: string;
   minDepositUsd: number;
   coinsPerDollar: number;
@@ -47,13 +55,18 @@ export async function fetchLiveSolGatewayInfo(): Promise<LiveSolGatewayInfo> {
   const fallbackCrypto = getCryptoGatewaySettings();
 
   try {
-    const res = await fetch('/api/sol-info');
+    const res = await fetch('/api/sol-info', { cache: 'no-store' });
     if (res.ok) {
       const data = await res.json();
-      if (data?.success && data.solPriceUsd) {
-        liveSolRateCache = Number(data.solPriceUsd);
+      if (data?.success && data.solPriceUsd && Number(data.solPriceUsd) > 1) {
+        const price = Number(Number(data.solPriceUsd).toFixed(2));
+        if (data.isLive !== false) {
+          liveSolRateCache = price;
+        }
         return {
-          solPriceUsd: liveSolRateCache,
+          solPriceUsd: price,
+          isLive: data.isLive !== false,
+          priceSource: data.priceSource || 'server',
           treasuryAddress: data.treasuryAddress || fallbackCrypto.SOL,
           minDepositUsd: Number(data.minDepositUsd) || fallbackSettings.minDepositUsd,
           coinsPerDollar: Number(data.coinsPerDollar) || fallbackSettings.coinsPerDollar,
@@ -67,6 +80,8 @@ export async function fetchLiveSolGatewayInfo(): Promise<LiveSolGatewayInfo> {
 
   return {
     solPriceUsd: liveSolRateCache,
+    isLive: false,
+    priceSource: 'fallback',
     treasuryAddress: fallbackCrypto.SOL,
     minDepositUsd: fallbackSettings.minDepositUsd,
     coinsPerDollar: fallbackSettings.coinsPerDollar,

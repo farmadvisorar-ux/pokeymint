@@ -5,7 +5,7 @@ import {
   getUserByEmail,
   verifyPassword,
   signUserToken,
-} from './_db';
+} from './_db.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   setCorsHeaders(res);

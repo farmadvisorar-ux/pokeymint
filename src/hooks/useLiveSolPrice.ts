@@ -1,5 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
-import { fetchLiveSolGatewayInfo, getLiveCachedSolRate } from '../services/paymentService';
+import {
+  fetchLiveSolGatewayInfo,
+  getLiveCachedSolRate,
+  setLiveSolRateCache,
+} from '../services/paymentService';
 
 export interface LiveSolPriceState {
   priceUsd: number;
@@ -10,8 +14,6 @@ export interface LiveSolPriceState {
   refresh: () => Promise<void>;
 }
 
-// Shared module-level subscribers so every component (Navbar, Hero, Pack Cards, CoinStore)
-// stays 100% synchronized to the exact same live SOL price without duplicate network calls.
 let sharedPrice = getLiveCachedSolRate();
 let sharedPrevPrice: number | null = null;
 let sharedUpdatedAt: number | null = null;
@@ -23,6 +25,64 @@ function notifyListeners() {
   listeners.forEach((fn) => fn());
 }
 
+/**
+ * Direct browser-side multi-oracle SOL/USD fetcher (CORS-friendly institutional & exchange APIs)
+ */
+async function fetchDirectBrowserSolPrice(): Promise<number | null> {
+  const clientFeeds: Array<() => Promise<number | null>> = [
+    // 1. Pyth Network Hermes Oracle (native Solana oracle, CORS-enabled)
+    async () => {
+      const res = await fetch(
+        'https://hermes.pyth.network/v2/updates/price/latest?ids[]=0xef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d'
+      );
+      if (!res.ok) return null;
+      const json = await res.json();
+      const priceObj = json?.parsed?.[0]?.price;
+      if (!priceObj?.price || typeof priceObj?.expo !== 'number') return null;
+      const p = Number(priceObj.price) * Math.pow(10, priceObj.expo);
+      return p > 1 && p < 10000 ? Number(p.toFixed(2)) : null;
+    },
+    // 2. Coinbase Spot API (CORS-enabled)
+    async () => {
+      const res = await fetch('https://api.coinbase.com/v2/prices/SOL-USD/spot');
+      if (!res.ok) return null;
+      const json = await res.json();
+      const p = parseFloat(json?.data?.amount);
+      return p > 1 && p < 10000 ? Number(p.toFixed(2)) : null;
+    },
+    // 3. CryptoCompare Public Spot (CORS-enabled)
+    async () => {
+      const res = await fetch('https://min-api.cryptocompare.com/data/price?fsym=SOL&tsyms=USD');
+      if (!res.ok) return null;
+      const json = await res.json();
+      const p = Number(json?.USD);
+      return p > 1 && p < 10000 ? Number(p.toFixed(2)) : null;
+    },
+    // 4. CoinGecko Simple Price (CORS-enabled)
+    async () => {
+      const res = await fetch(
+        'https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd'
+      );
+      if (!res.ok) return null;
+      const json = await res.json();
+      const p = Number(json?.solana?.usd);
+      return p > 1 && p < 10000 ? Number(p.toFixed(2)) : null;
+    },
+  ];
+
+  try {
+    return await Promise.any(
+      clientFeeds.map(async (fn) => {
+        const val = await fn();
+        if (!val) throw new Error('feed returned null');
+        return val;
+      })
+    );
+  } catch {
+    return null;
+  }
+}
+
 async function fetchGlobalSolPrice(): Promise<void> {
   if (sharedLoading) return;
   sharedLoading = true;
@@ -31,35 +91,27 @@ async function fetchGlobalSolPrice(): Promise<void> {
   try {
     let nextPrice: number | null = null;
 
-    // 1. Primary: our authoritative /api/sol-info serverless endpoint
+    // 1. Try our authoritative /api/sol-info endpoint first — ONLY accept if server confirms isLive === true
     try {
       const info = await fetchLiveSolGatewayInfo();
-      if (info?.solPriceUsd && info.solPriceUsd > 5 && info.solPriceUsd < 10000) {
+      if (info?.isLive && info.solPriceUsd > 1 && info.solPriceUsd < 10000) {
         nextPrice = Number(info.solPriceUsd.toFixed(2));
       }
     } catch {
       // fall through
     }
 
-    // 2. Fallback: direct public Coinbase spot feed (useful in offline/local Vite dev)
+    // 2. If server API failed or wasn't live, query Pyth / Coinbase / CryptoCompare / CoinGecko directly in browser
     if (!nextPrice) {
-      try {
-        const res = await fetch('https://api.coinbase.com/v2/prices/SOL-USD/spot');
-        if (res.ok) {
-          const json = await res.json();
-          const parsed = parseFloat(json?.data?.amount);
-          if (parsed > 5 && parsed < 10000) {
-            nextPrice = Number(parsed.toFixed(2));
-          }
-        }
-      } catch {
-        // keep existing price
-      }
+      nextPrice = await fetchDirectBrowserSolPrice();
     }
 
-    if (nextPrice && nextPrice !== sharedPrice) {
-      sharedPrevPrice = sharedPrice;
-      sharedPrice = nextPrice;
+    if (nextPrice && nextPrice > 1) {
+      if (nextPrice !== sharedPrice) {
+        sharedPrevPrice = sharedPrice;
+        sharedPrice = nextPrice;
+      }
+      setLiveSolRateCache(nextPrice);
     }
     sharedUpdatedAt = Date.now();
   } finally {
@@ -74,7 +126,7 @@ function ensurePollingStarted() {
     fetchGlobalSolPrice();
     pollTimer = window.setInterval(() => {
       fetchGlobalSolPrice();
-    }, 25_000);
+    }, 20_000);
   }
 }
 
@@ -120,6 +172,7 @@ export function formatSolAmount(usdAmount: number, solPriceUsd: number): string 
   if (!solPriceUsd || solPriceUsd <= 0) return '—';
   const sol = usdAmount / solPriceUsd;
   if (sol >= 100) return sol.toLocaleString('en-US', { maximumFractionDigits: 2 });
-  if (sol >= 1) return sol.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+  if (sol >= 1)
+    return sol.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
   return sol.toFixed(4);
 }

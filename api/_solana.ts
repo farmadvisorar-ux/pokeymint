@@ -7,8 +7,10 @@ const SOLANA_RPC_ENDPOINTS = [
 
 const BASE58_REGEX = /^[1-9A-HJ-NP-Za-km-z]+$/;
 
-// 30-second in-memory price cache per container
-let cachedSolPrice: { price: number; fetchedAt: number } | null = null;
+// 20-second in-memory price cache per container
+let cachedSolPrice: { price: number; fetchedAt: number; source: string } | null = null;
+
+export const FALLBACK_SOL_PRICE_USD = 58.0;
 
 /**
  * Extract clean Base58 Solana transaction signature from raw input or Solscan/Explorer URLs
@@ -42,62 +44,150 @@ export function isValidSolanaAddress(address: string): boolean {
 }
 
 /**
- * Fetch live SOL/USD market rate from public exchange APIs with safe fallback
+ * Fetch live SOL/USD market rate from institutional & public feeds (Pyth, Coinbase, Kraken, CryptoCompare, Binance.US, CoinGecko)
  */
-export async function fetchLiveSolPriceUsd(): Promise<number> {
-  if (cachedSolPrice && Date.now() - cachedSolPrice.fetchedAt < 30_000) {
-    return cachedSolPrice.price;
+export async function fetchLiveSolPriceDetailed(): Promise<{
+  price: number;
+  isLive: boolean;
+  source: string;
+}> {
+  if (cachedSolPrice && Date.now() - cachedSolPrice.fetchedAt < 20_000) {
+    return { price: cachedSolPrice.price, isLive: true, source: cachedSolPrice.source };
   }
 
-  const sources: Array<() => Promise<number | null>> = [
-    // 1. Coinbase Spot Ticker
-    async () => {
-      const res = await fetch('https://api.coinbase.com/v2/prices/SOL-USD/spot', {
-        signal: AbortSignal.timeout(3500),
-      });
-      if (!res.ok) return null;
-      const json = await res.json();
-      const p = parseFloat(json?.data?.amount);
-      return p > 5 && p < 10000 ? p : null;
+  const reqHeaders = {
+    Accept: 'application/json',
+    'User-Agent': 'PokeMint-Treasury/3.0',
+  };
+
+  const sources: Array<{ name: string; fetchPrice: () => Promise<number | null> }> = [
+    // 1. Pyth Network Hermes (Solana's native institutional oracle — zero datacenter IP blocks)
+    {
+      name: 'pyth',
+      fetchPrice: async () => {
+        const res = await fetch(
+          'https://hermes.pyth.network/v2/updates/price/latest?ids[]=0xef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d',
+          { headers: reqHeaders, signal: AbortSignal.timeout(4000) }
+        );
+        if (!res.ok) return null;
+        const json = await res.json();
+        const priceObj = json?.parsed?.[0]?.price;
+        if (!priceObj?.price || typeof priceObj?.expo !== 'number') return null;
+        const p = Number(priceObj.price) * Math.pow(10, priceObj.expo);
+        return p > 1 && p < 10000 ? p : null;
+      },
     },
-    // 2. Kraken Public Ticker
-    async () => {
-      const res = await fetch('https://api.kraken.com/0/public/Ticker?pair=SOLUSD', {
-        signal: AbortSignal.timeout(3500),
-      });
-      if (!res.ok) return null;
-      const json = await res.json();
-      const pair = json?.result?.SOLUSD || Object.values(json?.result || {})[0] as any;
-      const p = parseFloat(pair?.c?.[0]);
-      return p > 5 && p < 10000 ? p : null;
+    // 2. Coinbase Spot Ticker
+    {
+      name: 'coinbase',
+      fetchPrice: async () => {
+        const res = await fetch('https://api.coinbase.com/v2/prices/SOL-USD/spot', {
+          headers: reqHeaders,
+          signal: AbortSignal.timeout(4000),
+        });
+        if (!res.ok) return null;
+        const json = await res.json();
+        const p = parseFloat(json?.data?.amount);
+        return p > 1 && p < 10000 ? p : null;
+      },
     },
-    // 3. CoinGecko Simple Price
-    async () => {
-      const res = await fetch(
-        'https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd',
-        { signal: AbortSignal.timeout(3500) }
-      );
-      if (!res.ok) return null;
-      const json = await res.json();
-      const p = Number(json?.solana?.usd);
-      return p > 5 && p < 10000 ? p : null;
+    // 3. CryptoCompare Public Spot
+    {
+      name: 'cryptocompare',
+      fetchPrice: async () => {
+        const res = await fetch('https://min-api.cryptocompare.com/data/price?fsym=SOL&tsyms=USD', {
+          headers: reqHeaders,
+          signal: AbortSignal.timeout(4000),
+        });
+        if (!res.ok) return null;
+        const json = await res.json();
+        const p = Number(json?.USD);
+        return p > 1 && p < 10000 ? p : null;
+      },
+    },
+    // 4. Kraken Public Ticker
+    {
+      name: 'kraken',
+      fetchPrice: async () => {
+        const res = await fetch('https://api.kraken.com/0/public/Ticker?pair=SOLUSD', {
+          headers: reqHeaders,
+          signal: AbortSignal.timeout(4000),
+        });
+        if (!res.ok) return null;
+        const json = await res.json();
+        const pair = (json?.result?.SOLUSD || Object.values(json?.result || {})[0]) as any;
+        const p = parseFloat(pair?.c?.[0]);
+        return p > 1 && p < 10000 ? p : null;
+      },
+    },
+    // 5. Binance.US Public Ticker
+    {
+      name: 'binance-us',
+      fetchPrice: async () => {
+        const res = await fetch('https://api.binance.us/api/v3/ticker/price?symbol=SOLUSD', {
+          headers: reqHeaders,
+          signal: AbortSignal.timeout(4000),
+        });
+        if (!res.ok) return null;
+        const json = await res.json();
+        const p = parseFloat(json?.price);
+        return p > 1 && p < 10000 ? p : null;
+      },
+    },
+    // 6. CoinGecko Simple Price
+    {
+      name: 'coingecko',
+      fetchPrice: async () => {
+        const res = await fetch(
+          'https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd',
+          { headers: reqHeaders, signal: AbortSignal.timeout(4000) }
+        );
+        if (!res.ok) return null;
+        const json = await res.json();
+        const p = Number(json?.solana?.usd);
+        return p > 1 && p < 10000 ? p : null;
+      },
     },
   ];
 
-  for (const fetchSource of sources) {
+  // Query first 3 feeds in parallel for lowest latency, then remaining sequentially if needed
+  try {
+    const fastWinner = await Promise.any(
+      sources.slice(0, 3).map(async (src) => {
+        const price = await src.fetchPrice();
+        if (!price || Number.isNaN(price)) throw new Error(`${src.name} returned null`);
+        return { price: Number(price.toFixed(2)), source: src.name };
+      })
+    );
+    cachedSolPrice = { price: fastWinner.price, fetchedAt: Date.now(), source: fastWinner.source };
+    return { price: fastWinner.price, isLive: true, source: fastWinner.source };
+  } catch {
+    // try backup feeds
+  }
+
+  for (const src of sources.slice(3)) {
     try {
-      const price = await fetchSource();
+      const price = await src.fetchPrice();
       if (price && !Number.isNaN(price)) {
         const rounded = Number(price.toFixed(2));
-        cachedSolPrice = { price: rounded, fetchedAt: Date.now() };
-        return rounded;
+        cachedSolPrice = { price: rounded, fetchedAt: Date.now(), source: src.name };
+        return { price: rounded, isLive: true, source: src.name };
       }
     } catch {
-      // try next source
+      // continue
     }
   }
 
-  return cachedSolPrice?.price || 182.50;
+  return {
+    price: cachedSolPrice?.price || FALLBACK_SOL_PRICE_USD,
+    isLive: Boolean(cachedSolPrice),
+    source: cachedSolPrice?.source || 'fallback',
+  };
+}
+
+export async function fetchLiveSolPriceUsd(): Promise<number> {
+  const res = await fetchLiveSolPriceDetailed();
+  return res.price;
 }
 
 /**

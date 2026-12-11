@@ -10,7 +10,7 @@ import {
   signUserToken,
   hashPassword,
   CloudUserRecord,
-} from './_db';
+} from './_db.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   setCorsHeaders(res);

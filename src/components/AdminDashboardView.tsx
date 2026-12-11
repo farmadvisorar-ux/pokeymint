@@ -62,7 +62,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const [users, setUsers] = useState<UserAdminSummary[]>(() => getAllUsersAdminSummary());
   const [ledger, setLedger] = useState<AuditLedgerEntry[]>(() => getAuditLedger());
   const [storageStatus, setStorageStatus] = useState<CloudStorageStatus | null>(null);
-  const [liveSolPrice, setLiveSolPrice] = useState<number>(182.50);
+  const [liveSolPrice, setLiveSolPrice] = useState<number>(58.0);
   const [isSyncingCloud, setIsSyncingCloud] = useState<boolean>(false);
 
   const [userSearch, setUserSearch] = useState<string>('');
