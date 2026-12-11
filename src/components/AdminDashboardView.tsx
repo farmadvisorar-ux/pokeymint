@@ -1170,12 +1170,15 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 </div>
               )}
 
-              {/* Single SOL Treasury Address Input */}
-              <div className="mt-5 p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
-                <div className="flex items-center justify-between">
+              {/* Single Hardcoded SOL Treasury Address Display */}
+              <div className="mt-5 p-4 rounded-xl bg-slate-950/80 border border-[#14F195]/30 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-bold text-xs text-white flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#14F195]" />
-                    Official SOL Receiving Wallet Address (Solana Mainnet-Beta)
+                    Official SOL Receiving Wallet Address (Hardcoded &amp; Locked)
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-400/40">
+                      IMMUTABLE
+                    </span>
                   </span>
                   <a
                     href={`https://solscan.io/account/${cryptoSettings.SOL}`}
@@ -1189,12 +1192,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 </div>
                 <input
                   type="text"
+                  readOnly
                   value={cryptoSettings.SOL}
-                  onChange={(e) =>
-                    setCryptoSettings({ SOL: e.target.value.trim() })
-                  }
-                  placeholder="Enter Solana Base58 wallet address..."
-                  className="w-full bg-slate-900 border border-slate-700/80 rounded-lg px-3 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-[#14F195]"
+                  className="w-full bg-slate-900 border border-[#14F195]/40 rounded-lg px-3 py-2.5 text-xs font-mono text-[#14F195] font-bold select-all focus:outline-none cursor-default"
                 />
               </div>
             </div>

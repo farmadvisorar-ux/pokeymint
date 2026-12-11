@@ -1,5 +1,8 @@
 import { PaymentReceipt, CryptoAsset, CryptoSymbol, UserWallet } from '../types/pokemon';
-import { getAdminSettings, getCryptoGatewaySettings } from './adminService';
+import {
+  getAdminSettings,
+  OFFICIAL_SOL_TREASURY_ADDRESS,
+} from './adminService';
 import { sendDepositReceiptEmail } from './emailService';
 
 const RECEIPTS_STORAGE_KEY = 'pokemint_payment_receipts_v3_sol';
@@ -16,10 +19,9 @@ export function setLiveSolRateCache(priceUsd: number): void {
   }
 }
 
-export function getCryptoAssets(overrideSolRate?: number, overrideTreasury?: string): CryptoAsset[] {
-  const custom = getCryptoGatewaySettings();
+export function getCryptoAssets(overrideSolRate?: number, _overrideTreasury?: string): CryptoAsset[] {
   const rate = overrideSolRate || liveSolRateCache;
-  const address = overrideTreasury || custom.SOL;
+  const address = OFFICIAL_SOL_TREASURY_ADDRESS;
 
   return [
     {
@@ -52,7 +54,6 @@ export interface LiveSolGatewayInfo {
  */
 export async function fetchLiveSolGatewayInfo(): Promise<LiveSolGatewayInfo> {
   const fallbackSettings = getAdminSettings();
-  const fallbackCrypto = getCryptoGatewaySettings();
 
   try {
     const res = await fetch('/api/sol-info', { cache: 'no-store' });
@@ -67,7 +68,7 @@ export async function fetchLiveSolGatewayInfo(): Promise<LiveSolGatewayInfo> {
           solPriceUsd: price,
           isLive: data.isLive !== false,
           priceSource: data.priceSource || 'server',
-          treasuryAddress: data.treasuryAddress || fallbackCrypto.SOL,
+          treasuryAddress: OFFICIAL_SOL_TREASURY_ADDRESS,
           minDepositUsd: Number(data.minDepositUsd) || fallbackSettings.minDepositUsd,
           coinsPerDollar: Number(data.coinsPerDollar) || fallbackSettings.coinsPerDollar,
           blockhash: data.blockhash || null,
@@ -82,7 +83,7 @@ export async function fetchLiveSolGatewayInfo(): Promise<LiveSolGatewayInfo> {
     solPriceUsd: liveSolRateCache,
     isLive: false,
     priceSource: 'fallback',
-    treasuryAddress: fallbackCrypto.SOL,
+    treasuryAddress: OFFICIAL_SOL_TREASURY_ADDRESS,
     minDepositUsd: fallbackSettings.minDepositUsd,
     coinsPerDollar: fallbackSettings.coinsPerDollar,
     blockhash: null,

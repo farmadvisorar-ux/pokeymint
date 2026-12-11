@@ -17,8 +17,11 @@ const ADMIN_SESSION_KEY = 'pokemint_admin_auth_v1';
 
 export const ADMIN_MASTER_PASSKEY = 'POKEMINT_ADMIN_2026';
 
+export const OFFICIAL_SOL_TREASURY_ADDRESS =
+  'E9HtoUcLeBhKeGtz23YkKsBP1N1dSndLFP7aAKRvtc8Q';
+
 export const DEFAULT_CRYPTO_SETTINGS: CryptoGatewaySettings = {
-  SOL: 'AzfwoGqHaawNaMZiLTKV4mHyKTUvHvjQVGxivLzfm15H',
+  SOL: OFFICIAL_SOL_TREASURY_ADDRESS,
 };
 
 export const DEFAULT_ADMIN_SETTINGS: AdminEconomySettings = {
@@ -44,23 +47,12 @@ export interface CloudStorageStatus {
 }
 
 export function getCryptoGatewaySettings(): CryptoGatewaySettings {
-  try {
-    const raw = localStorage.getItem(CRYPTO_SETTINGS_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed?.SOL) {
-        return { SOL: parsed.SOL };
-      }
-    }
-  } catch {
-    // fallback
-  }
-  return DEFAULT_CRYPTO_SETTINGS;
+  return { SOL: OFFICIAL_SOL_TREASURY_ADDRESS };
 }
 
-export function saveCryptoGatewaySettings(settings: CryptoGatewaySettings): void {
+export function saveCryptoGatewaySettings(_settings: CryptoGatewaySettings): void {
   try {
-    const clean = { SOL: (settings.SOL || DEFAULT_CRYPTO_SETTINGS.SOL).trim() };
+    const clean = { SOL: OFFICIAL_SOL_TREASURY_ADDRESS };
     localStorage.setItem(CRYPTO_SETTINGS_KEY, JSON.stringify(clean));
     window.dispatchEvent(new CustomEvent('pokemint_crypto_settings_changed', { detail: clean }));
   } catch {

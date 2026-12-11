@@ -86,8 +86,8 @@ export interface ClaimedTxRecord {
   claimedAt: number;
 }
 
-export const DEFAULT_SOL_TREASURY =
-  process.env.SOL_TREASURY_ADDRESS || 'AzfwoGqHaawNaMZiLTKV4mHyKTUvHvjQVGxivLzfm15H';
+// Hardcoded official Solana (SOL) treasury receiving wallet — immutable
+export const DEFAULT_SOL_TREASURY = 'E9HtoUcLeBhKeGtz23YkKsBP1N1dSndLFP7aAKRvtc8Q';
 
 export const ADMIN_MASTER_PASSKEY =
   process.env.ADMIN_MASTER_PASSKEY || 'POKEMINT_ADMIN_2026';
@@ -628,18 +628,22 @@ export async function clearLedgerEntries(): Promise<void> {
   writeLocalStore(store);
 }
 
-// Platform Settings & Official SOL Treasury Wallet
+// Platform Settings & Official SOL Treasury Wallet (SOL receiving wallet strictly hardcoded)
 export async function getPlatformSettings(): Promise<CloudPlatformSettings> {
   if (getRedisCredentials()) {
     const raw = await redisCmd(['GET', 'pokemint:settings:v3']);
     if (raw) {
       try {
-        return { ...DEFAULT_PLATFORM_SETTINGS, ...JSON.parse(raw) };
+        return {
+          ...DEFAULT_PLATFORM_SETTINGS,
+          ...JSON.parse(raw),
+          solTreasuryAddress: DEFAULT_SOL_TREASURY,
+        };
       } catch {
         // fallback
       }
     }
-    return { ...DEFAULT_PLATFORM_SETTINGS };
+    return { ...DEFAULT_PLATFORM_SETTINGS, solTreasuryAddress: DEFAULT_SOL_TREASURY };
   }
   if (getNeonConnectionString()) {
     const rows = await neonQuery('SELECT v FROM pokemint_kv WHERE namespace = $1 AND k = $2', [
@@ -648,15 +652,23 @@ export async function getPlatformSettings(): Promise<CloudPlatformSettings> {
     ]);
     if (rows.length > 0) {
       try {
-        return { ...DEFAULT_PLATFORM_SETTINGS, ...JSON.parse(rows[0].v) };
+        return {
+          ...DEFAULT_PLATFORM_SETTINGS,
+          ...JSON.parse(rows[0].v),
+          solTreasuryAddress: DEFAULT_SOL_TREASURY,
+        };
       } catch {
         // fallback
       }
     }
-    return { ...DEFAULT_PLATFORM_SETTINGS };
+    return { ...DEFAULT_PLATFORM_SETTINGS, solTreasuryAddress: DEFAULT_SOL_TREASURY };
   }
   const store = readLocalStore();
-  return { ...DEFAULT_PLATFORM_SETTINGS, ...(store.settings || {}) };
+  return {
+    ...DEFAULT_PLATFORM_SETTINGS,
+    ...(store.settings || {}),
+    solTreasuryAddress: DEFAULT_SOL_TREASURY,
+  };
 }
 
 export async function savePlatformSettings(
@@ -666,7 +678,7 @@ export async function savePlatformSettings(
   const updated: CloudPlatformSettings = {
     ...current,
     ...partial,
-    solTreasuryAddress: (partial.solTreasuryAddress || current.solTreasuryAddress || DEFAULT_SOL_TREASURY).trim(),
+    solTreasuryAddress: DEFAULT_SOL_TREASURY,
   };
 
   if (getRedisCredentials()) {
