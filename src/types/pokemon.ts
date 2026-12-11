@@ -109,6 +109,7 @@ export interface Transaction {
 
 export interface LiveDrop {
   id: string;
+  cardId?: string;
   trainer: string;
   cardName: string;
   cardImage: string;
@@ -117,6 +118,10 @@ export interface LiveDrop {
   marketPriceUsd: number;
   timeAgo: string;
   setCode?: string;
+  packName?: string;
+  pulledAt?: number;
+  isNew?: boolean;
+  tier?: 'sovereign' | 'whale' | 'high_roller' | 'sir';
 }
 
 export interface UserProfile {

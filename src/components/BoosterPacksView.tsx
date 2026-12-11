@@ -1,6 +1,13 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { BoosterPack, LiveDrop, UserProfile } from '../types/pokemon';
-import { BOOSTER_PACKS, FREE_WELCOME_PACK, INITIAL_LIVE_DROPS } from '../services/pokemonTcgApi';
+import {
+  BOOSTER_PACKS,
+  FREE_WELCOME_PACK,
+  INITIAL_LIVE_DROPS,
+  TOP_24H_DROPS,
+  TOP_7D_DROPS,
+  generateLivePullDrop,
+} from '../services/pokemonTcgApi';
 import { getAdminSettings } from '../services/adminService';
 import { useLiveSolPrice, formatSolAmount } from '../hooks/useLiveSolPrice';
 import {
@@ -19,6 +26,8 @@ import {
   Wallet,
   Music,
   Eye,
+  Users,
+  Activity,
 } from 'lucide-react';
 import { sound } from '../utils/audio';
 import { JUPITER_BUY_URL, MOONSHOOT_BUY_URL, SolanaMark } from './Navbar';
@@ -505,10 +514,71 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
   const { priceUsd: solPriceUsd } = useLiveSolPrice();
   const [selectedFilter, setSelectedFilter] = useState<string>('all');
   const [liveFilter, setLiveFilter] = useState<'live' | '24h' | '7d'>('live');
-  const [liveDrops] = useState<LiveDrop[]>(INITIAL_LIVE_DROPS);
+  const [liveDrops, setLiveDrops] = useState<LiveDrop[]>(() => INITIAL_LIVE_DROPS);
+  const [nowTick, setNowTick] = useState<number>(() => Date.now());
+  const [onlineUsers, setOnlineUsers] = useState<number>(2847);
+  const [packsRippedToday, setPacksRippedToday] = useState<number>(18492);
+  const [volume24hUsd, setVolume24hUsd] = useState<number>(14820000);
+  const [latestHitFlashKey, setLatestHitFlashKey] = useState<number>(0);
   const [showPackToast, setShowPackToast] = useState<boolean>(true);
   const [isHowItWorksOpen, setIsHowItWorksOpen] = useState<boolean>(false);
   const [exploringPack, setExploringPack] = useState<BoosterPack | null>(null);
+
+  // Live relative clock tick (updates "JUST NOW" -> "3s ago" -> "12s ago" every second)
+  useEffect(() => {
+    const clock = window.setInterval(() => {
+      setNowTick(Date.now());
+    }, 1000);
+    return () => window.clearInterval(clock);
+  }, []);
+
+  // Organic real-time incoming high-value pulls stream & live community activity counters
+  useEffect(() => {
+    let timerId: number;
+    let active = true;
+
+    const scheduleNextPull = () => {
+      const delayMs = 2600 + Math.floor(Math.random() * 1900); // Natural 2.6s - 4.5s cadence
+      timerId = window.setTimeout(() => {
+        if (!active) return;
+
+        const nextDrop = generateLivePullDrop(0);
+        setLiveDrops((prev) => {
+          const aged = prev.slice(0, 17).map((item) =>
+            item.isNew ? { ...item, isNew: false } : item
+          );
+          return [nextDrop, ...aged];
+        });
+        setLatestHitFlashKey((k) => k + 1);
+        setPacksRippedToday((n) => n + 1 + Math.floor(Math.random() * 4));
+        setVolume24hUsd((v) => v + Math.min(nextDrop.marketPriceUsd, 250000));
+        setOnlineUsers((u) => {
+          const delta = Math.floor(Math.random() * 23) - 10; // lively ± fluctuation
+          return Math.max(2690, Math.min(3240, u + delta));
+        });
+
+        scheduleNextPull();
+      }, delayMs);
+    };
+
+    scheduleNextPull();
+    return () => {
+      active = false;
+      window.clearTimeout(timerId);
+    };
+  }, []);
+
+  const formatDropAge = (drop: LiveDrop): string => {
+    if (!drop.pulledAt || liveFilter !== 'live') return drop.timeAgo.toUpperCase();
+    const diffSec = Math.max(0, Math.floor((nowTick - drop.pulledAt) / 1000));
+    if (diffSec <= 3) return 'JUST NOW';
+    if (diffSec < 60) return `${diffSec}S AGO`;
+    return `${Math.floor(diffSec / 60)}M AGO`;
+  };
+
+  const displayedDrops =
+    liveFilter === 'live' ? liveDrops : liveFilter === '24h' ? TOP_24H_DROPS : TOP_7D_DROPS;
+  const latestLiveDrop = liveDrops[0];
 
   // Interactive 3D tilt for the monumental $750,000 Sovereign Spotlight Pack
   const [vaultTilt, setVaultTilt] = useState<{ x: number; y: number; sx: number; sy: number }>({
@@ -609,6 +679,14 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
                   <SolanaMark className="w-3 h-3" />
                   <span>SOL ${solPriceUsd.toFixed(2)} LIVE</span>
                 </button>
+
+                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950/70 border border-emerald-400/40 text-[11px] font-mono font-black text-emerald-300 shadow-md">
+                  <span className="flex h-2 w-2 relative">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#14F195] opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#14F195]" />
+                  </span>
+                  <span className="tabular-nums">{onlineUsers.toLocaleString()} ONLINE</span>
+                </div>
               </div>
 
               {/* Monumental Impact Headline */}
@@ -969,49 +1047,190 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
         </div>
 
         {/* ====================================================================
-            LIVE PULLS SHOWCASE CAROUSEL
+            REAL-TIME HIGH-VALUE LIVE PULLS FEED & COMMUNITY TELEMETRY
            ==================================================================== */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5 text-sm font-black uppercase tracking-wider text-white">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#14F195] shadow-[0_0_12px_#14F195] lp-live-dot" />
-              <span>LIVE PULLS FEED</span>
+        <div className="obsidian-panel rounded-[2rem] p-5 sm:p-6 space-y-4 relative overflow-hidden">
+          {/* Subtle Top Ambient Line */}
+          <div className="absolute top-0 inset-x-10 h-px bg-gradient-to-r from-transparent via-[#14F195]/50 to-transparent pointer-events-none" />
+
+          {/* Row 1: Title, Live Community Counters & Filter Tabs */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-3">
+              {/* Live Feed Heading */}
+              <div className="flex items-center gap-2.5 text-sm sm:text-base font-black uppercase tracking-wider text-white font-display">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#14F195] shadow-[0_0_14px_#14F195] lp-live-dot" />
+                <span>LIVE PULLS FEED</span>
+                <span className="text-[10px] font-mono font-black px-2 py-0.5 rounded-full bg-[#14F195]/15 border border-[#14F195]/40 text-[#14F195]">
+                  STREAMING
+                </span>
+              </div>
+
+              <div className="hidden sm:block h-4 w-px bg-white/10" />
+
+              {/* Bustling Online Trainers Avatar Stack + Live Counter */}
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/60 border border-white/10">
+                <div className="flex -space-x-1.5">
+                  {[
+                    { init: 'S', bg: 'from-amber-400 to-orange-500 text-black' },
+                    { init: 'V', bg: 'from-[#14F195] to-cyan-400 text-black' },
+                    { init: 'K', bg: 'from-purple-500 to-pink-500 text-white' },
+                    { init: 'Z', bg: 'from-[#CCFF00] to-emerald-400 text-black' },
+                  ].map((av, i) => (
+                    <span
+                      key={i}
+                      className={`w-5 h-5 rounded-full bg-gradient-to-br ${av.bg} text-[9px] font-black flex items-center justify-center ring-2 ring-[#07080D]`}
+                    >
+                      {av.init}
+                    </span>
+                  ))}
+                </div>
+                <Users className="w-3.5 h-3.5 text-[#14F195] ml-0.5" />
+                <span className="text-[11px] font-mono font-black text-white tabular-nums">
+                  {onlineUsers.toLocaleString()}
+                </span>
+                <span className="text-[10px] font-bold uppercase text-slate-400 hidden sm:inline">
+                  Ripping Live
+                </span>
+              </div>
+
+              {/* Packs Ripped Today Live Counter */}
+              <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/50 border border-white/10 text-[11px] font-mono">
+                <Activity className="w-3.5 h-3.5 text-[#CCFF00]" />
+                <span className="text-slate-400 font-sans text-[10px] font-bold uppercase">
+                  Today:
+                </span>
+                <span className="text-[#CCFF00] font-black tabular-nums">
+                  {packsRippedToday.toLocaleString()}
+                </span>
+                <span className="text-slate-500 text-[10px]">packs</span>
+              </div>
+
+              {/* 24H Pull Volume Live Counter */}
+              <div className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/30 text-[11px] font-mono">
+                <Crown className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />
+                <span className="text-amber-200 font-black tabular-nums">
+                  ${(volume24hUsd / 1000000).toFixed(2)}M+
+                </span>
+                <span className="text-amber-300/70 text-[10px] font-sans font-bold uppercase">
+                  24H Pulls
+                </span>
+              </div>
             </div>
 
-            <div className="flex items-center gap-1.5 bg-[#0C0E16] border border-white/10 p-1 rounded-xl text-xs font-bold uppercase">
+            {/* Functional Filter Switcher */}
+            <div className="flex items-center gap-1.5 bg-black/65 border border-white/10 p-1 rounded-xl text-xs font-bold uppercase self-start lg:self-auto">
               {(['live', '24h', '7d'] as const).map((mode) => (
                 <button
                   key={mode}
-                  onClick={() => setLiveFilter(mode)}
-                  className={`px-3 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer ${
+                  onClick={() => {
+                    sound.playCardFlip();
+                    setLiveFilter(mode);
+                  }}
+                  className={`px-3.5 py-1.5 rounded-lg text-[11px] font-black transition-all cursor-pointer flex items-center gap-1.5 ${
                     liveFilter === mode
-                      ? 'bg-[#CCFF00] text-black shadow-sm'
+                      ? 'bg-[#CCFF00] text-black shadow-md shadow-[#CCFF00]/20'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  {mode === 'live' ? 'LIVE' : mode === '24h' ? 'TOP 24H' : 'TOP 7D'}
+                  {mode === 'live' && (
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        liveFilter === 'live' ? 'bg-black animate-pulse' : 'bg-[#14F195]'
+                      }`}
+                    />
+                  )}
+                  <span>{mode === 'live' ? 'LIVE' : mode === '24h' ? 'TOP 24H' : 'TOP 7D'}</span>
                 </button>
               ))}
             </div>
           </div>
 
+          {/* Row 2: Live Breaking Hit Ticker Strip (Pulses on Every Incoming Pull!) */}
+          {latestLiveDrop && (
+            <div
+              key={latestHitFlashKey}
+              onClick={() => {
+                sound.playCardFlip();
+                if (onInspectCard) onInspectCard(latestLiveDrop.cardId || latestLiveDrop.id);
+              }}
+              className="animate-breaking-hit flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500/12 via-black/75 to-[#14F195]/10 border border-amber-400/35 hover:border-amber-300 transition-all cursor-pointer group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <img
+                  src={latestLiveDrop.cardImage}
+                  alt={latestLiveDrop.cardName}
+                  className="w-8 h-11 rounded-md object-cover border border-amber-400/60 shadow shrink-0"
+                  referrerPolicy="no-referrer"
+                />
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                    <span className="px-2 py-0.5 rounded-full bg-amber-400 text-black text-[9px] font-black uppercase tracking-wider shrink-0">
+                      ⚡ JUST PULLED
+                    </span>
+                    <span className="font-mono font-black text-[#CCFF00]">
+                      @{latestLiveDrop.trainer}
+                    </span>
+                    <span className="text-slate-400">hit</span>
+                    <span className="font-black text-white truncate max-w-[220px] sm:max-w-[300px]">
+                      {latestLiveDrop.cardName}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 text-[10px] text-slate-400 font-mono mt-0.5">
+                    <span>From {latestLiveDrop.packName || latestLiveDrop.setCode}</span>
+                    <span>•</span>
+                    <span className="text-[#14F195] font-bold">
+                      {formatDropAge(latestLiveDrop)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 shrink-0 ml-auto">
+                <div className="text-right font-mono">
+                  <span className="text-sm sm:text-base font-black text-amber-300 block leading-tight">
+                    $
+                    {latestLiveDrop.marketPriceUsd.toLocaleString('en-US', {
+                      maximumFractionDigits: latestLiveDrop.marketPriceUsd >= 1000 ? 0 : 2,
+                    })}
+                  </span>
+                  <span className="text-[10px] text-[#14F195] font-bold block">
+                    ≈ {formatSolAmount(latestLiveDrop.marketPriceUsd, solPriceUsd)} SOL
+                  </span>
+                </div>
+                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-black uppercase px-2.5 py-1.5 rounded-lg bg-white/[0.06] group-hover:bg-[#CCFF00] group-hover:text-black text-slate-200 border border-white/10 transition-colors">
+                  <Eye className="w-3 h-3" />
+                  <span>Inspect</span>
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* Row 3: Continuously Streaming High-Value Pull Cards */}
           <div className="flex items-center gap-4 overflow-x-auto no-scrollbar scroll-smooth py-2">
-            {liveDrops.map((drop) => {
-              const isMythic = drop.marketPriceUsd >= 1000;
+            {displayedDrops.map((drop, index) => {
+              const isSovereignHit = drop.marketPriceUsd >= 40000;
+              const isWhaleHit = !isSovereignHit && drop.marketPriceUsd >= 1500;
+              const ageLabel = formatDropAge(drop);
+              const isJustNow = ageLabel === 'JUST NOW';
+
               return (
                 <div
                   key={drop.id}
                   onClick={() => {
                     sound.playCardFlip();
-                    if (onInspectCard) onInspectCard(drop.id);
+                    if (onInspectCard) onInspectCard(drop.cardId || drop.id);
                   }}
-                  className="w-40 sm:w-44 md:w-48 shrink-0 flex flex-col group cursor-pointer select-none"
+                  className={`w-44 sm:w-48 md:w-52 shrink-0 flex flex-col group cursor-pointer select-none ${
+                    drop.isNew && liveFilter === 'live' ? 'animate-live-drop-enter' : ''
+                  }`}
                 >
                   <div
-                    className={`relative aspect-[2.5/3.5] rounded-2xl overflow-hidden shadow-2xl border transition-all duration-300 bg-[#07080D] ${
-                      isMythic
-                        ? 'border-amber-400/70 shadow-[0_0_30px_rgba(245,158,11,0.28)] group-hover:border-amber-300'
-                        : 'border-white/10 group-hover:border-[#CCFF00] group-hover:shadow-[0_0_30px_rgba(204,255,0,0.3)]'
+                    className={`relative aspect-[2.5/3.5] rounded-2xl overflow-hidden shadow-2xl border-2 transition-all duration-300 bg-[#07080D] ${
+                      isSovereignHit
+                        ? 'border-amber-400/80 shadow-[0_0_32px_rgba(245,158,11,0.32)] group-hover:border-amber-300'
+                        : isWhaleHit
+                        ? 'border-[#14F195]/60 shadow-[0_0_24px_rgba(20,241,149,0.22)] group-hover:border-[#14F195]'
+                        : 'border-[#CCFF00]/45 shadow-[0_0_20px_rgba(204,255,0,0.14)] group-hover:border-[#CCFF00]'
                     }`}
                   >
                     <img
@@ -1025,41 +1244,98 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
                       }}
                     />
 
-                    <div className="holographic-specular opacity-0 group-hover:opacity-80 transition-opacity duration-300" />
+                    <div className="holographic-specular opacity-20 group-hover:opacity-85 transition-opacity duration-300" />
 
+                    {/* Top Left Tier / Rank Pill */}
+                    <div className="absolute top-2 left-2 z-20">
+                      {liveFilter !== 'live' ? (
+                        <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400 text-black shadow-md flex items-center gap-1">
+                          <Trophy className="w-2.5 h-2.5" />
+                          <span>#{index + 1}</span>
+                        </span>
+                      ) : isSovereignHit ? (
+                        <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-black shadow-md flex items-center gap-1">
+                          <Crown className="w-2.5 h-2.5 fill-current" />
+                          <span>SOVEREIGN</span>
+                        </span>
+                      ) : isWhaleHit ? (
+                        <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-[#14F195] text-black shadow-md flex items-center gap-1">
+                          <Gem className="w-2.5 h-2.5" />
+                          <span>WHALE</span>
+                        </span>
+                      ) : (
+                        <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-[#CCFF00] text-black shadow-md flex items-center gap-1">
+                          <Flame className="w-2.5 h-2.5" />
+                          <span>SIR HIT</span>
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Top Right Live Ticking Timestamp */}
                     <div className="absolute top-2 right-2 z-20">
-                      <span className="text-[10px] font-black uppercase text-white bg-black/85 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-white/20 flex items-center gap-1.5 shadow-md">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#14F195] shadow-[0_0_6px_#14F195]" />
-                        <span>{drop.timeAgo.toUpperCase()}</span>
+                      <span
+                        className={`text-[9px] font-mono font-black uppercase backdrop-blur-md px-2 py-0.5 rounded-full border flex items-center gap-1 shadow-md ${
+                          isJustNow
+                            ? 'bg-[#14F195] text-black border-[#14F195]'
+                            : 'bg-black/85 text-white border-white/20'
+                        }`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            isJustNow
+                              ? 'bg-black animate-ping'
+                              : 'bg-[#14F195] shadow-[0_0_6px_#14F195]'
+                          }`}
+                        />
+                        <span>{ageLabel}</span>
                       </span>
                     </div>
 
-                    <div className="absolute bottom-2 inset-x-2 z-20 bg-black/88 backdrop-blur-md px-2.5 py-1.5 rounded-xl border border-white/15 flex items-center justify-between text-[10px] font-mono shadow-lg">
-                      <span
-                        className={`font-black tracking-wide ${
-                          isMythic ? 'text-amber-300' : 'text-white'
-                        }`}
-                      >
-                        $
-                        {drop.marketPriceUsd.toLocaleString('en-US', {
-                          maximumFractionDigits: drop.marketPriceUsd >= 1000 ? 0 : 2,
-                        })}
-                      </span>
-                      <span className="text-slate-400 font-bold uppercase truncate max-w-[68px]">
-                        {drop.trainer.substring(0, 7).toUpperCase()}
-                      </span>
+                    {/* Bottom Obsidian Price + SOL + Trainer Plate */}
+                    <div className="absolute bottom-2 inset-x-2 z-20 bg-black/90 backdrop-blur-md px-2.5 py-2 rounded-xl border border-white/15 space-y-1 shadow-lg">
+                      <div className="flex items-center justify-between gap-1 font-mono">
+                        <span
+                          className={`text-xs font-black tracking-tight ${
+                            isSovereignHit
+                              ? 'text-amber-300'
+                              : isWhaleHit
+                              ? 'text-[#14F195]'
+                              : 'text-[#CCFF00]'
+                          }`}
+                        >
+                          $
+                          {drop.marketPriceUsd.toLocaleString('en-US', {
+                            maximumFractionDigits: drop.marketPriceUsd >= 1000 ? 0 : 2,
+                          })}
+                        </span>
+                        <span className="text-[9px] font-bold text-[#14F195]">
+                          {formatSolAmount(drop.marketPriceUsd, solPriceUsd)} SOL
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-1 text-[9px] font-mono border-t border-white/10 pt-1">
+                        <span className="text-slate-200 font-bold truncate">
+                          @{drop.trainer}
+                        </span>
+                        <span className="text-slate-500 uppercase shrink-0">VERIFIED</span>
+                      </div>
                     </div>
                   </div>
 
-                  <div className="pt-2 px-0.5 text-left">
+                  {/* Card Name & Pack Origin */}
+                  <div className="pt-2 px-0.5 text-left space-y-0.5">
+                    <span className="text-xs font-black text-white truncate block group-hover:text-[#CCFF00] transition-colors">
+                      {drop.cardName}
+                    </span>
                     <span
-                      className={`text-[11px] font-mono font-bold uppercase tracking-tight truncate block transition-colors ${
-                        isMythic
-                          ? 'text-amber-300'
-                          : 'text-white group-hover:text-[#CCFF00]'
+                      className={`text-[10px] font-mono font-bold uppercase tracking-tight truncate block ${
+                        isSovereignHit
+                          ? 'text-amber-300/90'
+                          : isWhaleHit
+                          ? 'text-[#14F195]/90'
+                          : 'text-slate-400'
                       }`}
                     >
-                      {drop.setCode || '2026 POKEMINT TCG'}
+                      {drop.setCode || 'POKÉMINT VAULT'}
                     </span>
                   </div>
                 </div>
