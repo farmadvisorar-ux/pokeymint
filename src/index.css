@@ -751,8 +751,8 @@ div[id*="netlify"],
 /* Studio dark background seamless blending for newly generated 3D pack renders */
 .studio-render-blend {
   mix-blend-mode: lighten;
-  mask-image: radial-gradient(ellipse 84% 90% at 50% 50%, #000 74%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 84% 90% at 50% 50%, #000 74%, transparent 100%);
+  mask-image: radial-gradient(ellipse 68% 82% at 50% 50%, #000 62%, transparent 95%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 82% at 50% 50%, #000 62%, transparent 95%);
 }
 
 @keyframes slow-spin-aura {

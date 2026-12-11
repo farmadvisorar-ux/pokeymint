@@ -258,7 +258,9 @@ const NextGenPackCard: React.FC<{
             onExploreClick(pack);
           }}
           title={`Explore ${pack.name} contents & odds`}
-          className="relative z-20 w-56 h-76 flex items-center justify-center transition-transform duration-150 ease-out select-none cursor-pointer"
+          className={`relative z-20 w-56 h-76 flex items-center justify-center transition-transform duration-150 ease-out select-none cursor-pointer ${
+            isStudioJpg ? 'mix-blend-lighten' : ''
+          }`}
           style={{
             transform: isHovered
               ? `perspective(1000px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) scale3d(1.09, 1.09, 1.09)`

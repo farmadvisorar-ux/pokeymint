@@ -142,10 +142,10 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {/* MAIN STICKY GLASS NAVBAR */}
-      <header className="sticky top-0 z-40 bg-[#05060B]/88 backdrop-blur-xl border-b border-white/[0.08] px-4 md:px-8 py-3 shadow-[0_10px_40px_rgba(0,0,0,0.6)]">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 md:gap-6">
+      <header className="sticky top-0 z-40 bg-[#05060B]/88 backdrop-blur-xl border-b border-white/[0.08] px-3 sm:px-6 lg:px-8 py-3 shadow-[0_10px_40px_rgba(0,0,0,0.6)]">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 lg:gap-4">
           {/* Zone 1: Brand & Core Nav */}
-          <div className="flex items-center gap-4 lg:gap-6 shrink-0">
+          <div className="flex items-center gap-3 lg:gap-4 shrink-0">
             <div
               onClick={() => setCurrentTab('packs')}
               className="flex items-center gap-2.5 cursor-pointer whitespace-nowrap shrink-0 group select-none"
@@ -174,13 +174,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="hidden md:block h-6 w-px bg-white/10" />
 
             {/* Nav Tabs */}
-            <nav className="hidden md:flex items-center gap-1.5 text-xs font-black uppercase tracking-wider">
+            <nav className="hidden md:flex items-center gap-1 text-xs font-black uppercase tracking-wider">
               <button
                 onClick={() => {
                   setCurrentTab('packs');
                   sound.playCardFlip();
                 }}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-xl transition-all cursor-pointer ${
                   currentTab === 'packs'
                     ? 'bg-white/[0.08] text-[#CCFF00] shadow-inner border border-white/15'
                     : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
@@ -195,7 +195,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setCurrentTab('vault');
                   sound.playCardFlip();
                 }}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-xl transition-all cursor-pointer ${
                   currentTab === 'vault'
                     ? 'bg-white/[0.08] text-[#CCFF00] shadow-inner border border-white/15'
                     : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
@@ -215,7 +215,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setCurrentTab('leaderboard');
                   sound.playCardFlip();
                 }}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-xl transition-all cursor-pointer ${
                   currentTab === 'leaderboard'
                     ? 'bg-white/[0.08] text-[#CCFF00] shadow-inner border border-white/15'
                     : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
@@ -230,7 +230,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setCurrentTab('odds');
                   sound.playCardFlip();
                 }}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-xl transition-all cursor-pointer ${
                   currentTab === 'odds'
                     ? 'bg-white/[0.08] text-[#CCFF00] shadow-inner border border-white/15'
                     : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
@@ -245,11 +245,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                   if (onOpenSupport) onOpenSupport();
                   sound.playCardFlip();
                 }}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.04] transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.04] transition-all cursor-pointer"
                 title="Support (support@pokeymint.com)"
               >
                 <Mail className="w-4 h-4 text-[#CCFF00]" />
-                <span className="hidden xl:inline">Support</span>
+                <span className="hidden 2xl:inline">Support</span>
               </button>
             </nav>
           </div>
@@ -283,7 +283,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   sound.playCardFlip();
                 }
               }}
-              className={`hidden xl:flex items-center gap-2 border px-3 py-1.5 rounded-xl transition-all group ${
+              className={`hidden 2xl:flex items-center gap-2 border px-3 py-1.5 rounded-xl transition-all group ${
                 currentUser?.hasClaimedFreePack
                   ? 'bg-[#10121B] border-white/10 opacity-55 cursor-default'
                   : 'bg-gradient-to-r from-purple-950/90 via-indigo-950/80 to-purple-950/90 border-purple-500/40 hover:border-[#CCFF00]/60 cursor-pointer shadow-lg'
