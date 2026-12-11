@@ -777,6 +777,83 @@ div[id*="netlify"],
   scrollbar-width: none;
 }
 
+/* ============================================================================
+   UNIFIED OBSIDIAN LUXURY PANELS & LIVE MUSIC VISUALIZER
+   ============================================================================ */
+
+.obsidian-panel {
+  background: linear-gradient(165deg, rgba(17, 20, 32, 0.92) 0%, rgba(9, 11, 18, 0.96) 60%, rgba(5, 6, 10, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 24px 60px -20px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px);
+}
+
+.obsidian-modal-shell {
+  background:
+    radial-gradient(ellipse 75% 40% at 50% 0%, rgba(204, 255, 0, 0.07), transparent 70%),
+    linear-gradient(165deg, rgba(16, 19, 30, 0.98) 0%, rgba(8, 10, 16, 0.99) 55%, #05060a 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 35px 100px -15px rgba(0, 0, 0, 0.98),
+    0 0 50px -20px rgba(204, 255, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.obsidian-podium-gold {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.2), transparent 62%),
+    radial-gradient(circle at 50% 100%, rgba(204, 255, 0, 0.08), transparent 60%),
+    linear-gradient(170deg, rgba(28, 25, 14, 0.95) 0%, rgba(11, 12, 19, 0.98) 55%, #05060a 100%);
+  border: 1.5px solid rgba(250, 204, 21, 0.65);
+  box-shadow:
+    0 30px 75px -15px rgba(0, 0, 0, 0.95),
+    0 0 45px -10px rgba(250, 204, 21, 0.28),
+    inset 0 1px 0 rgba(254, 240, 138, 0.35);
+}
+
+/* Live Tilt-Rips Style Music Equalizer Bars */
+@keyframes eq-dance-1 {
+  0%, 100% { height: 28%; }
+  45% { height: 95%; }
+  75% { height: 50%; }
+}
+@keyframes eq-dance-2 {
+  0%, 100% { height: 85%; }
+  35% { height: 32%; }
+  70% { height: 100%; }
+}
+@keyframes eq-dance-3 {
+  0%, 100% { height: 42%; }
+  50% { height: 90%; }
+  80% { height: 25%; }
+}
+@keyframes eq-dance-4 {
+  0%, 100% { height: 70%; }
+  40% { height: 100%; }
+  75% { height: 30%; }
+}
+
+.eq-bar-1 { animation: eq-dance-1 0.55s ease-in-out infinite; }
+.eq-bar-2 { animation: eq-dance-2 0.44s ease-in-out infinite; }
+.eq-bar-3 { animation: eq-dance-3 0.62s ease-in-out infinite; }
+.eq-bar-4 { animation: eq-dance-4 0.48s ease-in-out infinite; }
+
+/* Shimmering Progress Fill */
+@keyframes progress-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+.progress-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+  animation: progress-shimmer 2.4s ease-in-out infinite;
+}
+
+
 
 
 

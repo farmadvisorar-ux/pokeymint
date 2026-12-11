@@ -69,8 +69,8 @@ export const SupportEmailModal: React.FC<SupportEmailModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg bg-[#0E1017] border border-[#232738] rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl animate-in fade-in duration-200">
+      <div className="relative w-full max-w-lg obsidian-modal-shell rounded-3xl overflow-hidden flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-[#1E2230] bg-[#12141D]">
           <div className="flex items-center gap-3">
@@ -178,9 +178,9 @@ export const SupportEmailModal: React.FC<SupportEmailModalProps> = ({
                   className="w-full bg-[#141622] border border-[#2A2F42] rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#CCFF00]"
                 >
                   <option value="general">General Support</option>
-                  <option value="deposit">Deposit &amp; Crypto Payments</option>
+                  <option value="deposit">SOL Deposits &amp; Verification</option>
                   <option value="packs">Pack Opening &amp; Odds</option>
-                  <option value="shipping">Card Vault &amp; Digital Stash</option>
+                  <option value="shipping">Digital Card Vault &amp; Stash</option>
                 </select>
               </div>
 

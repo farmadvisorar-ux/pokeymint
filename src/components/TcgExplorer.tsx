@@ -51,21 +51,21 @@ export const TcgExplorer: React.FC<TcgExplorerProps> = ({
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 space-y-6 pb-20">
       {/* Header */}
-      <div className="border-b border-slate-800/80 pb-6 space-y-2">
-        <div className="flex items-center gap-2 text-xs font-bold text-amber-400">
+      <div className="border-b border-white/10 pb-6 space-y-2">
+        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#CCFF00]">
           <Layers className="w-4 h-4" />
-          <span>OFFICIAL POKÉMON TCG DATABASE</span>
+          <span>POKÉMON TCG REFERENCE CATALOG</span>
         </div>
-        <h1 className="text-2xl md:text-3xl font-black text-white font-display">
+        <h1 className="text-2xl md:text-4xl font-black text-white uppercase tracking-tight font-display">
           Live Pokémon Card Explorer
         </h1>
         <p className="text-xs text-slate-400">
-          Browse cards directly from the Pokémon TCG API. Check real market values and calculated PokéMint coin exchange rates.
+          Browse reference cards from the Pokémon TCG catalog. Inspect market valuation estimates and calculated PokéMint PokéCoin sell-back values.
         </p>
       </div>
 
       {/* Search Input & Quick Tags */}
-      <div className="space-y-3">
+      <div className="obsidian-panel rounded-2xl p-4 sm:p-5 space-y-3">
         <form onSubmit={handleSearch} className="flex gap-2 max-w-xl">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -74,16 +74,16 @@ export const TcgExplorer: React.FC<TcgExplorerProps> = ({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by Pokémon name (e.g., Charizard, Umbreon, Pikachu)..."
-              className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-colors"
+              className="w-full bg-black/60 border border-white/15 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#CCFF00] transition-colors"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-xs shadow-md transition-all active:scale-95 disabled:opacity-50"
+            className="lastpack-btn-lime font-black uppercase px-5 py-2.5 rounded-xl text-xs shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
           >
-            {loading ? 'Searching...' : 'Search API'}
+            {loading ? 'Searching...' : 'Search'}
           </button>
         </form>
 
@@ -94,10 +94,10 @@ export const TcgExplorer: React.FC<TcgExplorerProps> = ({
             <button
               key={tag}
               onClick={() => handleTagClick(tag)}
-              className={`text-xs px-2.5 py-1 rounded-lg border transition-colors ${
+              className={`text-xs px-2.5 py-1 rounded-lg border transition-colors cursor-pointer ${
                 query.toLowerCase() === tag.toLowerCase()
-                  ? 'bg-amber-500/20 border-amber-500/60 text-amber-300 font-bold'
-                  : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'
+                  ? 'bg-[#CCFF00]/15 border-[#CCFF00]/60 text-[#CCFF00] font-bold'
+                  : 'bg-black/50 border-white/10 text-slate-400 hover:text-white hover:border-white/25'
               }`}
             >
               {tag}
@@ -109,20 +109,20 @@ export const TcgExplorer: React.FC<TcgExplorerProps> = ({
       {/* Results Grid */}
       {loading ? (
         <div className="py-20 text-center space-y-3">
-          <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto" />
+          <div className="w-8 h-8 border-2 border-[#CCFF00] border-t-transparent rounded-full animate-spin mx-auto" />
           <span className="text-xs text-slate-400 block">
-            Querying Pokémon TCG API...
+            Querying Pokémon TCG catalog...
           </span>
         </div>
       ) : cards.length > 0 ? (
         <div className="space-y-4">
           <div className="flex items-center justify-between text-xs text-slate-400">
             <span>
-              Found <strong className="text-white">{cards.length}</strong> cards for "{query}"
+              Found <strong className="text-white">{cards.length}</strong> cards for &ldquo;{query}&rdquo;
             </span>
             <button
               onClick={onJumpToPacks}
-              className="text-amber-400 hover:underline font-semibold flex items-center gap-1"
+              className="text-[#CCFF00] hover:underline font-bold flex items-center gap-1 cursor-pointer"
             >
               <Flame className="w-3.5 h-3.5" />
               <span>Rip Packs to Hunt These</span>
@@ -131,7 +131,9 @@ export const TcgExplorer: React.FC<TcgExplorerProps> = ({
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
             {cards.map((card) => {
+              const price = card.tcgplayer?.marketPrice || 1.0;
               const isSecret =
+                price >= 100 ||
                 card.rarity?.includes('Secret') ||
                 card.rarity?.includes('Special') ||
                 card.rarity?.includes('Gold');
@@ -141,10 +143,10 @@ export const TcgExplorer: React.FC<TcgExplorerProps> = ({
                 <div
                   key={card.id}
                   onClick={() => onInspectCard(card)}
-                  className="group relative rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 p-2.5 flex flex-col justify-between space-y-2 cursor-pointer transition-all duration-200 hover:-translate-y-1 shadow-md hover:shadow-xl"
+                  className="group relative rounded-2xl pack-card-obsidian border border-white/10 hover:border-[#CCFF00]/60 p-2.5 flex flex-col justify-between space-y-2 cursor-pointer transition-all duration-200 hover:-translate-y-1.5"
                 >
                   {/* Card Image */}
-                  <div className="relative w-full aspect-[2.5/3.5] rounded-lg overflow-hidden bg-slate-950 border border-slate-800">
+                  <div className="relative w-full aspect-[2.5/3.5] rounded-xl overflow-hidden bg-black border border-white/10">
                     {isSecret && (
                       <div className="absolute inset-0 secret-rare-gradient pointer-events-none z-10" />
                     )}
@@ -155,11 +157,11 @@ export const TcgExplorer: React.FC<TcgExplorerProps> = ({
                     <img
                       src={card.images.small}
                       alt={card.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 card-img-crisp"
                       referrerPolicy="no-referrer"
                     />
 
-                    <div className="absolute bottom-1.5 right-1.5 p-1 rounded-full bg-black/70 text-slate-300 group-hover:text-white transition-colors">
+                    <div className="absolute bottom-1.5 right-1.5 p-1 rounded-full bg-black/75 text-slate-300 group-hover:text-white transition-colors">
                       <Eye className="w-3 h-3" />
                     </div>
                   </div>
@@ -167,17 +169,21 @@ export const TcgExplorer: React.FC<TcgExplorerProps> = ({
                   {/* Metadata */}
                   <div className="space-y-1">
                     <div className="flex items-center justify-between text-[10px] text-slate-500">
-                      <span className="truncate max-w-[80px]">{card.setName}</span>
+                      <span className="truncate max-w-[85px]">{card.setName}</span>
                       <span className="font-mono">#{card.number}</span>
                     </div>
 
-                    <h4 className="text-xs font-bold text-white truncate group-hover:text-amber-300 transition-colors">
+                    <h4 className="text-xs font-bold text-white truncate group-hover:text-[#CCFF00] transition-colors">
                       {card.name}
                     </h4>
 
                     <div className="flex items-center justify-between text-[11px] font-mono pt-0.5">
                       <span className="text-emerald-400 font-bold">
-                        ${card.tcgplayer?.marketPrice ? card.tcgplayer.marketPrice.toFixed(2) : '1.00'}
+                        $
+                        {price.toLocaleString('en-US', {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
                       </span>
                       <span className="text-amber-400 font-bold flex items-center gap-0.5">
                         <Coins className="w-2.5 h-2.5 fill-current" />
@@ -191,11 +197,11 @@ export const TcgExplorer: React.FC<TcgExplorerProps> = ({
           </div>
         </div>
       ) : (
-        <div className="py-20 text-center border border-dashed border-slate-800 rounded-2xl p-8 space-y-3">
+        <div className="py-20 text-center obsidian-panel border border-dashed border-white/15 rounded-2xl p-8 space-y-3">
           <Sparkles className="w-10 h-10 text-slate-600 mx-auto" />
           <h3 className="text-sm font-bold text-slate-300">No Cards Found</h3>
           <p className="text-xs text-slate-500">
-            Try searching for another Pokémon or choosing a tag above.
+            Try searching for another Pokémon or selecting a quick tag above.
           </p>
         </div>
       )}

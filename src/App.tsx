@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Lock, ShieldAlert } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { BoosterPack, PokemonCard, VaultCard, UserWallet, UserProfile } from './types/pokemon';
 import { sound } from './utils/audio';
 import { Navbar } from './components/Navbar';
@@ -14,6 +14,7 @@ import { AuthModal } from './components/AuthModal';
 import { SupportEmailModal } from './components/SupportEmailModal';
 import { TcgExplorer } from './components/TcgExplorer';
 import { AdminDashboardView } from './components/AdminDashboardView';
+import { LegalTermsModal } from './components/LegalTermsModal';
 import { BOOSTER_PACKS, FREE_WELCOME_PACK } from './services/pokemonTcgApi';
 import { calculateUserTcgFunds } from './services/leaderboardService';
 import { recordAuditLedgerEntry, isAdminSessionActive, verifyAdminPasskey } from './services/adminService';
@@ -45,6 +46,7 @@ export default function App() {
   const [coinStoreVariant, setCoinStoreVariant] = useState<'modal' | 'slide-over'>('modal');
   const [isOddsModalOpen, setIsOddsModalOpen] = useState<boolean>(false);
   const [isSupportModalOpen, setIsSupportModalOpen] = useState<boolean>(false);
+  const [isLegalModalOpen, setIsLegalModalOpen] = useState<boolean>(false);
 
   const handleOpenCoinStore = (variant: 'modal' | 'slide-over' = 'modal') => {
     setCoinStoreVariant(variant);
@@ -122,6 +124,9 @@ export default function App() {
     const checkAdminRoute = () => {
       const hash = window.location.hash.toLowerCase();
       const params = new URLSearchParams(window.location.search);
+      if (hash === '#legal' || hash === '#terms' || params.get('legal') === 'true') {
+        setIsLegalModalOpen(true);
+      }
       if (hash === '#admin' || params.get('admin') === 'true' || window.location.pathname === '/admin') {
         if (isAdminSessionActive() || currentUser?.role === 'admin') {
           setCurrentTab('admin');
@@ -641,42 +646,70 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#191B26] bg-[#0A0B10] py-6 px-4 md:px-8 text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <span className="font-black text-white uppercase tracking-tight font-display">Poké<span className="text-[#CCFF00]">Mint</span></span>
-            <span>·</span>
-            <span>Digital Pokémon TCG Pack Ripping Platform</span>
-            <span>·</span>
-            <span className="text-[#CCFF00] font-mono font-bold">100% Sell Back Guaranteed</span>
+      <footer className="border-t border-white/10 bg-[#06070B] pt-6 pb-4 px-4 md:px-8 text-xs text-slate-500">
+        <div className="max-w-7xl mx-auto space-y-4">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
+              <span className="font-black text-white uppercase tracking-tight font-display">
+                Poké<span className="text-[#CCFF00]">Mint</span>
+              </span>
+              <span>·</span>
+              <span>Home of the $750,000 Digital TCG Pack</span>
+              <span>·</span>
+              <span className="text-[#CCFF00] font-mono font-bold">100% Instant PokéCoin Sell-Back</span>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-[11px] text-slate-400 font-bold uppercase">
+              <button
+                onClick={() => setCurrentTab('leaderboard')}
+                className="text-[#CCFF00] hover:underline cursor-pointer"
+              >
+                🏆 Global Leaderboard
+              </button>
+              <span>·</span>
+              <button
+                onClick={() => setIsOddsModalOpen(true)}
+                className="text-slate-400 hover:text-white cursor-pointer"
+              >
+                Drop Odds &amp; $750,000 Vault
+              </button>
+              <span>·</span>
+              <button
+                onClick={() => setIsSupportModalOpen(true)}
+                className="text-slate-300 hover:text-[#CCFF00] transition-colors cursor-pointer"
+              >
+                📧 Support (support@pokeymint.com)
+              </button>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-[11px] text-slate-400 font-bold uppercase">
+          {/* Ultra-Subtle Low-Profile Legal & Terms Disclosure Bar */}
+          <div className="pt-2.5 border-t border-white/[0.03] flex flex-wrap items-center justify-between gap-2 text-[9px] text-[#262938] select-none">
+            <span className="tracking-wide">
+              © 2026 pokeymint.com · Independent Digital Entertainment Platform · Virtual Items Only · No Physical Shipping · No Cashouts
+            </span>
             <button
-              onClick={() => setCurrentTab('leaderboard')}
-              className="text-[#CCFF00] hover:underline"
+              type="button"
+              onClick={() => setIsLegalModalOpen(true)}
+              className="text-[#262938] hover:text-slate-400 transition-colors cursor-pointer tracking-wider uppercase font-mono"
             >
-              🏆 Global Leaderboard
-            </button>
-            <span>·</span>
-            <button
-              onClick={() => setIsOddsModalOpen(true)}
-              className="text-slate-400 hover:text-white"
-            >
-              Provably Fair Odds &amp; $750,000 Vault Jackpots
-            </button>
-            <span>·</span>
-            <button
-              onClick={() => setIsSupportModalOpen(true)}
-              className="text-slate-300 hover:text-[#CCFF00] transition-colors"
-            >
-              📧 Support (support@pokeymint.com)
+              Terms · Legal Disclosures · Risk Notice
             </button>
           </div>
         </div>
       </footer>
 
       {/* Modals */}
+      <LegalTermsModal
+        isOpen={isLegalModalOpen}
+        onClose={() => {
+          setIsLegalModalOpen(false);
+          if (window.location.hash === '#legal' || window.location.hash === '#terms') {
+            window.history.replaceState(null, '', window.location.pathname);
+          }
+        }}
+      />
+
       <SupportEmailModal
         isOpen={isSupportModalOpen}
         onClose={() => setIsSupportModalOpen(false)}

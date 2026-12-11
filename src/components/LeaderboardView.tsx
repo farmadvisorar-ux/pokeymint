@@ -95,7 +95,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
       </div>
 
       {/* USER ACTIVE STANDING & HYPE CLIMB BAR */}
-      <div className="p-5 md:p-6 rounded-2xl bg-gradient-to-r from-[#121622] via-[#0E1017] to-[#151D10] border-2 border-[#CCFF00]/40 shadow-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative overflow-hidden">
+      <div className="p-5 md:p-6 rounded-3xl obsidian-panel border-[#CCFF00]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative overflow-hidden">
         {/* Glow ambient light */}
         <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#CCFF00]/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -133,7 +133,12 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
               <span className="text-slate-400">
                 Your TCG Funds:{' '}
                 <strong className="text-white font-bold text-sm">
-                  ${userRankStats.userTcgFunds.toFixed(2)} USD
+                  $
+                  {userRankStats.userTcgFunds.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}{' '}
+                  USD
                 </strong>
               </span>
               <span className="text-slate-600">|</span>
@@ -156,10 +161,19 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                 Gap to #{userRankStats.currentRank - 1} (@{userRankStats.nextCompetitor.username}):
               </span>
               <span className="font-mono text-[#CCFF00] font-black text-base">
-                +${userRankStats.gapUsd.toFixed(2)} USD needed
+                +$
+                {userRankStats.gapUsd.toLocaleString('en-US', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}{' '}
+                USD needed
               </span>
               <span className="block text-[10px] text-slate-500 font-mono mt-0.5">
-                Gap to #1 Crown: ${userRankStats.gapToRank1Usd.toFixed(2)}
+                Gap to #1 Crown: $
+                {userRankStats.gapToRank1Usd.toLocaleString('en-US', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
               </span>
             </div>
           )}
@@ -181,21 +195,23 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-4 items-end">
         {/* Rank #2 Silver */}
         {top2 && (
-          <div className="order-2 md:order-1 rounded-2xl bg-[#0D0E15] border border-[#222636] p-5 flex flex-col items-center text-center space-y-3 relative hover:border-[#38BDF8]/60 transition-all shadow-xl">
-            <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-600 flex items-center justify-center text-slate-200 font-black text-2xl font-mono shadow-md">
-              #2
+          <div className="order-2 md:order-1 rounded-3xl obsidian-panel p-5 flex flex-col items-center text-center space-y-3 relative hover:border-sky-400/60 transition-all">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-slate-200 to-slate-500 p-0.5 shadow-lg">
+              <div className="w-full h-full rounded-[10px] bg-[#08090D] flex items-center justify-center text-slate-200 font-black text-2xl font-mono">
+                #2
+              </div>
             </div>
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 px-2.5 py-0.5 rounded bg-slate-900 border border-slate-700">
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-300 px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-white/15">
                 {top2.badge}
               </span>
-              <h3 className="text-lg font-black text-white mt-1">{top2.username}</h3>
+              <h3 className="text-lg font-black text-white mt-1.5 font-display">{top2.username}</h3>
               <span className="text-[10px] font-mono text-slate-500">{top2.id}</span>
             </div>
 
             {/* HUGE SIR COUNTER */}
-            <div className="w-full py-2.5 px-3 rounded-xl bg-[#12141F] border border-[#222636] flex items-center justify-between">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total SIRs</span>
+            <div className="w-full py-2.5 px-3 rounded-xl bg-black/50 border border-white/10 flex items-center justify-between">
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total SIR Hits</span>
               <div className="flex items-center gap-1.5">
                 <Flame className="w-4 h-4 text-amber-400 fill-amber-400" />
                 <span className="text-xl font-black font-mono text-[#CCFF00]">{top2.sirCount}</span>
@@ -203,26 +219,26 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
               </div>
             </div>
 
-            <div className="w-full p-2.5 rounded-xl bg-[#08090D] border border-[#1A1D2B] space-y-0.5">
-              <span className="text-[10px] text-slate-400 block uppercase font-bold">TCG Funds & Value</span>
+            <div className="w-full p-2.5 rounded-xl bg-black/60 border border-white/10 space-y-0.5">
+              <span className="text-[10px] text-slate-400 block uppercase font-bold">TCG Funds &amp; Value</span>
               <span className="text-xl font-black font-mono text-white">
-                ${top2.tcgFundsUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                ${top2.tcgFundsUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </div>
 
-            <div className="flex items-center gap-2.5 text-[11px] text-slate-300 w-full bg-[#12141F] p-2 rounded-xl border border-[#222636]">
+            <div className="flex items-center gap-2.5 text-[11px] text-slate-300 w-full bg-black/50 p-2 rounded-xl border border-white/10">
               <img
                 src={top2.bestCardImage}
                 alt={top2.bestCardName}
-                className="w-8 h-11 object-cover rounded border border-slate-700 shadow shrink-0"
+                className="w-8 h-11 object-cover rounded border border-white/20 shadow shrink-0"
               />
               <div className="text-left overflow-hidden">
                 <span className="text-[9px] text-slate-400 font-bold block uppercase">Prized Grail</span>
                 <span className="font-bold text-white truncate block max-w-[150px]">
                   {top2.bestCardName}
                 </span>
-                <span className="text-[10px] text-emerald-400 font-mono font-bold">
-                  ${top2.biggestHitUsd?.toLocaleString() || '350.00'}
+                <span className="text-[10px] text-[#14F195] font-mono font-bold">
+                  ${(top2.biggestHitUsd || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               </div>
             </div>
@@ -231,29 +247,29 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
 
         {/* Rank #1 Gold World Champion */}
         {top1 && (
-          <div className="order-1 md:order-2 rounded-2xl bg-gradient-to-b from-[#1E2512] via-[#0E1118] to-[#08090D] border-2 border-[#CCFF00] p-6 flex flex-col items-center text-center space-y-3.5 relative shadow-2xl shadow-[#CCFF00]/15 -translate-y-3">
-            <div className="absolute -top-4 px-4 py-1.5 rounded-full bg-[#CCFF00] text-black font-black text-xs flex items-center gap-1.5 shadow-xl shadow-[#CCFF00]/40 uppercase tracking-wider animate-pulse">
+          <div className="order-1 md:order-2 rounded-3xl obsidian-podium-gold p-6 flex flex-col items-center text-center space-y-3.5 relative -translate-y-3">
+            <div className="absolute -top-4 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-[#CCFF00] text-black font-black text-xs flex items-center gap-1.5 shadow-xl shadow-amber-400/35 uppercase tracking-wider">
               <Crown className="w-4 h-4 fill-current" />
               <span>REIGNING WORLD CHAMPION #1</span>
             </div>
 
-            <div className="w-18 h-18 rounded-2xl bg-gradient-to-tr from-[#CCFF00] via-yellow-400 to-amber-500 p-1 shadow-2xl mt-2">
-              <div className="w-full h-full bg-[#08090D] rounded-[12px] flex items-center justify-center text-[#CCFF00] font-black text-3xl font-mono">
+            <div className="w-18 h-18 rounded-2xl bg-gradient-to-tr from-[#CCFF00] via-yellow-300 to-amber-500 p-1 shadow-2xl mt-2">
+              <div className="w-full h-full bg-[#08090D] rounded-[12px] flex items-center justify-center text-amber-300 font-black text-3xl font-mono">
                 #1
               </div>
             </div>
 
             <div>
-              <span className="text-[11px] font-black uppercase tracking-wider text-[#CCFF00] px-3 py-1 rounded-full bg-[#CCFF00]/10 border border-[#CCFF00]/30">
+              <span className="text-[11px] font-black uppercase tracking-wider text-amber-300 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40">
                 {top1.badge}
               </span>
-              <h3 className="text-2xl font-black text-white mt-1.5 tracking-tight">{top1.username}</h3>
+              <h3 className="text-2xl font-black text-white mt-1.5 tracking-tight font-display">{top1.username}</h3>
               <span className="text-[11px] font-mono text-slate-400">{top1.id}</span>
             </div>
 
             {/* HUGE SIR COUNTER FOR #1 */}
-            <div className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#161C10] to-[#111420] border-2 border-[#CCFF00]/50 flex items-center justify-between shadow-lg">
-              <span className="text-xs font-black uppercase tracking-wider text-slate-300">Huge SIR Pulled</span>
+            <div className="w-full py-3 px-4 rounded-xl bg-black/55 border border-amber-400/40 flex items-center justify-between shadow-lg">
+              <span className="text-xs font-black uppercase tracking-wider text-slate-200">Total SIR Hits</span>
               <div className="flex items-center gap-2">
                 <Flame className="w-5 h-5 text-amber-400 fill-amber-400 animate-bounce" />
                 <span className="text-2xl md:text-3xl font-black font-mono text-[#CCFF00] drop-shadow-[0_0_10px_rgba(204,255,0,0.6)]">
@@ -263,28 +279,28 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
               </div>
             </div>
 
-            <div className="w-full p-3 rounded-xl bg-[#08090D] border border-[#222636] space-y-0.5">
+            <div className="w-full p-3 rounded-xl bg-black/60 border border-white/10 space-y-0.5">
               <span className="text-[10px] text-slate-400 block font-bold uppercase">Total TCG Funds</span>
               <span className="text-2xl font-black font-mono text-[#CCFF00]">
-                ${top1.tcgFundsUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} USD
+                ${top1.tcgFundsUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD
               </span>
             </div>
 
-            <div className="flex items-center gap-3 text-xs text-slate-300 w-full bg-[#12141F] p-3 rounded-xl border border-[#CCFF00]/30 justify-center">
+            <div className="flex items-center gap-3 text-xs text-slate-300 w-full bg-black/55 p-3 rounded-xl border border-amber-400/35 justify-center">
               <img
                 src={top1.bestCardImage}
                 alt={top1.bestCardName}
-                className="w-10 h-14 object-cover rounded border-2 border-[#CCFF00] shadow-lg shrink-0"
+                className="w-10 h-14 object-cover rounded border-2 border-amber-300 shadow-lg shrink-0"
               />
               <div className="text-left overflow-hidden">
-                <span className="text-[10px] text-[#CCFF00] font-black uppercase block tracking-wider">
+                <span className="text-[10px] text-amber-300 font-black uppercase block tracking-wider">
                   Crown Jewel Grail Hit
                 </span>
-                <span className="font-black text-white truncate block max-w-[160px]">
+                <span className="font-black text-white truncate block max-w-[165px]">
                   {top1.bestCardName}
                 </span>
-                <span className="text-xs text-emerald-400 font-mono font-black">
-                  ${top1.biggestHitUsd?.toLocaleString() || '20,000.00'} USD
+                <span className="text-xs text-[#14F195] font-mono font-black">
+                  ${(top1.biggestHitUsd || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD
                 </span>
               </div>
             </div>
@@ -293,21 +309,23 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
 
         {/* Rank #3 Bronze */}
         {top3 && (
-          <div className="order-3 rounded-2xl bg-[#0D0E15] border border-[#222636] p-5 flex flex-col items-center text-center space-y-3 relative hover:border-amber-600/60 transition-all shadow-xl">
-            <div className="w-12 h-12 rounded-xl bg-amber-950/60 border border-amber-800 flex items-center justify-center text-amber-400 font-black text-2xl font-mono shadow-md">
-              #3
+          <div className="order-3 rounded-3xl obsidian-panel p-5 flex flex-col items-center text-center space-y-3 relative hover:border-amber-500/60 transition-all">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500 to-orange-800 p-0.5 shadow-lg">
+              <div className="w-full h-full rounded-[10px] bg-[#08090D] flex items-center justify-center text-amber-400 font-black text-2xl font-mono">
+                #3
+              </div>
             </div>
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-amber-400 px-2.5 py-0.5 rounded bg-slate-900 border border-amber-900/50">
+              <span className="text-[10px] font-black uppercase tracking-wider text-amber-300 px-2.5 py-0.5 rounded-full bg-amber-950/60 border border-amber-500/30">
                 {top3.badge}
               </span>
-              <h3 className="text-lg font-black text-white mt-1">{top3.username}</h3>
+              <h3 className="text-lg font-black text-white mt-1.5 font-display">{top3.username}</h3>
               <span className="text-[10px] font-mono text-slate-500">{top3.id}</span>
             </div>
 
             {/* HUGE SIR COUNTER */}
-            <div className="w-full py-2.5 px-3 rounded-xl bg-[#12141F] border border-[#222636] flex items-center justify-between">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total SIRs</span>
+            <div className="w-full py-2.5 px-3 rounded-xl bg-black/50 border border-white/10 flex items-center justify-between">
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total SIR Hits</span>
               <div className="flex items-center gap-1.5">
                 <Flame className="w-4 h-4 text-amber-400 fill-amber-400" />
                 <span className="text-xl font-black font-mono text-[#CCFF00]">{top3.sirCount}</span>
@@ -315,26 +333,26 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
               </div>
             </div>
 
-            <div className="w-full p-2.5 rounded-xl bg-[#08090D] border border-[#1A1D2B] space-y-0.5">
-              <span className="text-[10px] text-slate-400 block uppercase font-bold">TCG Funds & Value</span>
+            <div className="w-full p-2.5 rounded-xl bg-black/60 border border-white/10 space-y-0.5">
+              <span className="text-[10px] text-slate-400 block uppercase font-bold">TCG Funds &amp; Value</span>
               <span className="text-xl font-black font-mono text-white">
-                ${top3.tcgFundsUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                ${top3.tcgFundsUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </div>
 
-            <div className="flex items-center gap-2.5 text-[11px] text-slate-300 w-full bg-[#12141F] p-2 rounded-xl border border-[#222636]">
+            <div className="flex items-center gap-2.5 text-[11px] text-slate-300 w-full bg-black/50 p-2 rounded-xl border border-white/10">
               <img
                 src={top3.bestCardImage}
                 alt={top3.bestCardName}
-                className="w-8 h-11 object-cover rounded border border-slate-700 shadow shrink-0"
+                className="w-8 h-11 object-cover rounded border border-white/20 shadow shrink-0"
               />
               <div className="text-left overflow-hidden">
                 <span className="text-[9px] text-slate-400 font-bold block uppercase">Prized Grail</span>
                 <span className="font-bold text-white truncate block max-w-[150px]">
                   {top3.bestCardName}
                 </span>
-                <span className="text-[10px] text-emerald-400 font-mono font-bold">
-                  ${top3.biggestHitUsd?.toLocaleString() || '12,500.00'}
+                <span className="text-[10px] text-[#14F195] font-mono font-bold">
+                  ${(top3.biggestHitUsd || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               </div>
             </div>
@@ -393,7 +411,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
 
       {/* FULL LEADERBOARD TABLE - STRICT ALIGNED LAYERS */}
       <div className="space-y-3">
-        <div className="border border-[#222636] rounded-2xl overflow-hidden bg-[#0D0E15] shadow-2xl">
+        <div className="obsidian-panel rounded-3xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs min-w-[850px]">
               <thead className="bg-[#08090D] text-slate-400 text-[11px] font-black uppercase tracking-wider border-b border-[#222636]">
@@ -492,8 +510,13 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                             <span className="text-xs font-semibold text-slate-200 truncate block max-w-[160px]">
                               {trainer.bestCardName}
                             </span>
-                            <span className="text-[10px] font-mono text-emerald-400 font-bold">
-                              ${trainer.biggestHitUsd?.toLocaleString() || '350.00'} USD
+                            <span className="text-[10px] font-mono text-[#14F195] font-bold">
+                              $
+                              {(trainer.biggestHitUsd || 0).toLocaleString('en-US', {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              })}{' '}
+                              USD
                             </span>
                           </div>
                         </div>

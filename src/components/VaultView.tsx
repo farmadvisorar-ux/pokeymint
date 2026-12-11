@@ -302,17 +302,17 @@ export const VaultView: React.FC<VaultViewProps> = ({
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 space-y-6 pb-20">
       {/* Header & Vault Summary KPI Strip */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800/80 pb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-6">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold text-amber-400">
+          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#CCFF00]">
             <BookOpen className="w-4 h-4" />
-            <span>COLLECTION BINDER & VAULT</span>
+            <span>CLOUD COLLECTION BINDER &amp; DIGITAL VAULT</span>
           </div>
-          <h1 className="text-2xl md:text-3xl font-black text-white font-display mt-0.5">
-            Your Digital Pokémon Collection
+          <h1 className="text-2xl md:text-4xl font-black text-white uppercase tracking-tight font-display mt-1">
+            Your Digital Pokémon Vault
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            All cards are 100% digital collectibles stored in your binder. Quick-sell cards anytime for PokéCoins to rip more packs.
+            All cards are 100% digital collectibles synced to your cloud vault. Sell cards back anytime for 100% PokéCoin credit to rip more packs.
           </p>
         </div>
 
@@ -321,7 +321,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
           {onOpenLeaderboard && (
             <button
               onClick={onOpenLeaderboard}
-              className="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 font-bold px-3.5 py-2 rounded-xl text-xs transition-colors"
+              className="flex items-center gap-1.5 bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-amber-300 font-bold px-3.5 py-2 rounded-xl text-xs transition-colors cursor-pointer"
             >
               <Crown className="w-3.5 h-3.5 text-amber-400" />
               <span>Leaderboard Standings</span>
@@ -331,17 +331,17 @@ export const VaultView: React.FC<VaultViewProps> = ({
           {onOpenCoinStore && (
             <button
               onClick={onOpenCoinStore}
-              className="flex items-center gap-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold px-3.5 py-2 rounded-xl text-xs transition-colors"
+              className="flex items-center gap-1.5 bg-[#14F195]/10 hover:bg-[#14F195]/20 border border-[#14F195]/40 text-[#14F195] font-bold px-3.5 py-2 rounded-xl text-xs transition-colors cursor-pointer"
             >
-              <Coins className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Spend TCG Funds for Coins</span>
+              <Coins className="w-3.5 h-3.5 text-[#14F195]" />
+              <span>Convert TCG Funds</span>
             </button>
           )}
 
           {vault.length === 0 && (
             <button
               onClick={onOpenPacks}
-              className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs shadow-lg transition-transform active:scale-95 whitespace-nowrap"
+              className="lastpack-btn-lime flex items-center gap-2 px-4 py-2 rounded-xl text-xs uppercase tracking-wider shadow-lg transition-transform active:scale-95 whitespace-nowrap cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5 fill-current" />
               <span>Rip Packs to Collect Cards</span>
@@ -351,20 +351,20 @@ export const VaultView: React.FC<VaultViewProps> = ({
       </div>
 
       {/* Explainer Banner: What Selling Cards Actually Does */}
-      <div className="p-4 rounded-xl bg-gradient-to-r from-amber-500/10 via-slate-900 to-amber-500/5 border border-amber-500/30 flex items-start gap-3">
+      <div className="p-4 rounded-2xl obsidian-panel border-amber-400/30 flex items-start gap-3">
         <Coins className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
         <div className="text-xs space-y-1">
           <h4 className="font-bold text-amber-300">
-            How Card Selling Works on PokéMint
+            How Card Sell-Back Works on PokéMint
           </h4>
           <p className="text-slate-300 leading-relaxed text-[11px]">
-            When you sell cards from your binder, you receive <strong className="text-amber-400">PokéCoins</strong> added directly into your game balance to unlock and rip more booster packs. <span className="text-slate-400">Cards are 100% digital collectibles (no physical cards are shipped) and sell-backs cannot be cashed out for fiat money. Deposits purchase coins to play, and sales recycle cards into coins.</span>
+            When you sell cards from your digital vault, you receive <strong className="text-[#CCFF00]">PokéCoins</strong> added directly to your account balance to unlock and rip more booster packs. <span className="text-slate-400">All items are 100% digital collectibles (no physical cards are shipped) and PokéCoins are non-redeemable for cash or fiat currency.</span>
           </p>
         </div>
       </div>
 
       {/* COLLECTION COMPLETION PROGRESS BAR & SET MASTERY */}
-      <div className="p-5 md:p-6 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900/95 to-slate-950 border border-amber-500/30 shadow-xl space-y-4">
+      <div className="p-5 md:p-6 rounded-3xl obsidian-panel border-amber-400/25 space-y-4">
         {/* Top Header & Percentage Readout */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -407,9 +407,9 @@ export const VaultView: React.FC<VaultViewProps> = ({
 
         {/* Master Progress Bar */}
         <div className="space-y-1.5">
-          <div className="relative w-full h-3.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800 p-0.5">
+          <div className="relative w-full h-3.5 bg-black/70 rounded-full overflow-hidden border border-white/10 p-0.5">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-amber-500 via-emerald-400 to-cyan-400 transition-all duration-700 ease-out shadow-lg shadow-amber-500/20 relative"
+              className="h-full rounded-full bg-gradient-to-r from-amber-400 via-[#CCFF00] to-[#14F195] transition-all duration-700 ease-out shadow-lg shadow-[#CCFF00]/20 relative overflow-hidden progress-shimmer"
               style={{ width: `${Math.max(completionPercentage > 0 ? 1.5 : 0, Math.min(100, completionPercentage))}%` }}
             >
               {completionPercentage > 0 && completionPercentage < 100 && (
@@ -511,20 +511,20 @@ export const VaultView: React.FC<VaultViewProps> = ({
 
       {/* KPI Cards Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
-          <span className="text-xs text-slate-400 block">Total Cards Owned</span>
-          <span className="text-2xl font-mono font-bold text-white tabular-nums">
+        <div className="p-4 rounded-2xl obsidian-panel">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Total Cards Owned</span>
+          <span className="text-2xl font-mono font-black text-white tabular-nums mt-0.5 block">
             {vault.length.toLocaleString()}
           </span>
           <span className="text-[11px] text-slate-500 block mt-0.5">
-            Total cards in binder
+            Total cards in digital vault
           </span>
         </div>
 
-        <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
-          <span className="text-xs text-slate-400 block">Unique Cards Collected</span>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-mono font-bold text-amber-400 tabular-nums">
+        <div className="p-4 rounded-2xl obsidian-panel">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Unique Cards Collected</span>
+          <div className="flex items-baseline gap-1.5 mt-0.5">
+            <span className="text-2xl font-mono font-black text-amber-400 tabular-nums">
               {uniqueCollectedCount}
             </span>
             <span className="text-xs font-mono text-slate-500">
@@ -532,34 +532,38 @@ export const VaultView: React.FC<VaultViewProps> = ({
             </span>
           </div>
           <span className="text-[11px] text-slate-500 block mt-0.5">
-            Booster Pack pools mastery
+            Booster pack pools mastery
           </span>
         </div>
 
-        <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
-          <span className="text-xs text-slate-400 block">Catalog Price (Ref Only)</span>
-          <span className="text-2xl font-mono font-bold text-slate-300 tabular-nums">
-            ${totalMarketValue.toFixed(2)} USD
+        <div className="p-4 rounded-2xl obsidian-panel">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Reference Catalog Value</span>
+          <span className="text-2xl font-mono font-black text-[#14F195] tabular-nums mt-0.5 block">
+            $
+            {totalMarketValue.toLocaleString('en-US', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}
           </span>
           <span className="text-[11px] text-slate-500 block mt-0.5">
-            Official TCG reference value
+            TCG reference estimate (USD)
           </span>
         </div>
 
-        <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30">
-          <span className="text-xs text-amber-300 block font-semibold">Reclaimable PokéCoins</span>
-          <div className="flex items-center gap-1.5 text-2xl font-mono font-bold text-amber-400 tabular-nums">
-            <Coins className="w-5 h-5 fill-current text-amber-400" />
-            <span>{totalCoinValue.toLocaleString()}</span>
+        <div className="p-4 rounded-2xl obsidian-panel border-[#CCFF00]/30">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#CCFF00] block">Reclaimable PokéCoins</span>
+          <div className="flex items-center gap-1.5 text-2xl font-mono font-black text-[#CCFF00] tabular-nums mt-0.5">
+            <Coins className="w-5 h-5 fill-current text-[#CCFF00] shrink-0" />
+            <span className="truncate">{totalCoinValue.toLocaleString()}</span>
           </div>
-          <span className="text-[11px] text-amber-400/80 block mt-0.5">
-            Instant buyback for coin balance
+          <span className="text-[11px] text-slate-400 block mt-0.5">
+            100% instant sell-back credit
           </span>
         </div>
       </div>
 
       {/* Rarity Color Legend Bar for Instant Visual Scannability */}
-      <div className="p-3 bg-slate-900/40 rounded-xl border border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="p-3.5 obsidian-panel rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-1.5 text-slate-400 font-medium">
           <span>Rarity Indicator Guide:</span>
         </div>
@@ -593,15 +597,15 @@ export const VaultView: React.FC<VaultViewProps> = ({
       </div>
 
       {/* Search Bar for Filtering by Pokémon Name, Set, or Number */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-slate-900/80 rounded-2xl border border-slate-800 shadow-md">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 obsidian-panel rounded-2xl">
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search your collection by Pokémon name (e.g. Charizard), set (e.g. 151), or #number..."
-            className="w-full bg-slate-950 border border-slate-700/80 rounded-xl pl-10 pr-9 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
+            placeholder="Search your vault by Pokémon name (e.g. Charizard), set (e.g. 151), or #number..."
+            className="w-full bg-black/60 border border-white/15 rounded-xl pl-10 pr-9 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#CCFF00] transition-colors"
           />
           {searchQuery && (
             <button
@@ -655,7 +659,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
       </div>
 
       {/* Controls & Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-3 bg-slate-900/60 rounded-xl border border-slate-800 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-4 p-3.5 obsidian-panel rounded-2xl text-xs">
         {/* Filters */}
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-slate-400 font-medium mr-1 flex items-center gap-1">
@@ -729,7 +733,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
             return (
               <div
                 key={item.instanceId}
-                className={`group relative rounded-xl bg-slate-900/90 border-2 ${config.borderColor} ${config.glowShadow} p-2.5 flex flex-col justify-between space-y-2.5 transition-all duration-200 hover:-translate-y-1.5`}
+                className={`group relative rounded-2xl pack-card-obsidian border-2 ${config.borderColor} ${config.glowShadow} p-2.5 flex flex-col justify-between space-y-2.5 transition-all duration-200 hover:-translate-y-1.5`}
               >
                 {/* Card Image Display with Color-Coded Inner Border */}
                 <div
@@ -806,11 +810,15 @@ export const VaultView: React.FC<VaultViewProps> = ({
                   </h3>
 
                   <div className="flex items-center justify-between text-[11px] font-mono pt-0.5">
-                    <span className="text-emerald-400 font-bold">
-                      ${item.card.tcgplayer?.marketPrice?.toFixed(2) || '1.00'}
+                    <span className="text-[#14F195] font-bold">
+                      $
+                      {(item.card.tcgplayer?.marketPrice || 1).toLocaleString('en-US', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
                     </span>
                     <span className="text-amber-400 font-bold">
-                      +{item.card.coinSellValue} 🪙
+                      +{item.card.coinSellValue.toLocaleString()} 🪙
                     </span>
                   </div>
                 </div>
@@ -818,10 +826,10 @@ export const VaultView: React.FC<VaultViewProps> = ({
                 {/* Quick-Sell Single Card for Coins */}
                 <button
                   onClick={() => onSellCard(item.instanceId, item.card)}
-                  className="w-full flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300 border border-slate-700 hover:border-amber-400 transition-all active:scale-95"
+                  className="w-full flex items-center justify-center gap-1 py-1.5 rounded-xl text-[11px] font-bold bg-white/[0.06] hover:bg-[#CCFF00] hover:text-black text-[#CCFF00] border border-[#CCFF00]/30 hover:border-[#CCFF00] transition-all active:scale-95 cursor-pointer"
                 >
-                  <Coins className="w-3 h-3" />
-                  <span>Sell for {item.card.coinSellValue} Coins</span>
+                  <Coins className="w-3 h-3 shrink-0" />
+                  <span className="truncate">Sell +{item.card.coinSellValue.toLocaleString()}</span>
                 </button>
               </div>
             );

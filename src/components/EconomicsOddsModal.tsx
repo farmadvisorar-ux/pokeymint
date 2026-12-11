@@ -16,27 +16,32 @@ export const EconomicsOddsModal: React.FC<EconomicsOddsModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-      <div className="relative w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/88 backdrop-blur-xl"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="relative w-full max-w-2xl obsidian-modal-shell rounded-3xl p-6 overflow-hidden max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+        <div className="flex items-center justify-between border-b border-white/10 pb-4">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
+            <div className="p-2 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300">
               <Scale className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-black text-white font-display">
-                PokéMint Fairness & Verified Drop Odds
+              <h2 className="text-lg font-black text-white uppercase tracking-tight font-display">
+                PokéMint Drop Odds &amp; Vault Mechanics
               </h2>
               <span className="text-xs text-slate-400">
-                Official card drop probabilities & instant buyback mechanics
+                Pack tier probabilities, digital collectibles &amp; instant PokéCoin sell-back
               </span>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
+            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -78,7 +83,7 @@ export const EconomicsOddsModal: React.FC<EconomicsOddsModalProps> = ({
               <span>What Selling Cards Actually Does: Instant Coin Recycling</span>
             </div>
             <p className="leading-relaxed text-slate-300 text-[11px]">
-              When you sell cards from your digital collection, you receive <strong className="text-amber-400">PokéCoins</strong> directly into your virtual account balance so you can unlock and rip more booster packs. <strong className="text-white">There are zero cash withdrawals, no fiat money accumulated, and no physical mail-outs.</strong> Real money deposits purchase coins to play, and selling back cards recycles them into coins for further rips.
+              When you sell cards from your digital vault, you receive <strong className="text-[#CCFF00]">PokéCoins</strong> directly into your virtual account balance so you can unlock and rip more booster packs. <strong className="text-white">There are zero cash withdrawals, no fiat redemptions, and no physical mail-outs.</strong> Verified Solana (SOL) deposits purchase virtual PokéCoins for entertainment play, and selling back cards recycles them into PokéCoins for further rips.
             </p>
           </div>
 
@@ -148,28 +153,28 @@ export const EconomicsOddsModal: React.FC<EconomicsOddsModalProps> = ({
               </table>
             </div>
             <p className="text-[10px] text-slate-500 italic px-1">
-              * Home of the $750,000 Pack! Packs span $15.00 to $750,000.00. Minimal SOL deposit: $25.00 (25,000 Coins). Peak museum grail: $5,275,000.00.
+              * Home of the $750,000 Pack! Packs span $15.00 to $750,000.00. Minimum verified SOL deposit: $25.00 (25,000 PokéCoins). Peak Sovereign Vault reference grail: $5,275,000.00.
             </p>
           </div>
 
-          {/* Legal Compliance & TCG Funds Conversion */}
-          <div className="space-y-2 p-4 rounded-xl bg-slate-950/70 border border-slate-800/80">
-            <div className="flex items-center gap-2 font-bold text-sm text-emerald-400">
+          {/* Digital Entertainment Architecture & TCG Funds */}
+          <div className="space-y-2 p-4 rounded-xl bg-black/50 border border-white/10">
+            <div className="flex items-center gap-2 font-bold text-sm text-[#14F195]">
               <ShieldCheck className="w-4 h-4" />
-              <span>Legal Entertainment Architecture & TCG Funds</span>
+              <span>Digital Entertainment Architecture &amp; TCG Funds</span>
             </div>
             <ul className="space-y-1.5 list-disc list-inside text-slate-400 text-[11px] leading-relaxed">
               <li>
-                <strong>TCG Funds Leaderboard:</strong> All ripped cards carry authentic TCG market value up to $350.00 that elevates your position on the Premier Leaderboard.
+                <strong>TCG Funds Leaderboard:</strong> All pulled digital cards carry reference TCG market valuations up to $5,275,000.00 that rank your vault on the Global Trainer Leaderboard.
               </li>
               <li>
-                <strong>Spend TCG Funds:</strong> You can convert your accumulated TCG portfolio funds directly into PokéCoins (at 1,000 Coins / $1.00) to keep ripping packs!
+                <strong>Convert TCG Funds:</strong> You can recycle eligible virtual TCG portfolio funds directly into PokéCoins (at 1,000 PokéCoins / $1.00 reference value) to keep ripping packs.
               </li>
               <li>
-                <strong>Heavily Calibrated House Edge (~92% Retention):</strong> While players enjoy frequent shiny holo hits and the thrill of the $350 jackpot, coin recycling economics mathematically retain ~92% in the operator's favor.
+                <strong>Virtual Entertainment Credits:</strong> From $15 classics to the flagship $750,000 Sovereign Vault Pack, PokéCoins and pulled cards are digital entertainment collectibles strictly for in-platform gameplay and leaderboard progression.
               </li>
               <li>
-                <strong>No Physical Shipping:</strong> Zero inventory is held and no physical cards are ever mailed out, eliminating delivery wait times and fulfillment friction.
+                <strong>100% Digital Vault (Zero Physical Shipping):</strong> Zero physical inventory is held and no physical cards are ever mailed, eliminating shipping delays and fulfillment friction.
               </li>
             </ul>
           </div>

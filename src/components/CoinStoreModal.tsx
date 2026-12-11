@@ -363,8 +363,8 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
       <div
         className={
           variant === 'slide-over'
-            ? 'relative w-full max-w-lg md:max-w-xl h-full bg-slate-900 border-l border-slate-800 shadow-2xl flex flex-col p-5 md:p-6 overflow-hidden animate-in slide-in-from-right duration-300'
-            : 'relative w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl overflow-hidden max-h-[94vh] flex flex-col'
+            ? 'relative w-full max-w-lg md:max-w-xl h-full obsidian-modal-shell border-l border-white/15 flex flex-col p-5 md:p-6 overflow-hidden animate-in slide-in-from-right duration-300'
+            : 'relative w-full max-w-2xl obsidian-modal-shell rounded-3xl p-6 overflow-hidden max-h-[94vh] flex flex-col'
         }
       >
         {/* Header */}
@@ -466,7 +466,12 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
                 <div className="flex justify-between text-slate-400">
                   <span>Verified USD Value:</span>
                   <span className="text-emerald-400 font-bold">
-                    ${completedReceipt.amountUsd.toFixed(2)} USD
+                    $
+                    {completedReceipt.amountUsd.toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}{' '}
+                    USD
                   </span>
                 </div>
                 <div className="flex justify-between text-slate-400">
@@ -600,10 +605,18 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
 
                         <div className="text-right">
                           <span className="text-sm font-black text-white font-mono block">
-                            ${pkg.usd.toFixed(2)}
+                            $
+                            {pkg.usd.toLocaleString('en-US', {
+                              minimumFractionDigits: pkg.usd >= 1000 ? 0 : 2,
+                              maximumFractionDigits: pkg.usd >= 1000 ? 0 : 2,
+                            })}
                           </span>
                           <span className="text-[10px] font-mono text-[#14F195]">
-                            {(pkg.usd / solPriceUsd).toFixed(4)} SOL
+                            {(pkg.usd / solPriceUsd).toLocaleString('en-US', {
+                              minimumFractionDigits: pkg.usd / solPriceUsd >= 100 ? 2 : 4,
+                              maximumFractionDigits: pkg.usd / solPriceUsd >= 100 ? 2 : 4,
+                            })}{' '}
+                            SOL
                           </span>
                         </div>
                       </div>
@@ -748,7 +761,12 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
                         </button>
                       </div>
                       <span className="text-sm font-mono font-bold text-white">
-                        ${effectiveUsd.toFixed(2)} USD
+                        $
+                        {effectiveUsd.toLocaleString('en-US', {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}{' '}
+                        USD
                       </span>
                     </div>
                   </div>
@@ -892,7 +910,12 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
                     Available TCG Portfolio Funds:
                   </span>
                   <span className="text-2xl font-black font-mono text-emerald-400">
-                    ${availableTcgFunds.toFixed(2)} USD
+                    $
+                    {availableTcgFunds.toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}{' '}
+                    USD
                   </span>
                 </div>
                 <div className="text-right">

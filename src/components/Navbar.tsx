@@ -307,9 +307,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </span>
               </div>
               <img
-                src="/packs/pack-purple-explorer.png"
+                src="/packs/pack-free-starter.jpg"
                 alt="Free Pack"
-                className={`w-6 h-8 object-contain drop-shadow transition-transform ${
+                className={`w-6 h-8 object-contain studio-render-blend rounded drop-shadow transition-transform ${
                   currentUser?.hasClaimedFreePack ? 'grayscale opacity-50' : 'group-hover:scale-110'
                 }`}
               />

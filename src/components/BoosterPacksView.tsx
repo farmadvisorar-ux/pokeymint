@@ -17,9 +17,12 @@ import {
   X,
   ShieldCheck,
   Wallet,
+  Music,
+  Eye,
 } from 'lucide-react';
 import { sound } from '../utils/audio';
 import { JUPITER_BUY_URL, MOONSHOOT_BUY_URL, SolanaMark } from './Navbar';
+import { PackExplorerModal } from './PackExplorerModal';
 
 interface BoosterPacksViewProps {
   onSelectPack: (pack: BoosterPack, count: number) => void;
@@ -38,7 +41,8 @@ const NextGenPackCard: React.FC<{
   solPriceUsd: number;
   currentUser?: UserProfile | null;
   onRipClick: (pack: BoosterPack, count: number) => void;
-}> = ({ pack, canAfford, coins, solPriceUsd, currentUser, onRipClick }) => {
+  onExploreClick: (pack: BoosterPack) => void;
+}> = ({ pack, canAfford, coins, solPriceUsd, currentUser, onRipClick, onExploreClick }) => {
   const [tilt, setTilt] = useState<{ x: number; y: number; shineX: number; shineY: number }>({
     x: 0,
     y: 0,
@@ -84,14 +88,16 @@ const NextGenPackCard: React.FC<{
   const packImgSrc =
     pack.customPackImage ||
     (isFree
-      ? '/packs/pack-free-welcome.png'
+      ? '/packs/pack-free-starter.jpg'
+      : isSovereign
+      ? '/packs/pack-750k-sovereign.jpg'
       : pack.costCoins >= 2500000
-      ? '/packs/pack-whale-2500.png'
-      : pack.costCoins >= 50000
-      ? '/packs/pack-blue-supernova.png'
-      : pack.costCoins >= 25000
-      ? '/packs/pack-green-emerald.png'
-      : '/packs/pack-purple-explorer.png');
+      ? '/packs/pack-2500-supernova.jpg'
+      : pack.costCoins >= 500000
+      ? '/packs/pack-500-goldstar.jpg'
+      : pack.costCoins >= 100000
+      ? '/packs/pack-100-moonbreon.jpg'
+      : '/packs/pack-standard-obsidian.jpg');
 
   const isStudioJpg = packImgSrc.endsWith('.jpg');
 
@@ -236,9 +242,14 @@ const NextGenPackCard: React.FC<{
           </span>
         </div>
 
-        {/* 3D Interactive Booster Pack with Dynamic Foil Reflection */}
+        {/* 3D Interactive Booster Pack with Dynamic Foil Reflection (Click to Explore Pack + Live Music) */}
         <div
-          className="relative z-20 w-56 h-76 flex items-center justify-center transition-transform duration-150 ease-out select-none"
+          onClick={() => {
+            sound.playCardSlide();
+            onExploreClick(pack);
+          }}
+          title={`Explore ${pack.name} contents & odds`}
+          className="relative z-20 w-56 h-76 flex items-center justify-center transition-transform duration-150 ease-out select-none cursor-pointer"
           style={{
             transform: isHovered
               ? `perspective(1000px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) scale3d(1.09, 1.09, 1.09)`
@@ -263,6 +274,15 @@ const NextGenPackCard: React.FC<{
               )}%, rgba(20,241,149,0.3) ${Math.min(100, tilt.shineX + 24)}%, transparent 90%)`,
             }}
           />
+
+          {/* Floating Hover Pill: Explore Pack & Music */}
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-all duration-200 translate-y-2 group-hover:translate-y-0 z-30">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/90 border border-[#CCFF00]/60 text-[#CCFF00] text-[10px] font-black uppercase tracking-wider shadow-xl whitespace-nowrap">
+              <Eye className="w-3 h-3" />
+              <span>Explore Pack</span>
+              <Music className="w-3 h-3 text-[#14F195]" />
+            </span>
+          </div>
         </div>
 
         {/* Glowing Pedestal Reflection Under Pack */}
@@ -310,18 +330,24 @@ const NextGenPackCard: React.FC<{
           )}
         </div>
 
-        {/* Top Grails Inside */}
+        {/* Top Grails Inside + Explore Pack Action */}
         <div className="space-y-1.5 pt-1">
           <div className="flex items-center justify-between text-[10px] font-black text-slate-400 uppercase tracking-wider pb-1">
             <span className="flex items-center gap-1.5 text-white">
               <Flame className={`w-3.5 h-3.5 ${isSovereign ? 'text-amber-400' : 'text-[#CCFF00]'}`} />
               Top Grails Inside
             </span>
-            <span
-              className={`font-mono font-black ${isSovereign ? 'text-amber-300' : 'text-[#CCFF00]'}`}
+            <button
+              type="button"
+              onClick={() => {
+                sound.playCardSlide();
+                onExploreClick(pack);
+              }}
+              className="flex items-center gap-1 text-[10px] font-mono font-bold text-[#14F195] hover:text-[#CCFF00] transition-colors cursor-pointer"
             >
-              Up to ${maxPayout.toLocaleString('en-US', { maximumFractionDigits: 0 })}
-            </span>
+              <Eye className="w-3 h-3" />
+              <span>Explore Pack</span>
+            </button>
           </div>
 
           <div className="space-y-1 text-xs">
@@ -482,6 +508,7 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
   const [liveDrops] = useState<LiveDrop[]>(INITIAL_LIVE_DROPS);
   const [showPackToast, setShowPackToast] = useState<boolean>(true);
   const [isHowItWorksOpen, setIsHowItWorksOpen] = useState<boolean>(false);
+  const [exploringPack, setExploringPack] = useState<BoosterPack | null>(null);
 
   // Interactive 3D tilt for the monumental $750,000 Sovereign Spotlight Pack
   const [vaultTilt, setVaultTilt] = useState<{ x: number; y: number; sx: number; sy: number }>({
@@ -697,7 +724,11 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
                   setVaultHover(false);
                   setVaultTilt({ x: 0, y: 0, sx: 50, sy: 50 });
                 }}
-                onClick={() => handleRipClick(sovereignPack, 1)}
+                onClick={() => {
+                  sound.playCardSlide();
+                  setExploringPack(sovereignPack);
+                }}
+                title="Click to explore the $750,000 Sovereign Vault Pack & odds"
                 className="relative z-10 w-64 sm:w-72 h-92 flex items-center justify-center cursor-pointer transition-transform duration-150 ease-out select-none"
                 style={{
                   transform: vaultHover
@@ -804,22 +835,34 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
                 ))}
               </div>
 
-              {/* Direct Sovereign Rip & SOL Funding Bar */}
+              {/* Direct Sovereign Rip, Explore & SOL Funding Bar */}
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
                 <button
                   onClick={() => handleRipClick(sovereignPack, 1)}
-                  className="sovereign-btn-gold flex-1 py-4 px-6 rounded-xl text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2.5 cursor-pointer"
+                  className="sovereign-btn-gold flex-1 py-4 px-5 rounded-xl text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2.5 cursor-pointer"
                 >
                   <Crown className="w-4 h-4 fill-current" />
                   <span>RIP $750,000 PACK ({formatSolAmount(750000, solPriceUsd)} SOL)</span>
                 </button>
 
                 <button
+                  onClick={() => {
+                    sound.playCardSlide();
+                    setExploringPack(sovereignPack);
+                  }}
+                  className="px-4 py-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-amber-200 text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer shrink-0"
+                >
+                  <Eye className="w-4 h-4" />
+                  <span>EXPLORE PACK</span>
+                  <Music className="w-3.5 h-3.5 text-[#CCFF00]" />
+                </button>
+
+                <button
                   onClick={onOpenCoinStore}
-                  className="px-5 py-4 rounded-xl bg-[#14F195]/15 hover:bg-[#14F195]/25 border border-[#14F195]/45 text-[#14F195] text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer shrink-0"
+                  className="px-4 py-4 rounded-xl bg-[#14F195]/15 hover:bg-[#14F195]/25 border border-[#14F195]/45 text-[#14F195] text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer shrink-0"
                 >
                   <Wallet className="w-4 h-4" />
-                  <span>FUND WITH SOL</span>
+                  <span>FUND SOL</span>
                 </button>
               </div>
             </div>
@@ -1043,8 +1086,8 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
                   Welcome, Trainer {currentUser.username}! Your free pack is waiting.
                 </h2>
                 <p className="text-xs text-slate-300 leading-relaxed max-w-2xl">
-                  Rip your complimentary 5-card booster on the house! Pull guaranteed real Pokémon
-                  cards strictly worth up to <strong className="text-[#CCFF00]">$7.45 USD</strong>.
+                  Rip your complimentary 5-card digital booster on the house! Pull authentic digital
+                  Pokémon collectibles valued up to <strong className="text-[#CCFF00]">$7.45 USD</strong>.
                 </p>
               </div>
             </div>
@@ -1150,6 +1193,7 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
                 solPriceUsd={solPriceUsd}
                 currentUser={currentUser}
                 onRipClick={handleRipClick}
+                onExploreClick={(p) => setExploringPack(p)}
               />
             );
           })}
@@ -1214,10 +1258,20 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
         </div>
       )}
 
+      {/* INTERACTIVE 3D PACK EXPLORER MODAL (WITH LIVE TILT-RIPS HYPE MUSIC) */}
+      <PackExplorerModal
+        pack={exploringPack}
+        onClose={() => setExploringPack(null)}
+        coins={coins}
+        currentUser={currentUser}
+        onRipPack={handleRipClick}
+        onInspectCard={onInspectCard}
+      />
+
       {/* "HOW IT WORKS" MODAL */}
       {isHowItWorksOpen && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#0B0D14] border border-white/15 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative">
+          <div className="obsidian-modal-shell rounded-3xl max-w-lg w-full p-6 shadow-2xl relative">
             <button
               onClick={() => setIsHowItWorksOpen(false)}
               className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 cursor-pointer"

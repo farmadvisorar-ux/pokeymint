@@ -4430,7 +4430,7 @@ export const FREE_WELCOME_PACK: BoosterPack = {
   setNumber: 'FREE-01',
   series: 'Welcome Gift',
   year: 2026,
-  description: 'Complimentary starter booster pack for all new trainers. Strictly worth $7.45 with top hits like Ivy Pikachu Promo ($7.45) and Venusaur ex ($6.80)!',
+  description: 'Complimentary starter booster pack for new trainers (strictly 1 per account). Pull authentic digital cards valued up to $7.45 including Ivy Pikachu Promo and Venusaur ex.',
   costCoins: 0,
   cardCount: 5,
   badge: '🎁 100% FREE WELCOME PACK',
@@ -4443,7 +4443,7 @@ export const FREE_WELCOME_PACK: BoosterPack = {
   accentGradient: 'from-emerald-500 via-teal-500 to-cyan-600',
   featuredPokemon: 'Ivy Pikachu Promo #1',
   packCoverCardId: 'free-pika-promo',
-  customPackImage: '/packs/pack-free-welcome.png',
+  customPackImage: '/packs/pack-free-starter.jpg',
   topGrailCards: [
     { name: 'Ivy Pikachu Black Star Promo #1', rarity: 'Holo Rare', marketValueUsd: 7.45, coinValue: 7450 },
     { name: 'Venusaur ex (151)', rarity: 'Double Rare', marketValueUsd: 6.80, coinValue: 6800 },
@@ -4834,7 +4834,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     accentGradient: 'from-blue-600 via-indigo-700 to-slate-900',
     featuredPokemon: 'Lugia & Pikachu Illustrator',
     packCoverCardId: 'basep-illustrator-grail',
-    customPackImage: '/packs/pack-whale-2500.png',
+    customPackImage: '/packs/pack-2500-supernova.jpg',
     topGrailCards: [
       { name: 'Pikachu Illustrator CoroCoro 1998', rarity: 'Secret Rare', marketValueUsd: 20000.00, coinValue: 20000000 },
       { name: '1997 Trophy Pikachu No. 1 Trainer', rarity: 'Secret Rare', marketValueUsd: 12500.00, coinValue: 12500000 },
@@ -4864,7 +4864,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     accentGradient: 'from-purple-600 via-indigo-600 to-cyan-500',
     featuredPokemon: 'Gold Star Umbreon & Rayquaza',
     packCoverCardId: 'ex9-106-goldstar-grail',
-    customPackImage: '/packs/pack-blue-supernova.png',
+    customPackImage: '/packs/pack-500-goldstar.jpg',
     topGrailCards: [
       { name: 'Umbreon Gold Star PLAY #026', rarity: 'Secret Rare', marketValueUsd: 5000.00, coinValue: 5000000 },
       { name: 'Rayquaza Gold Star EX Deoxys #107', rarity: 'Secret Rare', marketValueUsd: 3000.00, coinValue: 3000000 },
@@ -4892,7 +4892,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     accentGradient: 'from-indigo-600 via-purple-600 to-pink-500',
     featuredPokemon: 'Moonbreon & Rayquaza VMAX',
     packCoverCardId: 'swsh7-95',
-    customPackImage: '/packs/pack-green-emerald.png',
+    customPackImage: '/packs/pack-100-moonbreon.jpg',
     topGrailCards: [
       { name: 'Latios Gold Star EX Deoxys #106', rarity: 'Secret Rare', marketValueUsd: 1500.00, coinValue: 1500000 },
       { name: 'Umbreon VMAX Moonbreon #215', rarity: 'Secret Rare', marketValueUsd: 350.00, coinValue: 350000 },
@@ -4921,7 +4921,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     accentGradient: 'from-indigo-900 via-violet-800 to-amber-500',
     featuredPokemon: 'Shiny Charizard GX',
     packCoverCardId: 'sm115-sv49-grail',
-    customPackImage: '/packs/pack-blue-supernova.png',
+    customPackImage: '/packs/pack-cosmic-prism.jpg',
     topGrailCards: [
       { name: 'Shiny Charizard GX #SV49', rarity: 'Secret Rare', marketValueUsd: 350.00, coinValue: 350000 },
       { name: 'Shiny Umbreon GX #SV69', rarity: 'Secret Rare', marketValueUsd: 180.00, coinValue: 180000 },
@@ -4947,6 +4947,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     accentGradient: 'from-emerald-600 via-green-500 to-teal-700',
     featuredPokemon: 'Charizard 1st Edition',
     packCoverCardId: 'base1-24',
+    customPackImage: '/packs/pack-vintage-crimson.jpg',
     topGrailCards: [
       { name: 'Charizard 1st Ed Holo #4', rarity: 'Rare Holo', marketValueUsd: 350.00, coinValue: 350000 },
       { name: 'Blastoise 1st Ed Holo #2', rarity: 'Rare Holo', marketValueUsd: 180.00, coinValue: 180000 },
@@ -4971,6 +4972,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     accentGradient: 'from-cyan-500 via-teal-500 to-blue-600',
     featuredPokemon: 'Pikachu ex & Eevees',
     packCoverCardId: 'sv8pt5-44',
+    customPackImage: '/packs/pack-cosmic-prism.jpg',
     topGrailCards: [
       { name: 'Pikachu ex SIR #252', rarity: 'Special Illustration Rare', marketValueUsd: 320.00, coinValue: 320000 },
       { name: 'Latias ex SIR #239', rarity: 'Special Illustration Rare', marketValueUsd: 170.00, coinValue: 170000 },
@@ -4984,7 +4986,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     setNumber: 'SWSH12.5',
     series: 'Sword & Shield',
     year: 2023,
-    description: 'Galarian Gallery booster pack with dynamic fun odds and the $160.00 Gold Secret Giratina VSTAR grail!',
+    description: 'Galarian Gallery booster pack with dynamic odds and the $160.00 Gold Secret Giratina VSTAR grail!',
     costCoins: 18000, // $18.00
     cardCount: 5,
     badge: 'Galarian Pack',
@@ -4995,6 +4997,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     accentGradient: 'from-amber-600 via-yellow-500 to-blue-600',
     featuredPokemon: 'Giratina VSTAR & Zacian',
     packCoverCardId: 'swsh12pt5-20',
+    customPackImage: '/packs/pack-500-goldstar.jpg',
     topGrailCards: [
       { name: 'Giratina VSTAR Gold #GG70', rarity: 'Secret Rare', marketValueUsd: 160.00, coinValue: 160000 },
       { name: 'Arceus VSTAR Gold #GG69', rarity: 'Secret Rare', marketValueUsd: 115.00, coinValue: 115000 },
@@ -5008,7 +5011,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     setNumber: 'SWSH11',
     series: 'Sword & Shield',
     year: 2022,
-    description: 'Plunge into the Lost Zone. Hunt the sinister $280.00 Giratina V Alternate Art & Aerodactyl V alt grail!',
+    description: 'Plunge into the Lost Zone. Hunt the $280.00 Giratina V Alternate Art & Aerodactyl V alt grail!',
     costCoins: 17500, // $17.50
     cardCount: 5,
     badge: 'Lost Zone',
@@ -5019,7 +5022,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     accentGradient: 'from-purple-900 via-fuchsia-700 to-indigo-800',
     featuredPokemon: 'Giratina V & Aerodactyl',
     packCoverCardId: 'swsh11-186-grail',
-    customPackImage: '/packs/pack-purple-explorer.png',
+    customPackImage: '/packs/pack-100-moonbreon.jpg',
     topGrailCards: [
       { name: 'Giratina V Alt Art #186', rarity: 'Ultra Rare', marketValueUsd: 280.00, coinValue: 280000 },
       { name: 'Aerodactyl V Alt Art #180', rarity: 'Ultra Rare', marketValueUsd: 120.00, coinValue: 120000 },
@@ -5044,6 +5047,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     accentGradient: 'from-emerald-600 via-teal-500 to-cyan-500',
     featuredPokemon: 'Magikarp & Iono',
     packCoverCardId: 'sv2-203-grail',
+    customPackImage: '/packs/pack-standard-obsidian.jpg',
     topGrailCards: [
       { name: 'Magikarp Illustration Rare #203', rarity: 'Special Illustration Rare', marketValueUsd: 145.00, coinValue: 145000 },
       { name: 'Iono SIR #269', rarity: 'Special Illustration Rare', marketValueUsd: 110.00, coinValue: 110000 },
@@ -5057,7 +5061,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     setNumber: 'TR00',
     series: 'Vintage Classic',
     year: 2000,
-    description: 'Join the villains with the corrupt Dark Pokémon. Hunt the legendary $260.00 Dark Charizard & Dark Blastoise!',
+    description: 'Join the villains with classic Dark Pokémon. Hunt the legendary $260.00 Dark Charizard & Dark Blastoise!',
     costCoins: 16000, // $16.00
     cardCount: 5,
     badge: 'Villain Legacy',
@@ -5068,6 +5072,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     accentGradient: 'from-slate-800 via-red-950 to-slate-900',
     featuredPokemon: 'Dark Charizard & Dark Blastoise',
     packCoverCardId: 'base5-4-grail',
+    customPackImage: '/packs/pack-vintage-crimson.jpg',
     topGrailCards: [
       { name: 'Dark Charizard Holo #4', rarity: 'Rare Holo', marketValueUsd: 260.00, coinValue: 260000 },
       { name: 'Dark Blastoise Holo #3', rarity: 'Rare Holo', marketValueUsd: 125.00, coinValue: 125000 },
@@ -5092,6 +5097,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     accentGradient: 'from-rose-600 via-red-500 to-amber-500',
     featuredPokemon: 'Charizard ex & Kanto Starters',
     packCoverCardId: 'sv3pt5-183',
+    customPackImage: '/packs/pack-vintage-crimson.jpg',
     topGrailCards: [
       { name: 'Charizard ex SIR #199', rarity: 'Special Illustration Rare', marketValueUsd: 220.00, coinValue: 220000 },
       { name: 'Blastoise ex SIR #200', rarity: 'Special Illustration Rare', marketValueUsd: 95.00, coinValue: 95000 },
@@ -5116,6 +5122,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     accentGradient: 'from-amber-700 via-yellow-600 to-rose-700',
     featuredPokemon: 'Shining Charizard',
     packCoverCardId: 'neo4-107-grail',
+    customPackImage: '/packs/pack-standard-obsidian.jpg',
     topGrailCards: [
       { name: 'Shining Charizard #107', rarity: 'Secret Rare', marketValueUsd: 350.00, coinValue: 350000 },
       { name: 'Shining Tyranitar #113', rarity: 'Secret Rare', marketValueUsd: 240.00, coinValue: 240000 },
@@ -5447,8 +5454,8 @@ export async function searchPokemonTcgLive(query: string): Promise<PokemonCard[]
         raw.tcgplayer?.prices?.reverseHolofoil?.market ||
         0.5;
 
-      // Dynamic pull cap (up to $350.00)
-      const maxPull = getAdminSettings().maxPullValueUsd || 350.0;
+      // Dynamic pull cap (up to $5,275,000.00)
+      const maxPull = getAdminSettings().maxPullValueUsd || 5275000.0;
       const marketPrice = Math.min(maxPull, Number(rawPrice));
       const coinSellValue = Math.max(100, Math.floor(marketPrice * 1000));
 
