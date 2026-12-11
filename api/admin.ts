@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import {
   VercelRequest,
   VercelResponse,
@@ -8,12 +9,18 @@ import {
   savePlatformSettings,
   listAllUsers,
   getUserById,
+  getUserByEmail,
   saveUserRecord,
+  updateUserEmailIndex,
+  hashPassword,
+  hashResetSecret,
+  savePasswordResetToken,
   getLedgerEntries,
   appendLedgerEntry,
   clearLedgerEntries,
 } from './_db.js';
 import { isValidSolanaAddress, fetchLiveSolPriceUsd } from './_solana.js';
+import { sendPasswordResetEmail, getEmailProviderStatus } from './_email.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   setCorsHeaders(res);
@@ -52,6 +59,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(200).json({
         success: true,
         storageStatus: getStorageStatus(),
+        emailStatus: getEmailProviderStatus(),
         solPriceUsd,
         settings,
         users,
@@ -124,6 +132,139 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (action === 'clear_ledger') {
       await clearLedgerEntries();
       return res.status(200).json({ success: true });
+    }
+
+    if (action === 'admin_generate_reset_code') {
+      const { userId } = req.body || {};
+      const user = await getUserById(String(userId || ''));
+      if (!user) {
+        return res.status(404).json({ success: false, error: 'Target user not found in cloud DB.' });
+      }
+
+      const rawCode = String(crypto.randomInt(100000, 999999));
+      const rawToken = crypto.randomBytes(24).toString('hex');
+      const now = Date.now();
+      const expiresAt = now + 15 * 60 * 1000;
+
+      await savePasswordResetToken({
+        email: user.profile.email.toLowerCase(),
+        userId: user.profile.id,
+        username: user.profile.username,
+        codeHash: hashResetSecret(rawCode),
+        tokenHash: hashResetSecret(rawToken),
+        createdAt: now,
+        expiresAt,
+        attempts: 0,
+      });
+
+      const resetLink = `https://pokeymint.com/?reset_token=${encodeURIComponent(
+        rawToken
+      )}&email=${encodeURIComponent(user.profile.email)}`;
+
+      const mailRes = await sendPasswordResetEmail({
+        to: user.profile.email,
+        username: user.profile.username,
+        code: rawCode,
+        token: rawToken,
+        originUrl: 'https://pokeymint.com',
+      });
+
+      await appendLedgerEntry({
+        userId: user.profile.id,
+        username: user.profile.username,
+        type: 'admin_grant',
+        amountCoins: 0,
+        gateway: 'internal',
+        details: `Admin generated 15-min password recovery code for ${user.profile.email}${mailRes.delivered ? ' (email delivered)' : ''}.`,
+        status: 'completed',
+      });
+
+      return res.status(200).json({
+        success: true,
+        code: rawCode,
+        resetLink,
+        emailSent: mailRes.delivered,
+        expiresInMinutes: 15,
+      });
+    }
+
+    if (action === 'admin_set_password') {
+      const { userId, newPassword } = req.body || {};
+      const cleanPass = String(newPassword || '');
+      if (cleanPass.length < 6) {
+        return res.status(400).json({
+          success: false,
+          error: 'New password must be at least 6 characters.',
+        });
+      }
+
+      const user = await getUserById(String(userId || ''));
+      if (!user) {
+        return res.status(404).json({ success: false, error: 'Target user not found in cloud DB.' });
+      }
+
+      user.passwordHash = hashPassword(cleanPass);
+      await saveUserRecord(user);
+
+      await appendLedgerEntry({
+        userId: user.profile.id,
+        username: user.profile.username,
+        type: 'admin_grant',
+        amountCoins: 0,
+        gateway: 'internal',
+        details: `Admin directly reset password for ${user.profile.email}.`,
+        status: 'completed',
+      });
+
+      return res.status(200).json({
+        success: true,
+        message: `Password updated for ${user.profile.username}.`,
+      });
+    }
+
+    if (action === 'admin_update_email') {
+      const { userId, newEmail } = req.body || {};
+      const cleanNewEmail = String(newEmail || '').trim().toLowerCase();
+      if (!cleanNewEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanNewEmail)) {
+        return res.status(400).json({
+          success: false,
+          error: 'Please enter a valid new email address.',
+        });
+      }
+
+      const user = await getUserById(String(userId || ''));
+      if (!user) {
+        return res.status(404).json({ success: false, error: 'Target user not found in cloud DB.' });
+      }
+
+      const conflict = await getUserByEmail(cleanNewEmail);
+      if (conflict && conflict.profile.id !== user.profile.id) {
+        return res.status(409).json({
+          success: false,
+          error: 'That email address is already used by another account.',
+        });
+      }
+
+      const oldEmail = user.profile.email.toLowerCase();
+      user.profile.email = cleanNewEmail;
+      await updateUserEmailIndex(oldEmail, cleanNewEmail, user.profile.id);
+      await saveUserRecord(user);
+
+      await appendLedgerEntry({
+        userId: user.profile.id,
+        username: user.profile.username,
+        type: 'admin_grant',
+        amountCoins: 0,
+        gateway: 'internal',
+        details: `Admin updated account email from ${oldEmail} to ${cleanNewEmail}.`,
+        status: 'completed',
+      });
+
+      return res.status(200).json({
+        success: true,
+        profile: user.profile,
+        message: `Email changed to ${cleanNewEmail}.`,
+      });
     }
 
     return res.status(400).json({ success: false, error: `Unknown admin action: ${action}` });

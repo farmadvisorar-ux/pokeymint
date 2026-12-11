@@ -40,6 +40,10 @@ export default function App() {
   // Authentication & Active Trainer Profile (Live mode: real accounts)
   const [currentUser, setProfile] = useState<UserProfile | null>(() => getCurrentUser());
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
+  const [pendingResetLink, setPendingResetLink] = useState<{
+    email: string;
+    token: string;
+  } | null>(null);
 
   // Modals
   const [isCoinStoreOpen, setIsCoinStoreOpen] = useState<boolean>(false);
@@ -124,6 +128,12 @@ export default function App() {
     const checkAdminRoute = () => {
       const hash = window.location.hash.toLowerCase();
       const params = new URLSearchParams(window.location.search);
+      const resetTokenParam = params.get('reset_token');
+      const resetEmailParam = params.get('email');
+      if (resetTokenParam && resetEmailParam) {
+        setPendingResetLink({ email: resetEmailParam, token: resetTokenParam });
+        setIsAuthModalOpen(true);
+      }
       if (hash === '#legal' || hash === '#terms' || params.get('legal') === 'true') {
         setIsLegalModalOpen(true);
       }
@@ -756,6 +766,17 @@ export default function App() {
         currentUser={currentUser}
         onLoginSuccess={handleUserChange}
         onLogout={handleLogout}
+        onProfileUpdated={(updatedProfile) => {
+          setCurrentUser(updatedProfile);
+          setProfile(updatedProfile);
+        }}
+        initialResetLink={pendingResetLink}
+        onClearResetLink={() => {
+          setPendingResetLink(null);
+          if (window.location.search.includes('reset_token=')) {
+            window.history.replaceState(null, '', window.location.pathname);
+          }
+        }}
       />
 
       {/* Standalone Admin Passkey Gate (Triggered strictly via separate #admin / ?admin=true route or Ctrl+Shift+A) */}

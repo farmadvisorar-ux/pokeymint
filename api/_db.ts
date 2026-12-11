@@ -86,6 +86,17 @@ export interface ClaimedTxRecord {
   claimedAt: number;
 }
 
+export interface PasswordResetRecord {
+  email: string;
+  userId: string;
+  username: string;
+  codeHash: string;
+  tokenHash: string;
+  createdAt: number;
+  expiresAt: number;
+  attempts: number;
+}
+
 // Hardcoded official Solana (SOL) treasury receiving wallet — immutable
 export const DEFAULT_SOL_TREASURY = 'E9HtoUcLeBhKeGtz23YkKsBP1N1dSndLFP7aAKRvtc8Q';
 
@@ -290,6 +301,7 @@ interface LocalStoreShape {
   users: Record<string, CloudUserRecord>;
   emailIndex: Record<string, string>;
   usedTx: Record<string, ClaimedTxRecord>;
+  resetTokens?: Record<string, PasswordResetRecord>;
   ledger: CloudAuditEntry[];
   settings: CloudPlatformSettings;
 }
@@ -464,6 +476,126 @@ export async function saveUserRecord(record: CloudUserRecord): Promise<void> {
   store.users[record.profile.id] = record;
   store.emailIndex[cleanEmail] = record.profile.id;
   writeLocalStore(store);
+}
+
+export async function updateUserEmailIndex(
+  oldEmail: string,
+  newEmail: string,
+  userId: string
+): Promise<void> {
+  const cleanOld = oldEmail.trim().toLowerCase();
+  const cleanNew = newEmail.trim().toLowerCase();
+
+  if (getRedisCredentials()) {
+    const ops: Promise<any>[] = [
+      redisCmd(['HSET', 'pokemint:emails:v3', cleanNew, userId]),
+    ];
+    if (cleanOld && cleanOld !== cleanNew) {
+      ops.push(redisCmd(['HDEL', 'pokemint:emails:v3', cleanOld]));
+    }
+    await Promise.all(ops);
+    return;
+  }
+  if (getNeonConnectionString()) {
+    const now = Date.now();
+    await neonQuery(
+      'INSERT INTO pokemint_kv (namespace, k, v, updated_at) VALUES ($1, $2, $3, $4) ON CONFLICT (namespace, k) DO UPDATE SET v = EXCLUDED.v, updated_at = EXCLUDED.updated_at',
+      ['emails', cleanNew, userId, now]
+    );
+    if (cleanOld && cleanOld !== cleanNew) {
+      await neonQuery('DELETE FROM pokemint_kv WHERE namespace = $1 AND k = $2', [
+        'emails',
+        cleanOld,
+      ]);
+    }
+    return;
+  }
+  const store = readLocalStore();
+  if (cleanOld && cleanOld !== cleanNew) {
+    delete store.emailIndex[cleanOld];
+  }
+  store.emailIndex[cleanNew] = userId;
+  writeLocalStore(store);
+}
+
+// ============================================================================
+// PASSWORD RESET TOKEN STORAGE (15-MINUTE SINGLE-USE TOKENS)
+// ============================================================================
+
+export function hashResetSecret(secret: string): string {
+  return crypto
+    .createHmac('sha256', TOKEN_SECRET)
+    .update(`reset:${secret.trim()}`)
+    .digest('hex');
+}
+
+export async function savePasswordResetToken(record: PasswordResetRecord): Promise<void> {
+  const cleanEmail = record.email.trim().toLowerCase();
+  const normalized: PasswordResetRecord = { ...record, email: cleanEmail };
+
+  if (getRedisCredentials()) {
+    await redisCmd([
+      'HSET',
+      'pokemint:reset_tokens:v3',
+      cleanEmail,
+      JSON.stringify(normalized),
+    ]);
+    return;
+  }
+  if (getNeonConnectionString()) {
+    await neonQuery(
+      'INSERT INTO pokemint_kv (namespace, k, v, updated_at) VALUES ($1, $2, $3, $4) ON CONFLICT (namespace, k) DO UPDATE SET v = EXCLUDED.v, updated_at = EXCLUDED.updated_at',
+      ['reset_tokens', cleanEmail, JSON.stringify(normalized), Date.now()]
+    );
+    return;
+  }
+  const store = readLocalStore();
+  if (!store.resetTokens) store.resetTokens = {};
+  store.resetTokens[cleanEmail] = normalized;
+  writeLocalStore(store);
+}
+
+export async function getPasswordResetToken(
+  email: string
+): Promise<PasswordResetRecord | null> {
+  const cleanEmail = email.trim().toLowerCase();
+  if (!cleanEmail) return null;
+
+  if (getRedisCredentials()) {
+    const raw = await redisCmd(['HGET', 'pokemint:reset_tokens:v3', cleanEmail]);
+    return raw ? JSON.parse(raw) : null;
+  }
+  if (getNeonConnectionString()) {
+    const rows = await neonQuery(
+      'SELECT v FROM pokemint_kv WHERE namespace = $1 AND k = $2',
+      ['reset_tokens', cleanEmail]
+    );
+    return rows.length > 0 ? JSON.parse(rows[0].v) : null;
+  }
+  const store = readLocalStore();
+  return store.resetTokens?.[cleanEmail] || null;
+}
+
+export async function deletePasswordResetToken(email: string): Promise<void> {
+  const cleanEmail = email.trim().toLowerCase();
+  if (!cleanEmail) return;
+
+  if (getRedisCredentials()) {
+    await redisCmd(['HDEL', 'pokemint:reset_tokens:v3', cleanEmail]);
+    return;
+  }
+  if (getNeonConnectionString()) {
+    await neonQuery('DELETE FROM pokemint_kv WHERE namespace = $1 AND k = $2', [
+      'reset_tokens',
+      cleanEmail,
+    ]);
+    return;
+  }
+  const store = readLocalStore();
+  if (store.resetTokens) {
+    delete store.resetTokens[cleanEmail];
+    writeLocalStore(store);
+  }
 }
 
 export async function listAllUsers(): Promise<CloudUserRecord[]> {

@@ -18,6 +18,9 @@ import {
   ExternalLink,
   RefreshCw,
   Database,
+  KeyRound,
+  Mail,
+  Copy,
 } from 'lucide-react';
 import {
   AdminEconomySettings,
@@ -41,6 +44,9 @@ import {
   fetchCloudAdminState,
   saveCloudPlatformSettings,
   clearCloudAuditLedger,
+  adminGenerateResetCode,
+  adminSetUserPassword,
+  adminUpdateUserEmail,
   CloudStorageStatus,
 } from '../services/adminService';
 import { sound } from '../utils/audio';
@@ -99,6 +105,23 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const [adjustMessage, setAdjustMessage] = useState<{ text: string; error?: boolean } | null>(
     null
   );
+
+  // Selected user for Account Recovery (Reset Password / Change Email / Generate Code)
+  const [selectedUserForRecovery, setSelectedUserForRecovery] =
+    useState<UserAdminSummary | null>(null);
+  const [recoveryMode, setRecoveryMode] = useState<'code' | 'password' | 'email'>('code');
+  const [recoveryPasswordInput, setRecoveryPasswordInput] = useState<string>('');
+  const [recoveryEmailInput, setRecoveryEmailInput] = useState<string>('');
+  const [recoveryBusy, setRecoveryBusy] = useState<boolean>(false);
+  const [generatedResetInfo, setGeneratedResetInfo] = useState<{
+    code: string;
+    resetLink: string;
+    emailSent?: boolean;
+  } | null>(null);
+  const [recoveryFeedback, setRecoveryFeedback] = useState<{
+    text: string;
+    error?: boolean;
+  } | null>(null);
 
   const syncFromCloud = async () => {
     setIsSyncingCloud(true);
@@ -805,18 +828,35 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         {u.wallet.packsOpened || 0} packs · {u.vaultCardCount} cards
                       </td>
                       <td className="py-3.5 px-4 text-right">
-                        <button
-                          onClick={() => {
-                            setSelectedUserForCoins(u);
-                            setAdjustActionType('grant');
-                            setCoinAdjustmentAmount('25000');
-                            setCoinAdjustmentReason('Promotional coin grant');
-                            setAdjustMessage(null);
-                          }}
-                          className="px-3 py-1.5 text-xs font-bold text-amber-300 hover:text-slate-950 bg-amber-500/15 hover:bg-amber-400 border border-amber-500/40 rounded-lg transition-all"
-                        >
-                          Adjust Coins
-                        </button>
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            onClick={() => {
+                              setSelectedUserForRecovery(u);
+                              setRecoveryMode('code');
+                              setRecoveryPasswordInput('');
+                              setRecoveryEmailInput(u.profile.email);
+                              setGeneratedResetInfo(null);
+                              setRecoveryFeedback(null);
+                            }}
+                            className="px-2.5 py-1.5 text-xs font-bold text-cyan-300 hover:text-slate-950 bg-cyan-500/15 hover:bg-cyan-400 border border-cyan-500/40 rounded-lg transition-all cursor-pointer inline-flex items-center gap-1"
+                          >
+                            <KeyRound className="w-3.5 h-3.5" />
+                            <span>Reset / Email</span>
+                          </button>
+
+                          <button
+                            onClick={() => {
+                              setSelectedUserForCoins(u);
+                              setAdjustActionType('grant');
+                              setCoinAdjustmentAmount('25000');
+                              setCoinAdjustmentReason('Promotional coin grant');
+                              setAdjustMessage(null);
+                            }}
+                            className="px-3 py-1.5 text-xs font-bold text-amber-300 hover:text-slate-950 bg-amber-500/15 hover:bg-amber-400 border border-amber-500/40 rounded-lg transition-all cursor-pointer"
+                          >
+                            Adjust Coins
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -930,6 +970,290 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                       {isAdjustingCoins ? 'Updating...' : 'Confirm Adjustment'}
                     </button>
                   </div>
+                </div>
+              </div>
+            )}
+
+            {/* Admin Account Recovery (Password / Email Reset) Modal */}
+            {selectedUserForRecovery && (
+              <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+                <div className="bg-slate-900 border border-cyan-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+                  <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <div>
+                      <h3 className="font-bold text-white text-base flex items-center gap-2">
+                        <KeyRound className="w-4 h-4 text-cyan-400" />
+                        <span>Account Recovery: {selectedUserForRecovery.profile.username}</span>
+                      </h3>
+                      <p className="text-xs font-mono text-slate-400 mt-0.5">
+                        {selectedUserForRecovery.profile.email}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setSelectedUserForRecovery(null)}
+                      className="text-slate-400 hover:text-white cursor-pointer"
+                    >
+                      ✕
+                    </button>
+                  </div>
+
+                  {/* Mode Switcher */}
+                  <div className="grid grid-cols-3 rounded-lg bg-slate-950 p-1 border border-slate-800 text-xs font-bold">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRecoveryMode('code');
+                        setRecoveryFeedback(null);
+                      }}
+                      className={`py-1.5 rounded-md cursor-pointer ${
+                        recoveryMode === 'code'
+                          ? 'bg-cyan-400 text-slate-950'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      Reset Code
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRecoveryMode('password');
+                        setRecoveryFeedback(null);
+                      }}
+                      className={`py-1.5 rounded-md cursor-pointer ${
+                        recoveryMode === 'password'
+                          ? 'bg-cyan-400 text-slate-950'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      Set Password
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRecoveryMode('email');
+                        setRecoveryFeedback(null);
+                      }}
+                      className={`py-1.5 rounded-md cursor-pointer ${
+                        recoveryMode === 'email'
+                          ? 'bg-cyan-400 text-slate-950'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      Change Email
+                    </button>
+                  </div>
+
+                  {recoveryMode === 'code' && (
+                    <div className="space-y-3">
+                      <p className="text-xs text-slate-300 leading-relaxed">
+                        Generate a secure 15-minute 6-digit recovery code and 1-click reset link.
+                        If an email provider key is configured, it is also emailed directly to the
+                        user.
+                      </p>
+
+                      <button
+                        type="button"
+                        disabled={recoveryBusy}
+                        onClick={async () => {
+                          setRecoveryBusy(true);
+                          setRecoveryFeedback(null);
+                          try {
+                            const res = await adminGenerateResetCode(
+                              selectedUserForRecovery.profile.id
+                            );
+                            if (res.success && res.code && res.resetLink) {
+                              sound.playCoins();
+                              setGeneratedResetInfo({
+                                code: res.code,
+                                resetLink: res.resetLink,
+                                emailSent: res.emailSent,
+                              });
+                              setRecoveryFeedback({
+                                text: res.emailSent
+                                  ? 'Reset email dispatched & recovery code generated!'
+                                  : '15-minute recovery code generated! Share the code or 1-click link below with the user.',
+                                error: false,
+                              });
+                              syncFromCloud();
+                            } else {
+                              setRecoveryFeedback({
+                                text: res.error || 'Failed to generate reset code.',
+                                error: true,
+                              });
+                            }
+                          } finally {
+                            setRecoveryBusy(false);
+                          }
+                        }}
+                        className="w-full py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 disabled:opacity-50 text-slate-950 font-black text-xs uppercase tracking-wider cursor-pointer"
+                      >
+                        {recoveryBusy ? 'Generating...' : 'Generate Reset Code & Link'}
+                      </button>
+
+                      {generatedResetInfo && (
+                        <div className="p-3.5 rounded-xl bg-slate-950 border border-cyan-500/40 space-y-2.5">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] text-slate-400 uppercase font-bold">
+                              6-Digit Code:
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-lg font-black text-[#CCFF00] tracking-widest">
+                                {generatedResetInfo.code}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  navigator.clipboard.writeText(generatedResetInfo.code)
+                                }
+                                className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+                                title="Copy Code"
+                              >
+                                <Copy className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="space-y-1">
+                            <span className="text-[11px] text-slate-400 uppercase font-bold block">
+                              1-Click Reset URL:
+                            </span>
+                            <div className="flex gap-1.5">
+                              <input
+                                type="text"
+                                readOnly
+                                value={generatedResetInfo.resetLink}
+                                className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] font-mono text-cyan-300"
+                              />
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  navigator.clipboard.writeText(generatedResetInfo.resetLink)
+                                }
+                                className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white cursor-pointer"
+                              >
+                                Copy
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {recoveryMode === 'password' && (
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-xs font-semibold text-slate-300 block mb-1">
+                          New Password (min 6 characters)
+                        </label>
+                        <input
+                          type="password"
+                          value={recoveryPasswordInput}
+                          onChange={(e) => setRecoveryPasswordInput(e.target.value)}
+                          placeholder="Enter new password..."
+                          className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:border-cyan-400 focus:outline-none"
+                        />
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={recoveryBusy}
+                        onClick={async () => {
+                          setRecoveryBusy(true);
+                          setRecoveryFeedback(null);
+                          try {
+                            const res = await adminSetUserPassword(
+                              selectedUserForRecovery.profile.id,
+                              recoveryPasswordInput
+                            );
+                            if (res.success) {
+                              sound.playCoins();
+                              setRecoveryPasswordInput('');
+                              setRecoveryFeedback({
+                                text: res.message || 'Password updated in Cloud DB!',
+                                error: false,
+                              });
+                              syncFromCloud();
+                            } else {
+                              setRecoveryFeedback({
+                                text: res.error || 'Failed to set password.',
+                                error: true,
+                              });
+                            }
+                          } finally {
+                            setRecoveryBusy(false);
+                          }
+                        }}
+                        className="w-full py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 disabled:opacity-50 text-slate-950 font-black text-xs uppercase tracking-wider cursor-pointer"
+                      >
+                        {recoveryBusy ? 'Saving...' : 'Set New Password Now'}
+                      </button>
+                    </div>
+                  )}
+
+                  {recoveryMode === 'email' && (
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-xs font-semibold text-slate-300 block mb-1">
+                          New Account Email Address
+                        </label>
+                        <div className="relative">
+                          <Mail className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                          <input
+                            type="email"
+                            value={recoveryEmailInput}
+                            onChange={(e) => setRecoveryEmailInput(e.target.value)}
+                            placeholder="new-email@example.com"
+                            className="w-full bg-slate-950 border border-slate-700 rounded-lg pl-9 pr-3 py-2 text-white text-sm focus:border-cyan-400 focus:outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={recoveryBusy}
+                        onClick={async () => {
+                          setRecoveryBusy(true);
+                          setRecoveryFeedback(null);
+                          try {
+                            const res = await adminUpdateUserEmail(
+                              selectedUserForRecovery.profile.id,
+                              recoveryEmailInput
+                            );
+                            if (res.success) {
+                              sound.playCoins();
+                              setRecoveryFeedback({
+                                text: res.message || 'Email updated in Cloud DB!',
+                                error: false,
+                              });
+                              syncFromCloud();
+                            } else {
+                              setRecoveryFeedback({
+                                text: res.error || 'Failed to update email.',
+                                error: true,
+                              });
+                            }
+                          } finally {
+                            setRecoveryBusy(false);
+                          }
+                        }}
+                        className="w-full py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 disabled:opacity-50 text-slate-950 font-black text-xs uppercase tracking-wider cursor-pointer"
+                      >
+                        {recoveryBusy ? 'Updating...' : 'Save New Email Address'}
+                      </button>
+                    </div>
+                  )}
+
+                  {recoveryFeedback && (
+                    <div
+                      className={`p-2.5 rounded-lg text-xs font-medium ${
+                        recoveryFeedback.error
+                          ? 'bg-rose-950/80 text-rose-300 border border-rose-500/40'
+                          : 'bg-emerald-950/80 text-emerald-300 border border-emerald-500/40'
+                      }`}
+                    >
+                      {recoveryFeedback.text}
+                    </div>
+                  )}
                 </div>
               </div>
             )}

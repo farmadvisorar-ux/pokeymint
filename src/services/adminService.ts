@@ -405,3 +405,76 @@ export async function clearCloudAuditLedger(): Promise<void> {
     // ignore
   }
 }
+
+export async function adminGenerateResetCode(userId: string): Promise<{
+  success: boolean;
+  code?: string;
+  resetLink?: string;
+  emailSent?: boolean;
+  expiresInMinutes?: number;
+  error?: string;
+}> {
+  try {
+    const res = await fetch('/api/admin', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Admin-Passkey': ADMIN_MASTER_PASSKEY,
+      },
+      body: JSON.stringify({ action: 'admin_generate_reset_code', userId }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      return { success: false, error: data?.error || 'Could not generate reset code.' };
+    }
+    return data;
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Network error contacting Admin API.' };
+  }
+}
+
+export async function adminSetUserPassword(
+  userId: string,
+  newPassword: string
+): Promise<{ success: boolean; message?: string; error?: string }> {
+  try {
+    const res = await fetch('/api/admin', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Admin-Passkey': ADMIN_MASTER_PASSKEY,
+      },
+      body: JSON.stringify({ action: 'admin_set_password', userId, newPassword }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      return { success: false, error: data?.error || 'Could not update password.' };
+    }
+    return data;
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Network error contacting Admin API.' };
+  }
+}
+
+export async function adminUpdateUserEmail(
+  userId: string,
+  newEmail: string
+): Promise<{ success: boolean; message?: string; error?: string }> {
+  try {
+    const res = await fetch('/api/admin', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Admin-Passkey': ADMIN_MASTER_PASSKEY,
+      },
+      body: JSON.stringify({ action: 'admin_update_email', userId, newEmail }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      return { success: false, error: data?.error || 'Could not update email.' };
+    }
+    return data;
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Network error contacting Admin API.' };
+  }
+}

@@ -406,3 +406,242 @@ export async function syncCentralUsers(): Promise<StoredAccount[]> {
   }
   return getStoredAccounts();
 }
+
+/**
+ * Request a password reset email (6-digit code + 1-click reset link)
+ */
+export async function requestPasswordReset(email: string): Promise<{
+  success: boolean;
+  emailSent?: boolean;
+  emailConfigured?: boolean;
+  message?: string;
+  error?: string;
+}> {
+  const cleanEmail = email.trim().toLowerCase();
+  if (!cleanEmail || !cleanEmail.includes('@')) {
+    return { success: false, error: 'Please enter a valid email address.' };
+  }
+
+  try {
+    const res = await fetch('/api/password-reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'request', email: cleanEmail }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      return { success: false, error: data?.error || 'Could not process reset request.' };
+    }
+    return {
+      success: true,
+      emailSent: Boolean(data.emailSent),
+      emailConfigured: Boolean(data.emailConfigured),
+      message: data.message,
+    };
+  } catch {
+    return {
+      success: false,
+      error: 'Unable to reach recovery server. Please check your connection and try again.',
+    };
+  }
+}
+
+/**
+ * Confirm password reset using either a 6-digit code or 1-click email token
+ */
+export async function confirmPasswordReset(params: {
+  email: string;
+  code?: string;
+  token?: string;
+  newPassword: string;
+}): Promise<{
+  success: boolean;
+  message?: string;
+  error?: string;
+  profile?: UserProfile;
+  wallet?: UserWallet;
+  vault?: VaultCard[];
+}> {
+  const cleanEmail = params.email.trim().toLowerCase();
+  if (!cleanEmail || !cleanEmail.includes('@')) {
+    return { success: false, error: 'Valid account email is required.' };
+  }
+  if (!params.newPassword || params.newPassword.length < 6) {
+    return { success: false, error: 'New password must be at least 6 characters.' };
+  }
+
+  try {
+    const res = await fetch('/api/password-reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'confirm',
+        email: cleanEmail,
+        code: params.code?.trim() || undefined,
+        token: params.token?.trim() || undefined,
+        newPassword: params.newPassword,
+      }),
+    });
+
+    const data = await res.json();
+    if (!res.ok || !data.success || !data.profile) {
+      return {
+        success: false,
+        error: data?.error || 'Reset verification failed. Please check your code and try again.',
+      };
+    }
+
+    const profile: UserProfile = data.profile;
+    const wallet: UserWallet = data.wallet || loadUserWallet(profile.id);
+    const vault: VaultCard[] = Array.isArray(data.vault)
+      ? data.vault
+      : loadUserVault(profile.id, []);
+
+    if (data.token) setAuthToken(data.token);
+    setCurrentUser(profile);
+    saveUserWallet(profile.id, wallet);
+    saveUserVault(profile.id, vault);
+    window.dispatchEvent(new CustomEvent('pokemint_user_updated', { detail: profile }));
+
+    return {
+      success: true,
+      message: data.message || 'Password updated!',
+      profile,
+      wallet,
+      vault,
+    };
+  } catch {
+    return {
+      success: false,
+      error: 'Network error while updating password. Please try again.',
+    };
+  }
+}
+
+/**
+ * Authenticated self-service Email Address Change (POST /api/account)
+ */
+export async function changeAccountEmail(
+  currentPassword: string,
+  newEmail: string
+): Promise<{
+  success: boolean;
+  profile?: UserProfile;
+  message?: string;
+  error?: string;
+}> {
+  const token = getAuthToken();
+  if (!token) {
+    return { success: false, error: 'Please log in again before changing your email.' };
+  }
+
+  try {
+    const res = await fetch('/api/account', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        action: 'change_email',
+        currentPassword,
+        newEmail: newEmail.trim().toLowerCase(),
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success || !data.profile) {
+      return { success: false, error: data?.error || 'Could not update email address.' };
+    }
+    if (data.token) setAuthToken(data.token);
+    setCurrentUser(data.profile);
+    window.dispatchEvent(new CustomEvent('pokemint_user_updated', { detail: data.profile }));
+    return {
+      success: true,
+      profile: data.profile,
+      message: data.message || 'Email address updated!',
+    };
+  } catch {
+    return { success: false, error: 'Unable to reach server. Please try again.' };
+  }
+}
+
+/**
+ * Authenticated self-service Password Change (POST /api/account)
+ */
+export async function changeAccountPassword(
+  currentPassword: string,
+  newPassword: string
+): Promise<{
+  success: boolean;
+  message?: string;
+  error?: string;
+}> {
+  const token = getAuthToken();
+  if (!token) {
+    return { success: false, error: 'Please log in again before changing your password.' };
+  }
+
+  try {
+    const res = await fetch('/api/account', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        action: 'change_password',
+        currentPassword,
+        newPassword,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      return { success: false, error: data?.error || 'Could not update password.' };
+    }
+    return { success: true, message: data.message || 'Password updated!' };
+  } catch {
+    return { success: false, error: 'Unable to reach server. Please try again.' };
+  }
+}
+
+/**
+ * Authenticated Trainer Username Update (POST /api/account)
+ */
+export async function updateAccountUsername(username: string): Promise<{
+  success: boolean;
+  profile?: UserProfile;
+  message?: string;
+  error?: string;
+}> {
+  const token = getAuthToken();
+  if (!token) {
+    return { success: false, error: 'Please log in again to update your username.' };
+  }
+
+  try {
+    const res = await fetch('/api/account', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        action: 'update_username',
+        username: username.trim(),
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success || !data.profile) {
+      return { success: false, error: data?.error || 'Could not update username.' };
+    }
+    setCurrentUser(data.profile);
+    window.dispatchEvent(new CustomEvent('pokemint_user_updated', { detail: data.profile }));
+    return {
+      success: true,
+      profile: data.profile,
+      message: data.message || 'Username updated!',
+    };
+  } catch {
+    return { success: false, error: 'Unable to reach server. Please try again.' };
+  }
+}

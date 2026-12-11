@@ -1,0 +1,276 @@
+/**
+ * PokéMint Transactional Email Delivery Engine (Serverless — Zero Extra Dependencies)
+ * Automatically delivers branded HTML emails when any of these env vars is set in Vercel:
+ *   - RESEND_API_KEY   (Recommended — https://resend.com — 3,000 free emails/mo)
+ *   - BREVO_API_KEY    (https://brevo.com)
+ *   - SENDGRID_API_KEY (https://sendgrid.com)
+ * Optional:
+ *   - EMAIL_FROM       (Defaults to "PokéMint <noreply@pokeymint.com>" or Resend onboarding sender)
+ *   - PUBLIC_SITE_URL  (Defaults to "https://pokeymint.com")
+ */
+
+export interface EmailSendResult {
+  delivered: boolean;
+  configured: boolean;
+  provider: 'resend' | 'brevo' | 'sendgrid' | 'none';
+  error?: string;
+}
+
+export function getEmailProviderStatus(): {
+  configured: boolean;
+  provider: 'resend' | 'brevo' | 'sendgrid' | 'none';
+  fromAddress: string;
+} {
+  const fromAddress = process.env.EMAIL_FROM || 'PokéMint <noreply@pokeymint.com>';
+  if (process.env.RESEND_API_KEY) {
+    return { configured: true, provider: 'resend', fromAddress };
+  }
+  if (process.env.BREVO_API_KEY) {
+    return { configured: true, provider: 'brevo', fromAddress };
+  }
+  if (process.env.SENDGRID_API_KEY) {
+    return { configured: true, provider: 'sendgrid', fromAddress };
+  }
+  return { configured: false, provider: 'none', fromAddress };
+}
+
+export async function sendTransactionalEmail(params: {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+}): Promise<EmailSendResult> {
+  const status = getEmailProviderStatus();
+
+  if (!status.configured) {
+    return {
+      delivered: false,
+      configured: false,
+      provider: 'none',
+      error: 'No email API key configured (add RESEND_API_KEY in Vercel Environment Variables).',
+    };
+  }
+
+  // 1. Resend API
+  if (status.provider === 'resend' && process.env.RESEND_API_KEY) {
+    try {
+      const attemptSend = async (fromAddr: string) =>
+        fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: fromAddr,
+            to: [params.to],
+            subject: params.subject,
+            html: params.html,
+            text: params.text,
+          }),
+        });
+
+      let res = await attemptSend(status.fromAddress);
+
+      // If custom domain isn't verified in Resend yet, gracefully retry with Resend's default verified sender
+      if (!res.ok && !process.env.EMAIL_FROM) {
+        const errText = await res.text().catch(() => '');
+        if (errText.toLowerCase().includes('domain') || res.status === 403) {
+          res = await attemptSend('PokéMint <onboarding@resend.dev>');
+        } else {
+          return {
+            delivered: false,
+            configured: true,
+            provider: 'resend',
+            error: `Resend HTTP ${res.status}: ${errText}`,
+          };
+        }
+      }
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        return {
+          delivered: false,
+          configured: true,
+          provider: 'resend',
+          error: `Resend HTTP ${res.status}: ${errText}`,
+        };
+      }
+
+      return { delivered: true, configured: true, provider: 'resend' };
+    } catch (err: any) {
+      return {
+        delivered: false,
+        configured: true,
+        provider: 'resend',
+        error: err?.message || 'Resend network error',
+      };
+    }
+  }
+
+  // 2. Brevo API
+  if (status.provider === 'brevo' && process.env.BREVO_API_KEY) {
+    try {
+      const emailMatch = status.fromAddress.match(/<([^>]+)>/);
+      const senderEmail = emailMatch ? emailMatch[1] : 'noreply@pokeymint.com';
+      const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'api-key': process.env.BREVO_API_KEY,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          sender: { name: 'PokéMint', email: senderEmail },
+          to: [{ email: params.to }],
+          subject: params.subject,
+          htmlContent: params.html,
+          textContent: params.text,
+        }),
+      });
+      if (!res.ok) {
+        return {
+          delivered: false,
+          configured: true,
+          provider: 'brevo',
+          error: `Brevo HTTP ${res.status}: ${await res.text().catch(() => '')}`,
+        };
+      }
+      return { delivered: true, configured: true, provider: 'brevo' };
+    } catch (err: any) {
+      return {
+        delivered: false,
+        configured: true,
+        provider: 'brevo',
+        error: err?.message || 'Brevo network error',
+      };
+    }
+  }
+
+  // 3. SendGrid API
+  if (status.provider === 'sendgrid' && process.env.SENDGRID_API_KEY) {
+    try {
+      const emailMatch = status.fromAddress.match(/<([^>]+)>/);
+      const senderEmail = emailMatch ? emailMatch[1] : 'noreply@pokeymint.com';
+      const res = await fetch('https://api.sendgrid.com/v3/mail/send', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${process.env.SENDGRID_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          personalizations: [{ to: [{ email: params.to }] }],
+          from: { email: senderEmail, name: 'PokéMint' },
+          subject: params.subject,
+          content: [
+            { type: 'text/plain', value: params.text },
+            { type: 'text/html', value: params.html },
+          ],
+        }),
+      });
+      if (!res.ok) {
+        return {
+          delivered: false,
+          configured: true,
+          provider: 'sendgrid',
+          error: `SendGrid HTTP ${res.status}: ${await res.text().catch(() => '')}`,
+        };
+      }
+      return { delivered: true, configured: true, provider: 'sendgrid' };
+    } catch (err: any) {
+      return {
+        delivered: false,
+        configured: true,
+        provider: 'sendgrid',
+        error: err?.message || 'SendGrid network error',
+      };
+    }
+  }
+
+  return { delivered: false, configured: false, provider: 'none' };
+}
+
+export async function sendPasswordResetEmail(params: {
+  to: string;
+  username: string;
+  code: string;
+  token: string;
+  originUrl?: string;
+}): Promise<EmailSendResult> {
+  const baseUrl = (params.originUrl || process.env.PUBLIC_SITE_URL || 'https://pokeymint.com').replace(
+    /\/$/,
+    ''
+  );
+  const resetLink = `${baseUrl}/?reset_token=${encodeURIComponent(
+    params.token
+  )}&email=${encodeURIComponent(params.to)}`;
+
+  const subject = `PokéMint Password Reset Code: ${params.code}`;
+  const text = [
+    `Hi ${params.username},`,
+    '',
+    'We received a request to reset the password for your PokéMint account.',
+    '',
+    `Your 6-Digit Reset Code: ${params.code}`,
+    '',
+    `Or click this 1-click link to set a new password immediately:`,
+    resetLink,
+    '',
+    'This code and link expire in 15 minutes and can only be used once.',
+    'If you did not request a password reset, you can safely ignore this email.',
+    '',
+    '— PokéMint Security Desk (support@pokeymint.com)',
+  ].join('\n');
+
+  const html = `
+<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #05060A; color: #FFFFFF; padding: 32px 24px; border-radius: 20px; max-width: 560px; margin: 0 auto; border: 1px solid #232738;">
+  <div style="text-align: center; margin-bottom: 24px;">
+    <h1 style="margin: 0; font-size: 26px; font-weight: 900; letter-spacing: -0.5px; text-transform: uppercase;">
+      POKÉ<span style="color: #CCFF00;">MINT</span>
+    </h1>
+    <p style="color: #94A3B8; font-size: 12px; margin: 6px 0 0 0; text-transform: uppercase; letter-spacing: 1.5px;">
+      Account Recovery &amp; Security
+    </p>
+  </div>
+  <div style="background-color: #0E1018; border: 1px solid #1E2232; border-radius: 14px; padding: 24px; text-align: center;">
+    <p style="color: #E2E8F0; font-size: 14px; margin: 0 0 14px 0;">
+      Hi <strong>${params.username}</strong>, use the verification code below to reset your PokéMint password:
+    </p>
+    <div style="display: inline-block; background-color: #05060A; border: 2px solid #CCFF00; border-radius: 12px; padding: 14px 28px; margin: 12px 0; font-family: monospace; font-size: 30px; font-weight: 900; letter-spacing: 8px; color: #CCFF00;">
+      ${params.code}
+    </div>
+    <p style="color: #94A3B8; font-size: 12px; margin: 12px 0 22px 0;">
+      Expires in <strong>15 minutes</strong> · Single-use code
+    </p>
+    <a href="${resetLink}" style="display: inline-block; background-color: #CCFF00; color: #05060A; font-weight: 900; text-decoration: none; padding: 13px 28px; border-radius: 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.8px;">
+      Reset Password Now
+    </a>
+  </div>
+  <p style="color: #64748B; font-size: 11px; text-align: center; margin: 20px 0 0 0; line-height: 1.5;">
+    If you did not request this reset, ignore this email — your account remains secure.<br/>
+    Need help? Contact <a href="mailto:support@pokeymint.com" style="color: #CCFF00;">support@pokeymint.com</a>
+  </p>
+</div>
+  `.trim();
+
+  return sendTransactionalEmail({ to: params.to, subject, html, text });
+}
+
+export async function sendAccountSecurityEmail(params: {
+  to: string;
+  username: string;
+  eventTitle: string;
+  eventDetail: string;
+}): Promise<EmailSendResult> {
+  const subject = `PokéMint Security Notice: ${params.eventTitle}`;
+  const text = `Hi ${params.username},\n\n${params.eventDetail}\n\nIf you did not make this change, contact support@pokeymint.com immediately.\n\n— PokéMint Security Team`;
+  const html = `
+<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #05060A; color: #FFFFFF; padding: 28px 24px; border-radius: 18px; max-width: 540px; margin: 0 auto; border: 1px solid #232738;">
+  <h2 style="margin: 0 0 12px 0; font-size: 20px; font-weight: 900; color: #CCFF00;">${params.eventTitle}</h2>
+  <p style="color: #E2E8F0; font-size: 14px; line-height: 1.6;">Hi <strong>${params.username}</strong>,</p>
+  <p style="color: #CBD5E1; font-size: 13px; line-height: 1.6;">${params.eventDetail}</p>
+  <p style="color: #64748B; font-size: 11px; margin-top: 20px;">If you did not authorize this update, contact <a href="mailto:support@pokeymint.com" style="color: #CCFF00;">support@pokeymint.com</a> immediately.</p>
+</div>
+  `.trim();
+
+  return sendTransactionalEmail({ to: params.to, subject, html, text });
+}
