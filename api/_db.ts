@@ -160,11 +160,33 @@ export function setCorsHeaders(res: VercelResponse): void {
 // ============================================================================
 
 function getRedisCredentials(): { url: string; token: string } | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-  if (url && token) {
-    return { url: url.replace(/\/$/, ''), token };
+  const directUrl = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+  const directToken = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+  if (directUrl && directToken) {
+    return { url: directUrl.replace(/\/$/, ''), token: directToken };
   }
+
+  // Auto-detect custom-prefixed Vercel Marketplace Upstash Redis / KV env vars
+  // e.g. STORAGE_KV_REST_API_URL / UPSTASH_KV_REST_API_URL / *_REDIS_REST_URL
+  for (const key of Object.keys(process.env)) {
+    if (key.endsWith('_REST_API_URL')) {
+      const prefix = key.slice(0, -'_REST_API_URL'.length);
+      const urlVal = process.env[key];
+      const tokenVal = process.env[`${prefix}_REST_API_TOKEN`];
+      if (urlVal && tokenVal) {
+        return { url: urlVal.replace(/\/$/, ''), token: tokenVal };
+      }
+    }
+    if (key.endsWith('_REDIS_REST_URL')) {
+      const prefix = key.slice(0, -'_REDIS_REST_URL'.length);
+      const urlVal = process.env[key];
+      const tokenVal = process.env[`${prefix}_REDIS_REST_TOKEN`];
+      if (urlVal && tokenVal) {
+        return { url: urlVal.replace(/\/$/, ''), token: tokenVal };
+      }
+    }
+  }
+
   return null;
 }
 
