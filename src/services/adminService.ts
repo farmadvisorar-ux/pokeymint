@@ -25,7 +25,7 @@ export const DEFAULT_ADMIN_SETTINGS: AdminEconomySettings = {
   minPackCostCoins: 15000,
   minDepositUsd: 25.0,
   houseProfitMarginPercent: 92,
-  maxPullValueUsd: 20000.0,
+  maxPullValueUsd: 5275000.0,
   topHitCardOdds: 1000,
   coinsPerDollar: 1000,
   allowGuestMode: false,
@@ -73,8 +73,8 @@ export function getAdminSettings(): AdminEconomySettings {
     const raw = localStorage.getItem(ADMIN_SETTINGS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (!parsed.maxPullValueUsd || parsed.maxPullValueUsd < 20000.0) {
-        parsed.maxPullValueUsd = 20000.0;
+      if (!parsed.maxPullValueUsd || parsed.maxPullValueUsd < 5275000.0) {
+        parsed.maxPullValueUsd = 5275000.0;
       }
       return { ...DEFAULT_ADMIN_SETTINGS, ...parsed };
     }

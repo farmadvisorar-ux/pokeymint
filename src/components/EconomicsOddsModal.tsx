@@ -87,9 +87,9 @@ export const EconomicsOddsModal: React.FC<EconomicsOddsModalProps> = ({
             <div className="flex items-center justify-between font-bold text-sm text-white px-1">
               <span className="flex items-center gap-1.5">
                 <PieChart className="w-4 h-4 text-emerald-400" />
-                Dynamic Multi-Tier Odds & Up to $20,000.00 Peak Grail Jackpot
+                Dynamic Multi-Tier Odds &amp; The $750,000 Sovereign Vault Pack
               </span>
-              <span className="text-[11px] text-amber-400 font-mono font-bold">Packs up to $2,000 · Payouts to $20,000</span>
+              <span className="text-[11px] text-amber-400 font-mono font-bold">Packs $15 to $750,000 · Payouts to $5.275M</span>
             </div>
 
             <div className="border border-slate-800 rounded-xl overflow-hidden bg-slate-950/70">
@@ -138,17 +138,17 @@ export const EconomicsOddsModal: React.FC<EconomicsOddsModalProps> = ({
                   <tr className="bg-amber-950/30">
                     <td className="py-2.5 px-3 font-sans font-bold text-amber-300 flex items-center gap-1">
                       <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                      <span>Apex Grail Jackpots (Pikachu Illustrator / 1st Ed Charizard)</span>
+                      <span>$750,000 Sovereign Vault Grails (PSA 10 Pikachu Illustrator)</span>
                     </td>
-                    <td className="py-2.5 px-3 text-amber-300 font-bold">~0.7% - 0.12%</td>
-                    <td className="py-2.5 px-3 text-amber-300 font-bold">Peak $20,000.00</td>
-                    <td className="py-2.5 px-3 text-amber-300 font-bold">Up to 20,000,000 Coins</td>
+                    <td className="py-2.5 px-3 text-amber-300 font-bold">Up to 98% Sovereign</td>
+                    <td className="py-2.5 px-3 text-amber-300 font-bold">Peak $5,275,000.00</td>
+                    <td className="py-2.5 px-3 text-amber-300 font-bold">Up to 5.275B Coins</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <p className="text-[10px] text-slate-500 italic px-1">
-              * Packs from $15.00 to $2,000.00. Minimal deposit: $25.00 (25,000 Coins). Rate: 1,000 Coins / $1.00 USD. Peak pull: $20,000.00.
+              * Home of the $750,000 Pack! Packs span $15.00 to $750,000.00. Minimal SOL deposit: $25.00 (25,000 Coins). Peak museum grail: $5,275,000.00.
             </p>
           </div>
 

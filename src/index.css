@@ -656,6 +656,127 @@ div[id*="netlify"],
   animation: pulse-glow-lime 2.5s ease-in-out infinite;
 }
 
+/* ============================================================================
+   NEXT-GEN FLAGSHIP VISUAL SYSTEM — "THE NEW STANDARD FOR ALL"
+   ============================================================================ */
+
+.nextgen-canvas {
+  background-color: #05060a;
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(245, 158, 11, 0.10), transparent 65%),
+    radial-gradient(ellipse 60% 35% at 85% 15%, rgba(20, 241, 149, 0.07), transparent 60%),
+    radial-gradient(ellipse 50% 40% at 15% 40%, rgba(168, 85, 247, 0.06), transparent 65%);
+  background-attachment: fixed;
+}
+
+@keyframes gold-shimmer-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.gold-metallic-text {
+  background: linear-gradient(
+    110deg,
+    #fff7cc 0%,
+    #fbbf24 22%,
+    #f59e0b 45%,
+    #fef08a 58%,
+    #d97706 78%,
+    #fffbeb 100%
+  );
+  background-size: 240% 240%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gold-shimmer-flow 5s ease-in-out infinite;
+  filter: drop-shadow(0 0 28px rgba(245, 158, 11, 0.35));
+}
+
+.sovereign-btn-gold {
+  background: linear-gradient(110deg, #f59e0b 0%, #fde047 35%, #f59e0b 70%, #eab308 100%);
+  background-size: 220% 220%;
+  color: #05060a;
+  font-weight: 900;
+  animation: gold-shimmer-flow 4s ease-in-out infinite;
+  box-shadow:
+    0 12px 35px -6px rgba(245, 158, 11, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+}
+
+.sovereign-btn-gold:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow:
+    0 18px 45px -4px rgba(250, 204, 21, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.sovereign-vault-stage {
+  position: relative;
+  background:
+    radial-gradient(ellipse 70% 60% at 25% 50%, rgba(245, 158, 11, 0.14), transparent 70%),
+    radial-gradient(ellipse 60% 60% at 85% 20%, rgba(20, 241, 149, 0.08), transparent 70%),
+    linear-gradient(145deg, #0b0c12 0%, #06070c 55%, #0c0a09 100%);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  box-shadow:
+    0 30px 90px -20px rgba(0, 0, 0, 0.95),
+    0 0 60px -15px rgba(245, 158, 11, 0.22),
+    inset 0 1px 0 rgba(254, 240, 138, 0.25);
+}
+
+.pack-card-obsidian {
+  background: linear-gradient(165deg, rgba(19, 22, 34, 0.92) 0%, rgba(10, 12, 19, 0.96) 55%, #06070b 100%);
+  box-shadow:
+    0 20px 50px -20px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+.pack-card-sovereign {
+  background:
+    radial-gradient(circle at 50% 18%, rgba(245, 158, 11, 0.16), transparent 60%),
+    linear-gradient(165deg, rgba(28, 22, 12, 0.94) 0%, rgba(11, 11, 16, 0.98) 55%, #05060a 100%);
+  box-shadow:
+    0 24px 65px -16px rgba(0, 0, 0, 0.95),
+    0 0 40px -12px rgba(245, 158, 11, 0.32),
+    inset 0 1px 0 rgba(253, 224, 71, 0.3);
+}
+
+/* Studio dark background seamless blending for newly generated 3D pack renders */
+.studio-render-blend {
+  mix-blend-mode: lighten;
+  mask-image: radial-gradient(ellipse 84% 90% at 50% 50%, #000 74%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 84% 90% at 50% 50%, #000 74%, transparent 100%);
+}
+
+@keyframes slow-spin-aura {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-slow-spin {
+  animation: slow-spin-aura 24s linear infinite;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 
 
 

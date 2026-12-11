@@ -552,7 +552,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#08090D] text-slate-100 flex flex-col justify-between selection:bg-[#CCFF00]/30 selection:text-[#CCFF00]">
+    <div className="min-h-screen bg-[#05060A] text-slate-100 flex flex-col justify-between selection:bg-[#CCFF00]/30 selection:text-[#CCFF00] nextgen-canvas">
       {/* Top Bar Navigation */}
       <Navbar
         currentTab={currentTab}
@@ -663,7 +663,7 @@ export default function App() {
               onClick={() => setIsOddsModalOpen(true)}
               className="text-slate-400 hover:text-white"
             >
-              Provably Fair Odds &amp; $20,000 Jackpots
+              Provably Fair Odds &amp; $750,000 Vault Jackpots
             </button>
             <span>·</span>
             <button

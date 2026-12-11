@@ -68,7 +68,7 @@ export interface BoosterPack {
   featuredPokemon: string;
   packCoverCardId: string;
   maxPayoutUsd?: number;
-  tier?: 'standard' | 'high_roller' | 'whale';
+  tier?: 'standard' | 'high_roller' | 'whale' | 'sovereign';
   tierLabel?: string;
   customPackImage?: string;
   sirRatePercent?: number;

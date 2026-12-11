@@ -27,6 +27,7 @@ import {
 } from '../services/paymentService';
 import { getAdminSettings } from '../services/adminService';
 import { getInjectedSolanaWallet, payWithBrowserSolanaWallet } from '../utils/solanaWeb3';
+import { useLiveSolPrice } from '../hooks/useLiveSolPrice';
 import { PaymentReceipt, UserProfile, CryptoAsset, UserWallet } from '../types/pokemon';
 
 interface CoinStoreModalProps {
@@ -59,12 +60,12 @@ interface PackageOption {
 
 const PACKAGES: PackageOption[] = [
   { id: 'p1', name: 'Starter Stash', usd: 25.0, coins: 25000 },
-  { id: 'p2', name: 'Gym Leader Bundle', usd: 50.0, coins: 52500, bonusPercent: 5 },
-  { id: 'p3', name: 'Elite Four Crate', usd: 100.0, coins: 110000, bonusPercent: 10 },
-  { id: 'p4', name: 'Champion Vault', usd: 250.0, coins: 285000, bonusPercent: 14 },
-  { id: 'p5', name: 'High Roller Treasury', usd: 500.0, coins: 600000, bonusPercent: 20 },
-  { id: 'p6', name: 'Shadowless Whale Hoard', usd: 1000.0, coins: 1250000, bonusPercent: 25 },
-  { id: 'p7', name: 'Apex CoroCoro Sovereign', usd: 2000.0, coins: 2600000, bonusPercent: 30, popular: true },
+  { id: 'p2', name: 'Gym Leader Bundle', usd: 100.0, coins: 110000, bonusPercent: 10 },
+  { id: 'p3', name: 'High Roller Crate', usd: 500.0, coins: 600000, bonusPercent: 20 },
+  { id: 'p4', name: 'Supernova Whale', usd: 2500.0, coins: 3250000, bonusPercent: 30 },
+  { id: 'p5', name: 'Shadowless Vault', usd: 25000.0, coins: 32500000, bonusPercent: 30 },
+  { id: 'p6', name: 'Apex Reserve', usd: 100000.0, coins: 130000000, bonusPercent: 30 },
+  { id: 'p7', name: 'Sovereign $750K Pack', usd: 750000.0, coins: 975000000, bonusPercent: 30, popular: true },
 ];
 
 export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
@@ -78,12 +79,19 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
   variant = 'modal',
 }) => {
   const settings = getAdminSettings();
-  const [solPriceUsd, setSolPriceUsd] = useState<number>(182.50);
+  const { priceUsd: liveGlobalSolPrice, refresh: refreshGlobalSol } = useLiveSolPrice();
+  const [solPriceUsd, setSolPriceUsd] = useState<number>(liveGlobalSolPrice);
   const [treasuryAddress, setTreasuryAddress] = useState<string>(
     () => getCryptoAssets()[0].depositAddress
   );
   const [latestBlockhash, setLatestBlockhash] = useState<string | null>(null);
   const [loadingSolInfo, setLoadingSolInfo] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (liveGlobalSolPrice > 0) {
+      setSolPriceUsd(liveGlobalSolPrice);
+    }
+  }, [liveGlobalSolPrice]);
 
   const [activeTab, setActiveTab] = useState<'crypto' | 'tcg_funds'>('crypto');
   const [depositMode, setDepositMode] = useState<'preset' | 'custom'>('preset');
@@ -112,7 +120,7 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
   const refreshLiveSolInfo = async () => {
     setLoadingSolInfo(true);
     try {
-      const info = await fetchLiveSolGatewayInfo();
+      const [info] = await Promise.all([fetchLiveSolGatewayInfo(), refreshGlobalSol()]);
       setSolPriceUsd(info.solPriceUsd);
       setTreasuryAddress(info.treasuryAddress);
       setLatestBlockhash(info.blockhash);

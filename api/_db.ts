@@ -102,7 +102,7 @@ export const DEFAULT_PLATFORM_SETTINGS: CloudPlatformSettings = {
   minPackCostCoins: 15000,
   minDepositUsd: 25.0,
   houseProfitMarginPercent: 92,
-  maxPullValueUsd: 20000.0,
+  maxPullValueUsd: 5275000.0,
   topHitCardOdds: 1000,
   coinsPerDollar: 1000,
   allowGuestMode: false,
