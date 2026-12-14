@@ -10,12 +10,16 @@ import {
   claimTxSignatureAtomically,
   appendLedgerEntry,
   calculateServerDepositCoins,
+  getEmailState,
+  saveEmailState,
 } from './_db.js';
 import {
   extractSolanaSignature,
   fetchLiveSolPriceUsd,
   verifySolanaDepositOnChain,
 } from './_solana.js';
+import { sendTransactionalEmail } from './_email.js';
+import { depositReceiptEmail } from './_emailTemplates.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   setCorsHeaders(res);
@@ -173,6 +177,47 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       explorerUrl: `https://solscan.io/tx/${cleanSig}`,
     };
 
+    // 9. Send verified SOL deposit receipt email (awaited safely so never dropped by serverless exit)
+    let receiptEmailSent = false;
+    try {
+      const siteUrl = (process.env.PUBLIC_SITE_URL || 'https://pokeymint.com').replace(/\/$/, '');
+      const content = depositReceiptEmail(
+        {
+          username: user.profile.username,
+          email: user.profile.email,
+          coins: user.wallet.coins,
+          packsOpened: user.wallet.packsOpened || 0,
+          vaultCardCount: Array.isArray(user.vault) ? user.vault.length : user.vaultCardCount || 0,
+          totalDepositedUsd: user.wallet.totalDepositedUsd || 0,
+          hasClaimedFreePack: Boolean(user.profile.hasClaimedFreePack),
+        },
+        { siteUrl, solPriceUsd },
+        {
+          solAmount: onChain.solAmount,
+          usd: effectiveUsd,
+          coins: totalCoins,
+          bonusCoins,
+          signature: cleanSig,
+          solPriceUsd,
+        }
+      );
+      const mailRes = await sendTransactionalEmail({
+        to: user.profile.email,
+        subject: content.subject,
+        html: content.html,
+        text: content.text,
+        tags: [{ name: 'category', value: 'deposit_receipt' }],
+      });
+      receiptEmailSent = mailRes.delivered;
+      if (mailRes.delivered) {
+        const emailState = await getEmailState(user.profile.id);
+        emailState.sent.last_deposit_receipt = Date.now();
+        await saveEmailState(emailState);
+      }
+    } catch (mailErr) {
+      console.warn('Deposit receipt email skipped:', mailErr);
+    }
+
     return res.status(200).json({
       success: true,
       receipt,
@@ -180,6 +225,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       solAmount: onChain.solAmount,
       usdCredited: effectiveUsd,
       coinsCredited: totalCoins,
+      receiptEmailSent,
     });
   } catch (err: any) {
     console.error('verify-sol-deposit error:', err);

@@ -34,12 +34,18 @@ export function getEmailProviderStatus(): {
   return { configured: false, provider: 'none', fromAddress };
 }
 
-export async function sendTransactionalEmail(params: {
+export interface OutboundEmail {
   to: string;
   subject: string;
   html: string;
   text: string;
-}): Promise<EmailSendResult> {
+  /** Extra headers, e.g. List-Unsubscribe for marketing mail. */
+  headers?: Record<string, string>;
+  /** Resend tags for analytics (letters, numbers, _ and - only). */
+  tags?: { name: string; value: string }[];
+}
+
+export async function sendTransactionalEmail(params: OutboundEmail): Promise<EmailSendResult> {
   const status = getEmailProviderStatus();
 
   if (!status.configured) {
@@ -64,9 +70,12 @@ export async function sendTransactionalEmail(params: {
           body: JSON.stringify({
             from: fromAddr,
             to: [params.to],
+            reply_to: 'support@pokeymint.com',
             subject: params.subject,
             html: params.html,
             text: params.text,
+            ...(params.headers ? { headers: params.headers } : {}),
+            ...(params.tags ? { tags: params.tags } : {}),
           }),
         });
 
@@ -125,6 +134,7 @@ export async function sendTransactionalEmail(params: {
           subject: params.subject,
           htmlContent: params.html,
           textContent: params.text,
+          ...(params.headers ? { headers: params.headers } : {}),
         }),
       });
       if (!res.ok) {
@@ -187,6 +197,84 @@ export async function sendTransactionalEmail(params: {
   }
 
   return { delivered: false, configured: false, provider: 'none' };
+}
+
+/**
+ * Sends many emails efficiently. Uses Resend's batch endpoint (100 per call) when
+ * available, otherwise falls back to paced sequential sends.
+ */
+export async function sendBulkEmails(
+  messages: OutboundEmail[]
+): Promise<{ delivered: number; failed: number; errors: string[]; deliveredTo: string[] }> {
+  const out = { delivered: 0, failed: 0, errors: [] as string[], deliveredTo: [] as string[] };
+  if (messages.length === 0) return out;
+  const status = getEmailProviderStatus();
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  if (status.provider === 'resend' && process.env.RESEND_API_KEY) {
+    for (let i = 0; i < messages.length; i += 100) {
+      const chunk = messages.slice(i, i + 100);
+      try {
+        const postBatch = (fromAddr: string) =>
+          fetch('https://api.resend.com/emails/batch', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(
+              chunk.map((m) => ({
+                from: fromAddr,
+                to: [m.to],
+                reply_to: 'support@pokeymint.com',
+                subject: m.subject,
+                html: m.html,
+                text: m.text,
+                ...(m.headers ? { headers: m.headers } : {}),
+                ...(m.tags ? { tags: m.tags } : {}),
+              }))
+            ),
+          });
+
+        let res = await postBatch(status.fromAddress);
+        if (!res.ok && !process.env.EMAIL_FROM) {
+          const errText = await res.text().catch(() => '');
+          if (errText.toLowerCase().includes('domain') || res.status === 403) {
+            res = await postBatch('PokéMint <onboarding@resend.dev>');
+          } else {
+            out.failed += chunk.length;
+            out.errors.push(`Resend batch HTTP ${res.status}: ${errText}`);
+            continue;
+          }
+        }
+        if (res.ok) {
+          out.delivered += chunk.length;
+          out.deliveredTo.push(...chunk.map((m) => m.to));
+        } else {
+          out.failed += chunk.length;
+          out.errors.push(`Resend batch HTTP ${res.status}: ${await res.text().catch(() => '')}`);
+        }
+      } catch (err: any) {
+        out.failed += chunk.length;
+        out.errors.push(err?.message || 'Resend batch network error');
+      }
+      if (i + 100 < messages.length) await sleep(700);
+    }
+    return out;
+  }
+
+  for (const m of messages) {
+    const r = await sendTransactionalEmail(m);
+    if (r.delivered) {
+      out.delivered++;
+      out.deliveredTo.push(m.to);
+    } else {
+      out.failed++;
+      if (r.error) out.errors.push(r.error);
+    }
+    await sleep(550);
+  }
+  return out;
 }
 
 export async function sendPasswordResetEmail(params: {

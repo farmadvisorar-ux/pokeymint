@@ -478,3 +478,58 @@ export async function adminUpdateUserEmail(
     return { success: false, error: err?.message || 'Network error contacting Admin API.' };
   }
 }
+
+export interface EmailAutomationStatus {
+  success: boolean;
+  provider?: { configured: boolean; provider: string; fromAddress: string };
+  domainStatus?: { domain: string; status: string; dkimExpected?: string } | null;
+  schedule?: {
+    cron: string;
+    newsletters: string;
+    followUps: string;
+    nextNewsletter: string;
+  };
+  audience?: {
+    totalUsers: number;
+    eligibleSubscribed: number;
+    unsubscribed: number;
+    dueFollowUps: Record<string, number>;
+  };
+  error?: string;
+}
+
+export async function fetchEmailAutomationStatus(): Promise<EmailAutomationStatus> {
+  try {
+    const res = await fetch('/api/email-cron?mode=status', {
+      method: 'GET',
+      headers: { 'X-Admin-Passkey': ADMIN_MASTER_PASSKEY },
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      return { success: false, error: data?.error || 'Failed to load email automation status.' };
+    }
+    return data;
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Network error contacting Email API.' };
+  }
+}
+
+export async function runAdminEmailAction(payload: Record<string, any>): Promise<any> {
+  try {
+    const res = await fetch('/api/email-cron', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Admin-Passkey': ADMIN_MASTER_PASSKEY,
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok && !data?.error) {
+      return { success: false, error: `HTTP ${res.status}` };
+    }
+    return data;
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Network error contacting Email API.' };
+  }
+}

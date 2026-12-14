@@ -18,6 +18,8 @@ import {
   getLedgerEntries,
   appendLedgerEntry,
   clearLedgerEntries,
+  getAllEmailStates,
+  deleteUserRecord,
 } from './_db.js';
 import { isValidSolanaAddress, fetchLiveSolPriceUsd } from './_solana.js';
 import { sendPasswordResetEmail, getEmailProviderStatus } from './_email.js';
@@ -42,11 +44,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     if (req.method === 'GET') {
-      const [settings, records, ledger, solPriceUsd] = await Promise.all([
+      const [settings, records, ledger, solPriceUsd, emailStates] = await Promise.all([
         getPlatformSettings(),
         listAllUsers(),
         getLedgerEntries(),
         fetchLiveSolPriceUsd(),
+        getAllEmailStates(),
       ]);
 
       const users = records.map((r) => ({
@@ -54,12 +57,29 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         wallet: r.wallet,
         vaultCardCount: r.vaultCardCount || (Array.isArray(r.vault) ? r.vault.length : 0),
         totalTcgFundsUsd: r.totalTcgFundsUsd || 0,
+        emailUnsubscribed: Boolean(emailStates[r.profile.id]?.unsubscribed),
+        lastEmailSentAt: emailStates[r.profile.id]?.lastSentAt || null,
+        newslettersSent: emailStates[r.profile.id]?.newslettersSent || 0,
       }));
+
+      const nonAdminUsers = records.filter((r) => r.profile.role !== 'admin');
+      const unsubscribedCount = nonAdminUsers.filter(
+        (r) => Boolean(emailStates[r.profile.id]?.unsubscribed)
+      ).length;
+      const totalNewslettersSent = Object.values(emailStates).reduce(
+        (sum, s) => sum + (s.newslettersSent || 0),
+        0
+      );
 
       return res.status(200).json({
         success: true,
         storageStatus: getStorageStatus(),
         emailStatus: getEmailProviderStatus(),
+        emailSummary: {
+          subscribedCount: Math.max(0, nonAdminUsers.length - unsubscribedCount),
+          unsubscribedCount,
+          totalNewslettersSent,
+        },
         solPriceUsd,
         settings,
         users,
@@ -264,6 +284,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         success: true,
         profile: user.profile,
         message: `Email changed to ${cleanNewEmail}.`,
+      });
+    }
+
+    if (action === 'admin_delete_user') {
+      const { userId } = req.body || {};
+      const cleanId = String(userId || '').trim();
+      if (!cleanId || cleanId === 'ADM-001') {
+        return res.status(400).json({
+          success: false,
+          error: 'Valid non-admin userId is required.',
+        });
+      }
+      const deleted = await deleteUserRecord(cleanId);
+      if (!deleted) {
+        return res.status(404).json({ success: false, error: 'User not found.' });
+      }
+      return res.status(200).json({
+        success: true,
+        message: `Deleted user ${cleanId}.`,
       });
     }
 

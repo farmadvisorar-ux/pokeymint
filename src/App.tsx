@@ -15,7 +15,7 @@ import { SupportEmailModal } from './components/SupportEmailModal';
 import { TcgExplorer } from './components/TcgExplorer';
 import { AdminDashboardView } from './components/AdminDashboardView';
 import { LegalTermsModal } from './components/LegalTermsModal';
-import { BOOSTER_PACKS, FREE_WELCOME_PACK } from './services/pokemonTcgApi';
+import { BOOSTER_PACKS, FREE_WELCOME_PACK, findCardForInspection } from './services/pokemonTcgApi';
 import { calculateUserTcgFunds } from './services/leaderboardService';
 import { recordAuditLedgerEntry, isAdminSessionActive, verifyAdminPasskey } from './services/adminService';
 import {
@@ -133,6 +133,9 @@ export default function App() {
       if (resetTokenParam && resetEmailParam) {
         setPendingResetLink({ email: resetEmailParam, token: resetTokenParam });
         setIsAuthModalOpen(true);
+      }
+      if (params.get('store') === 'open') {
+        setIsCoinStoreOpen(true);
       }
       if (hash === '#legal' || hash === '#terms' || params.get('legal') === 'true') {
         setIsLegalModalOpen(true);
@@ -619,8 +622,7 @@ export default function App() {
             currentUser={currentUser}
             onOpenAuthModal={() => setIsAuthModalOpen(true)}
             onInspectCard={(cardId) => {
-              const allCards = BOOSTER_PACKS.flatMap((p) => p.cardPool);
-              const card = allCards.find((c) => c.id === cardId);
+              const card = findCardForInspection(cardId);
               if (card) handleOpenInspector(card, false);
             }}
           />

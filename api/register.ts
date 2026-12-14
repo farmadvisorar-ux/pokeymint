@@ -11,7 +11,11 @@ import {
   CloudUserWallet,
   CloudUserRecord,
   listAllUsers,
+  getEmailState,
+  saveEmailState,
 } from './_db.js';
+import { sendTransactionalEmail } from './_email.js';
+import { welcomeEmail } from './_emailTemplates.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   setCorsHeaders(res);
@@ -94,6 +98,41 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const allUsers = await listAllUsers();
     const token = signUserToken(profile.id, profile.email);
 
+    // Send branded Welcome Email (awaited so Vercel doesn't kill the lambda early, never blocks signup)
+    let welcomeEmailSent = false;
+    try {
+      const siteUrl = (process.env.PUBLIC_SITE_URL || 'https://pokeymint.com').replace(/\/$/, '');
+      const content = welcomeEmail(
+        {
+          username: profile.username,
+          email: profile.email,
+          coins: wallet.coins,
+          packsOpened: wallet.packsOpened,
+          vaultCardCount: 0,
+          totalDepositedUsd: 0,
+          hasClaimedFreePack: false,
+        },
+        { siteUrl }
+      );
+      const mailRes = await sendTransactionalEmail({
+        to: profile.email,
+        subject: content.subject,
+        html: content.html,
+        text: content.text,
+        tags: [{ name: 'category', value: 'welcome' }],
+      });
+      welcomeEmailSent = mailRes.delivered;
+      if (mailRes.delivered) {
+        const emailState = await getEmailState(profile.id);
+        const now = Date.now();
+        emailState.sent.welcome = now;
+        emailState.lastSentAt = now;
+        await saveEmailState(emailState);
+      }
+    } catch (mailErr) {
+      console.warn('Welcome email send skipped:', mailErr);
+    }
+
     return res.status(200).json({
       success: true,
       profile,
@@ -101,6 +140,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       vault: [],
       token,
       totalCount: allUsers.length,
+      welcomeEmailSent,
     });
   } catch (err: any) {
     console.error('Registration handler error:', err);

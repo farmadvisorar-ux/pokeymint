@@ -11,6 +11,8 @@ import {
   hashPassword,
   signUserToken,
   appendLedgerEntry,
+  getEmailState,
+  saveEmailState,
 } from './_db.js';
 import { sendAccountSecurityEmail } from './_email.js';
 
@@ -96,19 +98,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         status: 'completed',
       });
 
-      // Notify both old and new email addresses if email delivery is enabled
-      sendAccountSecurityEmail({
-        to: cleanNewEmail,
-        username: user.profile.username,
-        eventTitle: 'Account Email Updated',
-        eventDetail: `Your PokéMint login email has been updated to ${cleanNewEmail}.`,
-      }).catch(() => {});
-      sendAccountSecurityEmail({
-        to: oldEmail,
-        username: user.profile.username,
-        eventTitle: 'Account Email Changed',
-        eventDetail: `Your PokéMint login email was changed from ${oldEmail} to ${cleanNewEmail}.`,
-      }).catch(() => {});
+      // Notify both old and new email addresses (awaited so serverless never drops delivery)
+      await Promise.allSettled([
+        sendAccountSecurityEmail({
+          to: cleanNewEmail,
+          username: user.profile.username,
+          eventTitle: 'Account Email Updated',
+          eventDetail: `Your PokéMint login email has been updated to ${cleanNewEmail}.`,
+        }),
+        sendAccountSecurityEmail({
+          to: oldEmail,
+          username: user.profile.username,
+          eventTitle: 'Account Email Changed',
+          eventDetail: `Your PokéMint login email was changed from ${oldEmail} to ${cleanNewEmail}.`,
+        }),
+      ]);
 
       const freshToken = signUserToken(user.profile.id, cleanNewEmail);
 
@@ -152,12 +156,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         status: 'completed',
       });
 
-      sendAccountSecurityEmail({
-        to: user.profile.email,
-        username: user.profile.username,
-        eventTitle: 'Password Updated',
-        eventDetail: 'Your PokéMint account password was updated from your profile security panel.',
-      }).catch(() => {});
+      try {
+        await sendAccountSecurityEmail({
+          to: user.profile.email,
+          username: user.profile.username,
+          eventTitle: 'Password Updated',
+          eventDetail: 'Your PokéMint account password was updated from your profile security panel.',
+        });
+      } catch (mailErr) {
+        console.warn('Password update email error:', mailErr);
+      }
 
       return res.status(200).json({
         success: true,
@@ -185,6 +193,38 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         success: true,
         message: `Trainer username updated to ${cleanName}!`,
         profile: user.profile,
+      });
+    }
+
+    // =========================================================================
+    // 4. GET / SET MARKETING & FOLLOW-UP EMAIL PREFERENCES
+    // =========================================================================
+    if (action === 'get_email_prefs') {
+      const state = await getEmailState(user.profile.id);
+      return res.status(200).json({
+        success: true,
+        subscribed: !state.unsubscribed,
+        unsubscribedAt: state.unsubscribedAt || null,
+        newslettersSent: state.newslettersSent || 0,
+      });
+    }
+
+    if (action === 'set_email_prefs') {
+      const wantSubscribed = Boolean(req.body?.subscribed);
+      const state = await getEmailState(user.profile.id);
+      state.unsubscribed = !wantSubscribed;
+      if (wantSubscribed) {
+        delete state.unsubscribedAt;
+      } else {
+        state.unsubscribedAt = Date.now();
+      }
+      await saveEmailState(state);
+      return res.status(200).json({
+        success: true,
+        subscribed: !state.unsubscribed,
+        message: wantSubscribed
+          ? 'Subscribed to PokéMint Tuesday & Friday Vault drops and follow-ups!'
+          : 'Unsubscribed from promotional drops. Security & password-reset emails remain active.',
       });
     }
 

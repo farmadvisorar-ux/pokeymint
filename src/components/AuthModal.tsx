@@ -8,6 +8,8 @@ import {
   changeAccountEmail,
   changeAccountPassword,
   updateAccountUsername,
+  getAccountEmailPrefs,
+  setAccountEmailPrefs,
 } from '../services/authService';
 import { sound } from '../utils/audio';
 import {
@@ -24,6 +26,7 @@ import {
   KeyRound,
   ArrowLeft,
   Edit3,
+  Bell,
 } from 'lucide-react';
 
 interface AuthModalProps {
@@ -79,6 +82,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [secNewPassword, setSecNewPassword] = useState('');
   const [secConfirmPassword, setSecConfirmPassword] = useState('');
   const [secUsername, setSecUsername] = useState(currentUser?.username || '');
+  const [emailDropsSubscribed, setEmailDropsSubscribed] = useState<boolean>(true);
+  const [isTogglingEmailPrefs, setIsTogglingEmailPrefs] = useState<boolean>(false);
 
   // Handle incoming 1-click email reset link (?reset_token=...&email=...)
   useEffect(() => {
@@ -97,7 +102,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     if (currentUser?.username) {
       setSecUsername(currentUser.username);
     }
-  }, [currentUser?.username]);
+    if (isOpen && currentUser) {
+      getAccountEmailPrefs().then((res) => {
+        if (res.success && typeof res.subscribed === 'boolean') {
+          setEmailDropsSubscribed(res.subscribed);
+        }
+      });
+    }
+  }, [currentUser?.username, currentUser?.id, isOpen]);
 
   if (!isOpen) return null;
 
@@ -622,6 +634,55 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       </button>
                     </form>
                   )}
+
+                  {/* Twice-Weekly Vault Drops & Follow-Up Email Subscription Toggle */}
+                  <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-3">
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <Bell className="w-4 h-4 text-[#CCFF00] shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <div className="text-[11px] font-bold text-white">
+                          Twice-Weekly Vault Drops &amp; Alerts
+                        </div>
+                        <div className="text-[10px] text-slate-400 leading-snug">
+                          Tuesday Vault Report, Friday Night Rips &amp; collector reminders
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={isTogglingEmailPrefs}
+                      onClick={async () => {
+                        setIsTogglingEmailPrefs(true);
+                        resetMessages();
+                        const next = !emailDropsSubscribed;
+                        const res = await setAccountEmailPrefs(next);
+                        setIsTogglingEmailPrefs(false);
+                        if (res.success) {
+                          sound.playCardFlip();
+                          setEmailDropsSubscribed(Boolean(res.subscribed));
+                          setSuccessMsg(
+                            res.message ||
+                              (next
+                                ? 'Subscribed to Tuesday & Friday Vault drops!'
+                                : 'Unsubscribed from promotional emails.')
+                          );
+                        } else {
+                          setError(res.error || 'Could not update email preferences.');
+                        }
+                      }}
+                      className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider shrink-0 transition-all cursor-pointer border ${
+                        emailDropsSubscribed
+                          ? 'bg-[#14F195]/15 border-[#14F195]/50 text-[#14F195] hover:bg-[#14F195]/25'
+                          : 'bg-white/[0.05] border-white/15 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {isTogglingEmailPrefs
+                        ? '...'
+                        : emailDropsSubscribed
+                        ? 'Subscribed ✓'
+                        : 'Paused'}
+                    </button>
+                  </div>
                 </div>
 
                 <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 text-[11px] text-slate-400 flex items-start gap-2">

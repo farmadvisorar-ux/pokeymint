@@ -851,3 +851,173 @@ export function calculateServerDepositCoins(
     totalCoins: baseCoins + bonusCoins,
   };
 }
+
+// ============================================================================
+// EMAIL ENGAGEMENT STATE (lifecycle / newsletter / unsubscribe tracking)
+// Stored separately from user records so client syncs can never overwrite it.
+// ============================================================================
+
+export interface EmailEngagementState {
+  userId: string;
+  unsubscribed: boolean;
+  unsubscribedAt?: number;
+  /** Map of email key -> last sent timestamp (welcome, free_pack, first_deposit, ...). */
+  sent: Record<string, number>;
+  /** Last time ANY marketing/lifecycle email went to this user (frequency cap). */
+  lastSentAt?: number;
+  /** YYYY-MM-DD of the last newsletter edition delivered (idempotency guard). */
+  lastNewsletterDate?: string;
+  newslettersSent?: number;
+}
+
+const EMAIL_STATE_REDIS_KEY = 'pokemint:email_state:v1';
+const EMAIL_STATE_NAMESPACE = 'email_state';
+
+function readLocalEmailStates(): Record<string, EmailEngagementState> {
+  const store = readLocalStore() as LocalStoreShape & {
+    emailStates?: Record<string, EmailEngagementState>;
+  };
+  return store.emailStates || {};
+}
+
+function writeLocalEmailStates(states: Record<string, EmailEngagementState>): void {
+  const store = readLocalStore() as LocalStoreShape & {
+    emailStates?: Record<string, EmailEngagementState>;
+  };
+  store.emailStates = states;
+  writeLocalStore(store);
+}
+
+export function emptyEmailState(userId: string): EmailEngagementState {
+  return { userId, unsubscribed: false, sent: {} };
+}
+
+export async function getEmailState(userId: string): Promise<EmailEngagementState> {
+  if (!userId) return emptyEmailState('');
+  try {
+    if (getRedisCredentials()) {
+      const raw = await redisCmd(['HGET', EMAIL_STATE_REDIS_KEY, userId]);
+      return raw ? { ...emptyEmailState(userId), ...JSON.parse(raw) } : emptyEmailState(userId);
+    }
+    if (getNeonConnectionString()) {
+      const rows = await neonQuery('SELECT v FROM pokemint_kv WHERE namespace = $1 AND k = $2', [
+        EMAIL_STATE_NAMESPACE,
+        userId,
+      ]);
+      return rows.length > 0
+        ? { ...emptyEmailState(userId), ...JSON.parse(rows[0].v) }
+        : emptyEmailState(userId);
+    }
+  } catch (err) {
+    console.warn('getEmailState fallback:', err);
+    return emptyEmailState(userId);
+  }
+  return readLocalEmailStates()[userId] || emptyEmailState(userId);
+}
+
+export async function saveEmailState(state: EmailEngagementState): Promise<void> {
+  if (!state.userId) return;
+  if (getRedisCredentials()) {
+    await redisCmd(['HSET', EMAIL_STATE_REDIS_KEY, state.userId, JSON.stringify(state)]);
+    return;
+  }
+  if (getNeonConnectionString()) {
+    await neonQuery(
+      'INSERT INTO pokemint_kv (namespace, k, v, updated_at) VALUES ($1, $2, $3, $4) ON CONFLICT (namespace, k) DO UPDATE SET v = EXCLUDED.v, updated_at = EXCLUDED.updated_at',
+      [EMAIL_STATE_NAMESPACE, state.userId, JSON.stringify(state), Date.now()]
+    );
+    return;
+  }
+  const all = readLocalEmailStates();
+  all[state.userId] = state;
+  writeLocalEmailStates(all);
+}
+
+export async function getAllEmailStates(): Promise<Record<string, EmailEngagementState>> {
+  const result: Record<string, EmailEngagementState> = {};
+  if (getRedisCredentials()) {
+    const raw = await redisCmd(['HGETALL', EMAIL_STATE_REDIS_KEY]);
+    if (Array.isArray(raw)) {
+      for (let i = 0; i + 1 < raw.length; i += 2) {
+        try {
+          result[raw[i]] = { ...emptyEmailState(raw[i]), ...JSON.parse(raw[i + 1]) };
+        } catch {
+          // skip malformed
+        }
+      }
+    } else if (raw && typeof raw === 'object') {
+      for (const [k, v] of Object.entries(raw)) {
+        try {
+          result[k] = { ...emptyEmailState(k), ...(typeof v === 'string' ? JSON.parse(v) : v) };
+        } catch {
+          // skip
+        }
+      }
+    }
+    return result;
+  }
+  if (getNeonConnectionString()) {
+    const rows = await neonQuery('SELECT k, v FROM pokemint_kv WHERE namespace = $1', [
+      EMAIL_STATE_NAMESPACE,
+    ]);
+    for (const r of rows) {
+      try {
+        result[r.k] = { ...emptyEmailState(r.k), ...JSON.parse(r.v) };
+      } catch {
+        // skip
+      }
+    }
+    return result;
+  }
+  return readLocalEmailStates();
+}
+
+/** Signed, non-expiring token used in 1-click unsubscribe links. */
+export function signEmailPrefsToken(userId: string): string {
+  return crypto
+    .createHmac('sha256', TOKEN_SECRET)
+    .update(`email-prefs:${userId}`)
+    .digest('hex')
+    .slice(0, 32);
+}
+
+export function verifyEmailPrefsToken(userId: string, token: string): boolean {
+  if (!userId || !token) return false;
+  const expected = signEmailPrefsToken(userId);
+  const a = Buffer.from(expected, 'utf8');
+  const b = Buffer.from(String(token), 'utf8');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+/** Permanently removes a user (admin only) along with their email index + email state. */
+export async function deleteUserRecord(userId: string): Promise<boolean> {
+  const user = await getUserById(userId);
+  if (!user) return false;
+  const cleanEmail = user.profile.email.trim().toLowerCase();
+  if (getRedisCredentials()) {
+    await Promise.all([
+      redisCmd(['HDEL', 'pokemint:users:v3', userId]),
+      redisCmd(['HDEL', 'pokemint:emails:v3', cleanEmail]),
+      redisCmd(['HDEL', EMAIL_STATE_REDIS_KEY, userId]),
+      redisCmd(['HDEL', 'pokemint:reset_tokens:v3', cleanEmail]),
+    ]);
+    return true;
+  }
+  if (getNeonConnectionString()) {
+    await neonQuery('DELETE FROM pokemint_kv WHERE namespace = $1 AND k = $2', ['users', userId]);
+    await neonQuery('DELETE FROM pokemint_kv WHERE namespace = $1 AND k = $2', ['emails', cleanEmail]);
+    await neonQuery('DELETE FROM pokemint_kv WHERE namespace = $1 AND k = $2', [
+      EMAIL_STATE_NAMESPACE,
+      userId,
+    ]);
+    return true;
+  }
+  const store = readLocalStore() as LocalStoreShape & {
+    emailStates?: Record<string, EmailEngagementState>;
+  };
+  delete store.users[userId];
+  delete store.emailIndex[cleanEmail];
+  if (store.emailStates) delete store.emailStates[userId];
+  writeLocalStore(store);
+  return true;
+}

@@ -50,6 +50,7 @@ import {
   CloudStorageStatus,
 } from '../services/adminService';
 import { sound } from '../utils/audio';
+import { AdminEmailCampaignsPanel } from './AdminEmailCampaignsPanel';
 
 interface AdminDashboardViewProps {
   onExitAdmin: () => void;
@@ -61,7 +62,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   currentUser,
 }) => {
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'economy' | 'users' | 'ledger' | 'gateways'
+    'overview' | 'economy' | 'users' | 'ledger' | 'gateways' | 'emails'
   >('overview');
   const [settings, setSettings] = useState<AdminEconomySettings>(() => getAdminSettings());
   const [saveSuccess, setSaveSuccess] = useState<boolean>(false);
@@ -474,6 +475,21 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               <span>SOL Treasury &amp; Deposits</span>
               <span className="ml-1 px-1.5 py-0.5 rounded-full text-xs font-mono bg-[#14F195]/20 text-[#14F195] border border-[#14F195]/30">
                 SOL Only
+              </span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('emails')}
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap ${
+                activeTab === 'emails'
+                  ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+              }`}
+            >
+              <Mail className="w-4 h-4" />
+              <span>Email Flows &amp; Campaigns</span>
+              <span className="ml-1 px-1.5 py-0.5 rounded-full text-xs font-mono bg-[#CCFF00]/20 text-[#CCFF00] border border-[#CCFF00]/30">
+                2x/Wk
               </span>
             </button>
           </div>
@@ -1608,6 +1624,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             </div>
           </div>
         )}
+
+        {activeTab === 'emails' && <AdminEmailCampaignsPanel />}
       </div>
     </div>
   );

@@ -645,3 +645,68 @@ export async function updateAccountUsername(username: string): Promise<{
     return { success: false, error: 'Unable to reach server. Please try again.' };
   }
 }
+
+/**
+ * Get authenticated user's marketing & follow-up email subscription status
+ */
+export async function getAccountEmailPrefs(): Promise<{
+  success: boolean;
+  subscribed?: boolean;
+  newslettersSent?: number;
+}> {
+  const token = getAuthToken();
+  if (!token) return { success: false };
+  try {
+    const res = await fetch('/api/account', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ action: 'get_email_prefs' }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) return { success: false };
+    return {
+      success: true,
+      subscribed: Boolean(data.subscribed),
+      newslettersSent: Number(data.newslettersSent || 0),
+    };
+  } catch {
+    return { success: false };
+  }
+}
+
+/**
+ * Toggle authenticated user's twice-weekly newsletter & follow-up email subscription
+ */
+export async function setAccountEmailPrefs(subscribed: boolean): Promise<{
+  success: boolean;
+  subscribed?: boolean;
+  message?: string;
+  error?: string;
+}> {
+  const token = getAuthToken();
+  if (!token) return { success: false, error: 'Please log in again.' };
+  try {
+    const res = await fetch('/api/account', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ action: 'set_email_prefs', subscribed }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      return { success: false, error: data?.error || 'Could not update email preferences.' };
+    }
+    return {
+      success: true,
+      subscribed: Boolean(data.subscribed),
+      message: data.message,
+    };
+  } catch {
+    return { success: false, error: 'Unable to reach server. Please try again.' };
+  }
+}

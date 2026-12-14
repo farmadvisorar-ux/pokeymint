@@ -222,14 +222,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         status: 'completed',
       });
 
-      // Fire-and-forget security alert email if configured
-      sendAccountSecurityEmail({
-        to: user.profile.email,
-        username: user.profile.username,
-        eventTitle: 'Your Password Was Reset',
-        eventDetail:
-          'Your PokéMint account password was successfully changed using a verified reset code.',
-      }).catch(() => {});
+      // Await security confirmation email so Vercel completes delivery before closing the lambda
+      let securityEmailSent = false;
+      try {
+        const secRes = await sendAccountSecurityEmail({
+          to: user.profile.email,
+          username: user.profile.username,
+          eventTitle: 'Your Password Was Reset',
+          eventDetail:
+            'Your PokéMint account password was successfully changed using a verified reset code.',
+        });
+        securityEmailSent = secRes.delivered;
+      } catch (mailErr) {
+        console.warn('Password reset confirmation email error:', mailErr);
+      }
 
       const authToken = signUserToken(user.profile.id, user.profile.email);
 
@@ -240,6 +246,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         wallet: user.wallet,
         vault: Array.isArray(user.vault) ? user.vault : [],
         token: authToken,
+        securityEmailSent,
       });
     }
 

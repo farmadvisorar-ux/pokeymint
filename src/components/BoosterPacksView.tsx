@@ -6,6 +6,7 @@ import {
   INITIAL_LIVE_DROPS,
   TOP_24H_DROPS,
   TOP_7D_DROPS,
+  LIVE_PULL_TOTAL_CARDS,
   generateLivePullDrop,
 } from '../services/pokemonTcgApi';
 import { getAdminSettings } from '../services/adminService';
@@ -546,7 +547,7 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
 
         const nextDrop = generateLivePullDrop(0);
         setLiveDrops((prev) => {
-          const aged = prev.slice(0, 17).map((item) =>
+          const aged = prev.slice(0, 25).map((item) =>
             item.isNew ? { ...item, isNew: false } : item
           );
           return [nextDrop, ...aged];
@@ -1065,6 +1066,9 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
                 <span className="text-[10px] font-mono font-black px-2 py-0.5 rounded-full bg-[#14F195]/15 border border-[#14F195]/40 text-[#14F195]">
                   STREAMING
                 </span>
+                <span className="hidden sm:inline-flex text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-slate-300">
+                  {LIVE_PULL_TOTAL_CARDS}+ CARDS
+                </span>
               </div>
 
               <div className="hidden sm:block h-4 w-px bg-white/10" />
@@ -1212,6 +1216,8 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
             {displayedDrops.map((drop, index) => {
               const isSovereignHit = drop.marketPriceUsd >= 40000;
               const isWhaleHit = !isSovereignHit && drop.marketPriceUsd >= 1500;
+              const isHighRollerHit =
+                !isSovereignHit && !isWhaleHit && drop.marketPriceUsd >= 400;
               const ageLabel = formatDropAge(drop);
               const isJustNow = ageLabel === 'JUST NOW';
 
@@ -1264,6 +1270,11 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
                         <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-[#14F195] text-black shadow-md flex items-center gap-1">
                           <Gem className="w-2.5 h-2.5" />
                           <span>WHALE</span>
+                        </span>
+                      ) : isHighRollerHit ? (
+                        <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-purple-400 text-black shadow-md flex items-center gap-1">
+                          <Sparkles className="w-2.5 h-2.5" />
+                          <span>HIGH ROLLER</span>
                         </span>
                       ) : (
                         <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-[#CCFF00] text-black shadow-md flex items-center gap-1">
