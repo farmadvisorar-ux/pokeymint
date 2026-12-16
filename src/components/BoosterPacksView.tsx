@@ -735,38 +735,38 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
               </p>
 
               {/* Machined Telemetry Metric Grid */}
-              <div className="grid grid-cols-3 gap-2.5 sm:gap-3 pt-1 max-w-lg">
-                <div className="tactical-bezel rounded-xl p-3.5 border-t-2 border-t-amber-400/70">
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-3 pt-1 max-w-xl">
+                <div className="tactical-bezel rounded-xl p-3 border-t-2 border-t-amber-400/70">
                   <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-slate-400 block">
                     CROWN TIER
                   </span>
-                  <span className="text-base sm:text-lg font-black font-mono text-amber-300 tabular-nums mt-0.5 block">
+                  <span className="text-sm sm:text-base font-black font-mono text-amber-300 tabular-nums mt-0.5 block whitespace-nowrap">
                     $750,000
                   </span>
                 </div>
-                <div className="tactical-bezel rounded-xl p-3.5 border-t-2 border-t-[#14F195]/70">
+                <div className="tactical-bezel rounded-xl p-3 border-t-2 border-t-[#14F195]/70">
                   <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-slate-400 block">
                     SOL SETTLEMENT
                   </span>
-                  <span className="text-base sm:text-lg font-black font-mono text-[#14F195] tabular-nums mt-0.5 block">
+                  <span className="text-sm sm:text-base font-black font-mono text-[#14F195] tabular-nums mt-0.5 block whitespace-nowrap">
                     {formatSolAmount(750000, solPriceUsd)} SOL
                   </span>
                 </div>
-                <div className="tactical-bezel rounded-xl p-3.5 border-t-2 border-t-[#CCFF00]/70">
+                <div className="tactical-bezel rounded-xl p-3 border-t-2 border-t-[#CCFF00]/70">
                   <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-slate-400 block">
                     PEAK ALLOCATION
                   </span>
-                  <span className="text-base sm:text-lg font-black font-mono text-[#CCFF00] tabular-nums mt-0.5 block">
+                  <span className="text-sm sm:text-base font-black font-mono text-[#CCFF00] tabular-nums mt-0.5 block whitespace-nowrap">
                     $5.275M
                   </span>
                 </div>
               </div>
 
               {/* Primary Command CTAs */}
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <button
                   onClick={() => handleRipClick(sovereignPack, 1)}
-                  className="sovereign-btn-gold px-7 py-4 rounded-xl flex items-center gap-2.5 text-xs sm:text-sm uppercase tracking-wider active:scale-95 cursor-pointer"
+                  className="sovereign-btn-gold px-5 sm:px-6 py-3.5 rounded-xl flex items-center gap-2 text-xs uppercase tracking-wider active:scale-95 cursor-pointer whitespace-nowrap"
                 >
                   <Crown className="w-4 h-4 fill-current" />
                   <span>RIP THE $750,000 PACK</span>
@@ -774,7 +774,7 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
 
                 <button
                   onClick={scrollToPacks}
-                  className="lastpack-btn-lime px-6 py-4 rounded-xl flex items-center gap-2 text-xs font-black uppercase tracking-wider shadow-lg shadow-[#CCFF00]/20 active:scale-95 cursor-pointer"
+                  className="lastpack-btn-lime px-5 py-3.5 rounded-xl flex items-center gap-2 text-xs font-black uppercase tracking-wider shadow-lg shadow-[#CCFF00]/20 active:scale-95 cursor-pointer whitespace-nowrap"
                 >
                   <Layers className="w-4 h-4" />
                   <span>ALL 18 PACKS ($15+)</span>
@@ -782,7 +782,7 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
 
                 <button
                   onClick={() => setIsHowItWorksOpen(true)}
-                  className="lastpack-btn-secondary px-5 py-4 rounded-xl flex items-center gap-2 text-xs font-black uppercase tracking-wider active:scale-95 cursor-pointer"
+                  className="lastpack-btn-secondary px-4 py-3.5 rounded-xl flex items-center gap-2 text-xs font-black uppercase tracking-wider active:scale-95 cursor-pointer whitespace-nowrap"
                 >
                   <span>PROTOCOL BRIEF</span>
                 </button>
@@ -1645,8 +1645,8 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
 
       {/* FLOATING BOTTOM-RIGHT DUAL LISTING TOAST */}
       {showPackToast && (
-        <div className="fixed bottom-6 right-4 sm:right-6 z-40 bg-gradient-to-r from-[#090B12]/96 via-[#101826]/96 to-[#090B12]/96 border border-white/15 border-t-2 border-t-[#CCFF00] rounded-2xl p-4 shadow-2xl flex items-center gap-3.5 max-w-md backdrop-blur-xl animate-float-subtle animate-pulse-glow-lime group transition-all duration-300">
-          <div className="relative w-14 h-14 shrink-0 rounded-xl overflow-hidden border border-[#CCFF00]/50 shadow-md group-hover:scale-105 transition-transform">
+        <div className="fixed bottom-4 right-4 z-40 bg-[#070910]/95 border border-white/15 border-t-2 border-t-[#CCFF00] rounded-xl p-3 shadow-2xl flex items-center gap-3 max-w-sm backdrop-blur-xl group transition-all duration-300">
+          <div className="relative w-11 h-11 shrink-0 rounded-lg overflow-hidden border border-[#CCFF00]/50 shadow-md">
             <img
               src="/pokey-coin-jupiter.webp"
               alt="POKEY Coin"
