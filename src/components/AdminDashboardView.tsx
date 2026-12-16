@@ -69,6 +69,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const [users, setUsers] = useState<UserAdminSummary[]>(() => getAllUsersAdminSummary());
   const [ledger, setLedger] = useState<AuditLedgerEntry[]>(() => getAuditLedger());
   const [storageStatus, setStorageStatus] = useState<CloudStorageStatus | null>(null);
+  const [emailProviderConfigured, setEmailProviderConfigured] = useState<boolean>(true);
   const [liveSolPrice, setLiveSolPrice] = useState<number>(58.0);
   const [isSyncingCloud, setIsSyncingCloud] = useState<boolean>(false);
 
@@ -130,6 +131,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       const cloud = await fetchCloudAdminState();
       if (cloud.success) {
         if (cloud.storageStatus) setStorageStatus(cloud.storageStatus);
+        if ((cloud as any).emailStatus) {
+          setEmailProviderConfigured(Boolean((cloud as any).emailStatus.configured));
+        }
         if (cloud.solPriceUsd) setLiveSolPrice(cloud.solPriceUsd);
         if (cloud.settings) {
           const { solTreasuryAddress, ...econ } = cloud.settings;
@@ -378,6 +382,17 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                       DB: {storageStatus.provider}
                     </span>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('emails')}
+                    className={`px-2 py-0.5 rounded-full text-xs font-mono font-bold uppercase border cursor-pointer ${
+                      emailProviderConfigured
+                        ? 'bg-[#CCFF00]/15 text-[#CCFF00] border-[#CCFF00]/35'
+                        : 'bg-amber-500/20 text-amber-300 border-amber-400/40'
+                    }`}
+                  >
+                    {emailProviderConfigured ? 'EMAIL FLOW: ACTIVE (2X/WK)' : 'EMAIL: SETUP'}
+                  </button>
                 </div>
                 <p className="text-sm text-slate-400">
                   Global cloud user registry, wallet inspector, and verified Solana Mainnet deposit ledger.

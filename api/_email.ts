@@ -9,6 +9,8 @@
  *   - PUBLIC_SITE_URL  (Defaults to "https://pokeymint.com")
  */
 
+import crypto from 'node:crypto';
+
 export interface EmailSendResult {
   delivered: boolean;
   configured: boolean;
@@ -60,6 +62,7 @@ export async function sendTransactionalEmail(params: OutboundEmail): Promise<Ema
   // 1. Resend API
   if (status.provider === 'resend' && process.env.RESEND_API_KEY) {
     try {
+      const entityRefId = crypto.randomUUID();
       const attemptSend = async (fromAddr: string) =>
         fetch('https://api.resend.com/emails', {
           method: 'POST',
@@ -74,7 +77,10 @@ export async function sendTransactionalEmail(params: OutboundEmail): Promise<Ema
             subject: params.subject,
             html: params.html,
             text: params.text,
-            ...(params.headers ? { headers: params.headers } : {}),
+            headers: {
+              'X-Entity-Ref-ID': entityRefId,
+              ...(params.headers || {}),
+            },
             ...(params.tags ? { tags: params.tags } : {}),
           }),
         });
@@ -230,7 +236,10 @@ export async function sendBulkEmails(
                 subject: m.subject,
                 html: m.html,
                 text: m.text,
-                ...(m.headers ? { headers: m.headers } : {}),
+                headers: {
+                  'X-Entity-Ref-ID': crypto.randomUUID(),
+                  ...(m.headers || {}),
+                },
                 ...(m.tags ? { tags: m.tags } : {}),
               }))
             ),

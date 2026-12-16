@@ -127,6 +127,31 @@ export const AdminEmailCampaignsPanel: React.FC = () => {
                 <Copy className="w-3.5 h-3.5" />
                 <span>Copy DKIM</span>
               </button>
+              <button
+                type="button"
+                disabled={Boolean(busyAction)}
+                onClick={async () => {
+                  setBusyAction('verify_domain');
+                  setFeedback(null);
+                  const res = await runAdminEmailAction({ mode: 'verify_domain' });
+                  setBusyAction(null);
+                  const st = res?.domainStatus?.status || 'pending';
+                  setFeedback({
+                    text:
+                      st === 'verified'
+                        ? 'pokeymint.com is now VERIFIED in Resend! All external customer emails are active.'
+                        : `Resend verification triggered (current status: "${st}"). Allow 1–2 minutes after saving the Namecheap TXT record and click again.`,
+                    error: st === 'failed',
+                  });
+                  refreshStatus();
+                }}
+                className="px-3 py-1.5 rounded-lg bg-[#14F195] text-slate-950 text-xs font-black flex items-center gap-1 shrink-0 cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw
+                  className={`w-3.5 h-3.5 ${busyAction === 'verify_domain' ? 'animate-spin' : ''}`}
+                />
+                <span>Re-Verify DNS</span>
+              </button>
             </div>
           )}
         </div>

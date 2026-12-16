@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Lock } from 'lucide-react';
 import { BoosterPack, PokemonCard, VaultCard, UserWallet, UserProfile } from './types/pokemon';
 import { sound } from './utils/audio';
-import { Navbar } from './components/Navbar';
+import { Navbar, JUPITER_BUY_URL, MOONSHOOT_BUY_URL } from './components/Navbar';
 import { BoosterPacksView } from './components/BoosterPacksView';
 import { PackRippingStage } from './components/PackRippingStage';
 import { VaultView } from './components/VaultView';
@@ -191,6 +191,35 @@ export default function App() {
       window.history.replaceState(null, '', window.location.pathname);
     }
   };
+
+  // Dynamic Enterprise Per-Route SEO Document Title & Meta Description
+  useEffect(() => {
+    const seoByTab: Record<string, { title: string; desc: string }> = {
+      packs: {
+        title:
+          'PokéMint — Home of the $750,000 Pack | Enterprise Solana Pokémon TCG Mystery Vault',
+        desc: 'Rip 18 curated digital Pokémon TCG pack tiers ($15 to the $750,000 Sovereign Vault Pack) with grails up to $5,275,000, live SOL settlement, published odds, and instant 100% PokéCoin sell-back.',
+      },
+      vault: {
+        title: 'Cloud Custody Card Vault | PokéMint Sovereign Digital TCG Terminal',
+        desc: 'Inspect your cloud-synced Pokémon TCG portfolio, real-time USD & SOL valuation, and instant 100% fair-market PokéCoin liquidity on PokéMint.',
+      },
+      leaderboard: {
+        title: 'Global Collector Hall of Fame & Vault Rankings | PokéMint',
+        desc: 'Live institutional rankings of top PokéMint collectors, Sovereign Vault grail holders, and highest-value digital Pokémon TCG portfolios.',
+      },
+      explorer: {
+        title: 'Pokémon TCG Market Oracle & Card Database | PokéMint',
+        desc: 'Search verified Pokémon TCG market valuations, Vintage WOTC holos, EX Gold Stars, and Scarlet & Violet Special Illustration Rares in the PokéMint index.',
+      },
+    };
+    const active = seoByTab[currentTab] || seoByTab.packs;
+    document.title = active.title;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) {
+      metaDesc.setAttribute('content', active.desc);
+    }
+  }, [currentTab]);
 
   // Switch / Login User Profile Handler
   const handleUserChange = (
@@ -657,46 +686,157 @@ export default function App() {
         ) : null}
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-white/10 bg-[#06070B] pt-6 pb-4 px-4 md:px-8 text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto space-y-4">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-              <span className="font-black text-white uppercase tracking-tight font-display">
-                Poké<span className="text-[#CCFF00]">Mint</span>
-              </span>
-              <span>·</span>
-              <span>Home of the $750,000 Digital TCG Pack</span>
-              <span>·</span>
-              <span className="text-[#CCFF00] font-mono font-bold">100% Instant PokéCoin Sell-Back</span>
+      {/* Enterprise Institutional Footer */}
+      <footer className="border-t border-white/[0.1] bg-[#030509] pt-10 pb-5 px-4 md:px-8 text-xs text-slate-400">
+        <div className="max-w-7xl mx-auto space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-6 border-b border-white/[0.07]">
+            {/* Col 1: Brand & Custody Posture */}
+            <div className="md:col-span-5 space-y-3">
+              <div className="flex items-center gap-2.5">
+                <img src="/brand-logo.svg" alt="PokéMint" className="w-7 h-7 object-contain" />
+                <div>
+                  <span className="font-black text-base text-white uppercase tracking-tight font-display block leading-none">
+                    Poké<span className="text-[#CCFF00]">Mint</span>
+                  </span>
+                  <span className="text-[9px] font-mono font-bold uppercase tracking-[0.2em] text-amber-300/90">
+                    SOVEREIGN DIGITAL TCG VAULT
+                  </span>
+                </div>
+              </div>
+              <p className="text-xs text-slate-400 leading-relaxed max-w-md">
+                Institutional-grade digital Pokémon TCG mystery pack vault and official home of the{' '}
+                <strong className="text-slate-200">$750,000 Sovereign Vault Pack</strong>. Powered by
+                real-time Solana Mainnet-Beta settlement, published pack probabilities, encrypted
+                cloud vault custody, and instant 100% fair-market PokéCoin liquidity.
+              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-[10px]">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#14F195]/10 border border-[#14F195]/30 text-[#14F195] font-bold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#14F195]" />
+                  SOLANA MAINNET: ONLINE
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white/[0.04] border border-white/10 text-slate-300 font-bold">
+                  256-BIT HMAC CUSTODY
+                </span>
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-[11px] text-slate-400 font-bold uppercase">
-              <button
-                onClick={() => setCurrentTab('leaderboard')}
-                className="text-[#CCFF00] hover:underline cursor-pointer"
-              >
-                🏆 Global Leaderboard
-              </button>
-              <span>·</span>
-              <button
-                onClick={() => setIsOddsModalOpen(true)}
-                className="text-slate-400 hover:text-white cursor-pointer"
-              >
-                Drop Odds &amp; $750,000 Vault
-              </button>
-              <span>·</span>
-              <button
-                onClick={() => setIsSupportModalOpen(true)}
-                className="text-slate-300 hover:text-[#CCFF00] transition-colors cursor-pointer"
-              >
-                📧 Support (support@pokeymint.com)
-              </button>
+            {/* Col 2: Vault Navigation */}
+            <div className="md:col-span-2 space-y-2.5">
+              <span className="text-[10px] font-mono font-black uppercase tracking-widest text-slate-300 block">
+                Vault Terminal
+              </span>
+              <ul className="space-y-1.5 text-xs">
+                <li>
+                  <button
+                    onClick={() => setCurrentTab('packs')}
+                    className="text-slate-400 hover:text-[#CCFF00] transition-colors cursor-pointer"
+                  >
+                    All Booster Packs ($15–$750K)
+                  </button>
+                </li>
+                <li>
+                  <button
+                    onClick={() => setCurrentTab('vault')}
+                    className="text-slate-400 hover:text-[#CCFF00] transition-colors cursor-pointer"
+                  >
+                    Cloud Custody Card Vault
+                  </button>
+                </li>
+                <li>
+                  <button
+                    onClick={() => setCurrentTab('leaderboard')}
+                    className="text-slate-400 hover:text-[#CCFF00] transition-colors cursor-pointer"
+                  >
+                    Global Collector Rankings
+                  </button>
+                </li>
+                <li>
+                  <button
+                    onClick={() => setCurrentTab('explorer')}
+                    className="text-slate-400 hover:text-[#CCFF00] transition-colors cursor-pointer"
+                  >
+                    TCG Market Card Index
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            {/* Col 3: Verification & Ecosystem */}
+            <div className="md:col-span-3 space-y-2.5">
+              <span className="text-[10px] font-mono font-black uppercase tracking-widest text-slate-300 block">
+                Ecosystem &amp; Verification
+              </span>
+              <ul className="space-y-1.5 text-xs">
+                <li>
+                  <button
+                    onClick={() => setIsOddsModalOpen(true)}
+                    className="text-slate-400 hover:text-white transition-colors cursor-pointer"
+                  >
+                    Published Tier Odds &amp; Economy
+                  </button>
+                </li>
+                <li>
+                  <button
+                    onClick={() => handleOpenCoinStore('modal')}
+                    className="text-slate-400 hover:text-[#14F195] transition-colors cursor-pointer"
+                  >
+                    Solana (SOL) Treasury Deposit
+                  </button>
+                </li>
+                <li>
+                  <a
+                    href={JUPITER_BUY_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-slate-400 hover:text-[#CCFF00] transition-colors"
+                  >
+                    POKEY Coin on Jupiter DEX ↗
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={MOONSHOOT_BUY_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-slate-400 hover:text-amber-300 transition-colors"
+                  >
+                    POKEYmint.com on MoonShoot ↗
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            {/* Col 4: Concierge & Account */}
+            <div className="md:col-span-2 space-y-2.5">
+              <span className="text-[10px] font-mono font-black uppercase tracking-widest text-slate-300 block">
+                Client Desk
+              </span>
+              <ul className="space-y-1.5 text-xs">
+                <li>
+                  <button
+                    onClick={() => setIsAuthModalOpen(true)}
+                    className="text-slate-400 hover:text-white transition-colors cursor-pointer"
+                  >
+                    {currentUser ? 'Account & Security' : 'Trainer Sign In / Reset'}
+                  </button>
+                </li>
+                <li>
+                  <button
+                    onClick={() => setIsSupportModalOpen(true)}
+                    className="text-slate-400 hover:text-[#CCFF00] transition-colors cursor-pointer"
+                  >
+                    Concierge Support Desk
+                  </button>
+                </li>
+                <li className="font-mono text-[11px] text-slate-500 pt-0.5">
+                  support@pokeymint.com
+                </li>
+              </ul>
             </div>
           </div>
 
           {/* Ultra-Subtle Low-Profile Legal & Terms Disclosure Bar */}
-          <div className="pt-2.5 border-t border-white/[0.03] flex flex-wrap items-center justify-between gap-2 text-[9px] text-[#262938] select-none">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[9px] text-[#262938] select-none">
             <span className="tracking-wide">
               © 2026 pokeymint.com · Independent Digital Entertainment Platform · Virtual Items Only · No Physical Shipping · No Cashouts
             </span>

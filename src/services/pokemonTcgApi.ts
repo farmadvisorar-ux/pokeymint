@@ -4922,7 +4922,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     accentGradient: 'from-indigo-900 via-violet-800 to-amber-500',
     featuredPokemon: 'Shiny Charizard GX',
     packCoverCardId: 'sm115-sv49-grail',
-    customPackImage: '/packs/pack-cosmic-prism.jpg',
+    customPackImage: '/packs/pack-hidden-fates-shiny.jpg',
     topGrailCards: [
       { name: 'Shiny Charizard GX #SV49', rarity: 'Secret Rare', marketValueUsd: 350.00, coinValue: 350000 },
       { name: 'Shiny Umbreon GX #SV69', rarity: 'Secret Rare', marketValueUsd: 180.00, coinValue: 180000 },
@@ -4998,7 +4998,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     accentGradient: 'from-amber-600 via-yellow-500 to-blue-600',
     featuredPokemon: 'Giratina VSTAR & Zacian',
     packCoverCardId: 'swsh12pt5-20',
-    customPackImage: '/packs/pack-500-goldstar.jpg',
+    customPackImage: '/packs/pack-crown-zenith-gold.jpg',
     topGrailCards: [
       { name: 'Giratina VSTAR Gold #GG70', rarity: 'Secret Rare', marketValueUsd: 160.00, coinValue: 160000 },
       { name: 'Arceus VSTAR Gold #GG69', rarity: 'Secret Rare', marketValueUsd: 115.00, coinValue: 115000 },
@@ -5023,7 +5023,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     accentGradient: 'from-purple-900 via-fuchsia-700 to-indigo-800',
     featuredPokemon: 'Giratina V & Aerodactyl',
     packCoverCardId: 'swsh11-186-grail',
-    customPackImage: '/packs/pack-100-moonbreon.jpg',
+    customPackImage: '/packs/pack-lost-origin-void.jpg',
     topGrailCards: [
       { name: 'Giratina V Alt Art #186', rarity: 'Ultra Rare', marketValueUsd: 280.00, coinValue: 280000 },
       { name: 'Aerodactyl V Alt Art #180', rarity: 'Ultra Rare', marketValueUsd: 120.00, coinValue: 120000 },
@@ -5073,7 +5073,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     accentGradient: 'from-slate-800 via-red-950 to-slate-900',
     featuredPokemon: 'Dark Charizard & Dark Blastoise',
     packCoverCardId: 'base5-4-grail',
-    customPackImage: '/packs/pack-vintage-crimson.jpg',
+    customPackImage: '/packs/pack-team-rocket-dark.jpg',
     topGrailCards: [
       { name: 'Dark Charizard Holo #4', rarity: 'Rare Holo', marketValueUsd: 260.00, coinValue: 260000 },
       { name: 'Dark Blastoise Holo #3', rarity: 'Rare Holo', marketValueUsd: 125.00, coinValue: 125000 },
@@ -5098,7 +5098,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     accentGradient: 'from-rose-600 via-red-500 to-amber-500',
     featuredPokemon: 'Charizard ex & Kanto Starters',
     packCoverCardId: 'sv3pt5-183',
-    customPackImage: '/packs/pack-vintage-crimson.jpg',
+    customPackImage: '/packs/pack-sv151-kanto.jpg',
     topGrailCards: [
       { name: 'Charizard ex SIR #199', rarity: 'Special Illustration Rare', marketValueUsd: 220.00, coinValue: 220000 },
       { name: 'Blastoise ex SIR #200', rarity: 'Special Illustration Rare', marketValueUsd: 95.00, coinValue: 95000 },
@@ -5123,7 +5123,7 @@ export const BOOSTER_PACKS: BoosterPack[] = [
     accentGradient: 'from-amber-700 via-yellow-600 to-rose-700',
     featuredPokemon: 'Shining Charizard',
     packCoverCardId: 'neo4-107-grail',
-    customPackImage: '/packs/pack-standard-obsidian.jpg',
+    customPackImage: '/packs/pack-neo-shining-2002.jpg',
     topGrailCards: [
       { name: 'Shining Charizard #107', rarity: 'Secret Rare', marketValueUsd: 350.00, coinValue: 350000 },
       { name: 'Shining Tyranitar #113', rarity: 'Secret Rare', marketValueUsd: 240.00, coinValue: 240000 },

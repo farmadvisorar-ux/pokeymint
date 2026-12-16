@@ -29,6 +29,9 @@ import {
   Eye,
   Users,
   Activity,
+  Lock,
+  Cpu,
+  ChevronDown,
 } from 'lucide-react';
 import { sound } from '../utils/audio';
 import { JUPITER_BUY_URL, MOONSHOOT_BUY_URL, SolanaMark } from './Navbar';
@@ -245,10 +248,16 @@ const NextGenPackCard: React.FC<{
           </span>
         </div>
 
+        {/* Machined Titanium Corner Reticle Accents */}
+        <span className="pointer-events-none absolute top-2 left-2 w-2.5 h-2.5 border-t border-l border-white/25 group-hover:border-[#CCFF00] transition-colors z-30" />
+        <span className="pointer-events-none absolute top-2 right-2 w-2.5 h-2.5 border-t border-r border-white/25 group-hover:border-[#CCFF00] transition-colors z-30" />
+        <span className="pointer-events-none absolute bottom-2 left-2 w-2.5 h-2.5 border-b border-l border-white/20 group-hover:border-[#14F195] transition-colors z-30" />
+        <span className="pointer-events-none absolute bottom-2 right-2 w-2.5 h-2.5 border-b border-r border-white/20 group-hover:border-[#14F195] transition-colors z-30" />
+
         {/* Set Code Tag */}
         <div className="absolute top-3 right-3 z-30">
-          <span className="text-[10px] font-mono font-bold text-slate-300 bg-black/75 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-white/15">
-            {pack.setNumber}
+          <span className="text-[10px] font-mono font-bold text-slate-300 bg-[#05070D]/90 backdrop-blur-md px-2.5 py-0.5 rounded-md border border-white/15 tracking-wider">
+            ARCHIVE // {pack.setNumber}
           </span>
         </div>
 
@@ -654,92 +663,106 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
     <div className="space-y-10 pb-24">
       <div className="max-w-7xl mx-auto px-4 md:px-8 space-y-10 pt-5">
         {/* ====================================================================
-            MONUMENTAL HERO SECTION — "HOME OF THE $750,000 PACK"
+            ENTERPRISE COMMAND DECK HERO — "HOME OF THE $750,000 PACK"
            ==================================================================== */}
-        <div className="relative rounded-[2rem] bg-[#06070C] border border-amber-400/25 p-6 sm:p-10 lg:p-14 overflow-hidden shadow-[0_30px_100px_rgba(0,0,0,0.95)] lastpack-grid">
-          {/* Volumetric Atmospheric Studio Spotlights */}
-          <div className="absolute -top-32 left-1/4 w-[34rem] h-[34rem] bg-amber-500/12 rounded-full blur-[120px] pointer-events-none" />
-          <div className="absolute -bottom-32 right-0 w-[30rem] h-[30rem] bg-[#14F195]/10 rounded-full blur-[120px] pointer-events-none" />
-          <div className="absolute top-1/2 -left-24 w-72 h-72 bg-purple-600/12 rounded-full blur-[100px] pointer-events-none" />
+        <section
+          aria-label="PokéMint Sovereign Command Deck"
+          className="enterprise-command-deck rounded-3xl p-6 sm:p-10 lg:p-12 overflow-hidden"
+        >
+          {/* Precision Blueprint Grid & Optical HUD Scanline */}
+          <div className="absolute inset-0 enterprise-grid-overlay pointer-events-none" />
+          <div className="enterprise-scanline" />
+
+          {/* Machined Titanium Corner Reticles */}
+          <span className="pointer-events-none absolute top-3.5 left-3.5 w-4 h-4 border-t-2 border-l-2 border-amber-400/70 z-20" />
+          <span className="pointer-events-none absolute top-3.5 right-3.5 w-4 h-4 border-t-2 border-r-2 border-amber-400/70 z-20" />
+          <span className="pointer-events-none absolute bottom-3.5 left-3.5 w-4 h-4 border-b-2 border-l-2 border-[#14F195]/60 z-20" />
+          <span className="pointer-events-none absolute bottom-3.5 right-3.5 w-4 h-4 border-b-2 border-r-2 border-[#14F195]/60 z-20" />
+
           {/* Top Edge Metallic Specular Rim */}
-          <div className="absolute top-0 inset-x-12 h-px bg-gradient-to-r from-transparent via-amber-300/60 to-transparent pointer-events-none" />
+          <div className="absolute top-0 inset-x-12 h-px bg-gradient-to-r from-transparent via-amber-300/70 to-transparent pointer-events-none" />
+
+          {/* Top Institutional Telemetry Bar */}
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 pb-6 mb-7 border-b border-white/[0.08] text-[10px] font-mono uppercase tracking-widest text-slate-400">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-500/15 border border-amber-400/45 text-amber-200 font-black">
+                <Crown className="w-3 h-3 text-amber-300 fill-amber-300" />
+                <span>SYS.VAULT // TIER-1 SOVEREIGN</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#071312] border border-[#14F195]/40 text-[#14F195] font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#14F195] animate-pulse" />
+                <span>SOLANA MAINNET RPC: VERIFIED</span>
+              </span>
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white/[0.04] border border-white/10 text-slate-300 font-bold">
+                <Lock className="w-3 h-3 text-[#CCFF00]" />
+                <span>256-BIT CLOUD CUSTODY</span>
+              </span>
+            </div>
+            <div className="flex items-center gap-3 font-bold">
+              <button
+                type="button"
+                onClick={onOpenCoinStore}
+                className="inline-flex items-center gap-1.5 text-[#14F195] hover:underline cursor-pointer"
+              >
+                <SolanaMark className="w-3 h-3" />
+                <span>ORACLE: ${solPriceUsd.toFixed(2)} USD</span>
+              </button>
+              <span className="text-slate-700">|</span>
+              <span className="text-emerald-300 tabular-nums">{onlineUsers.toLocaleString()} ACTIVE TERMINALS</span>
+            </div>
+          </div>
 
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Left Column: Sovereign Copy, Live SOL Ticker & CTAs */}
+            {/* Left Column: Sovereign Copy, Telemetry Readouts & CTAs */}
             <div className="lg:col-span-6 space-y-6">
-              {/* Top Luxury Capsules */}
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/50 text-[11px] font-black uppercase text-amber-200 tracking-widest shadow-[0_0_24px_rgba(245,158,11,0.2)]">
-                  <Crown className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />
-                  <span>THE NEW STANDARD IN TCG RIPPING</span>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={onOpenCoinStore}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#091214] border border-[#14F195]/45 hover:border-[#14F195] text-[11px] font-mono font-black text-[#14F195] shadow-md cursor-pointer transition-all"
-                >
-                  <SolanaMark className="w-3 h-3" />
-                  <span>SOL ${solPriceUsd.toFixed(2)} LIVE</span>
-                </button>
-
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950/70 border border-emerald-400/40 text-[11px] font-mono font-black text-emerald-300 shadow-md">
-                  <span className="flex h-2 w-2 relative">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#14F195] opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#14F195]" />
-                  </span>
-                  <span className="tabular-nums">{onlineUsers.toLocaleString()} ONLINE</span>
-                </div>
-              </div>
-
-              {/* Monumental Impact Headline */}
-              <div className="space-y-2">
-                <span className="block text-xs sm:text-sm font-black uppercase tracking-[0.28em] text-[#CCFF00]">
-                  EXCLUSIVELY ON POKÉMINT
+              <div className="space-y-2.5">
+                <span className="inline-flex items-center gap-2 text-[11px] font-mono font-black uppercase tracking-[0.26em] text-[#CCFF00]">
+                  <Cpu className="w-3.5 h-3.5 text-[#CCFF00]" />
+                  <span>INSTITUTIONAL DIGITAL TCG MYSTERY VAULT</span>
                 </span>
-                <h1 className="text-5xl sm:text-6xl xl:text-[4.25rem] font-black uppercase tracking-tight text-white leading-[0.98] font-display">
+                <h1 className="text-5xl sm:text-6xl xl:text-[4.25rem] font-black uppercase tracking-tight text-white leading-[0.97] font-display">
                   HOME OF THE <br />
                   <span className="gold-metallic-text">$750,000 PACK</span>
                 </h1>
               </div>
 
               <p className="text-sm md:text-base text-slate-300 leading-relaxed max-w-xl font-medium">
-                Welcome to the world’s highest-stakes digital Pokémon TCG vault. Rip from{' '}
-                <strong className="text-white">$15 classics</strong> all the way to the monumental{' '}
-                <strong className="text-amber-300">$750,000 Sovereign Vault Pack</strong> with
-                museum grails up to <strong className="text-[#CCFF00]">$5,275,000</strong>, instant
-                100% sell-back, and verified on-chain Solana (SOL) settlement.
+                Engineered for serious Pokémon TCG collectors and Solana whales. Rip 18 precision-curated
+                tiers from <strong className="text-white">$15 classics</strong> up to the monumental{' '}
+                <strong className="text-amber-300">$750,000 Sovereign Vault Pack</strong> featuring
+                authenticated grail allocations up to <strong className="text-[#CCFF00]">$5,275,000</strong>,
+                published tier probabilities, and instant 100% fair-market PokéCoin liquidity.
               </p>
 
-              {/* Hero Live Stat Strip */}
+              {/* Machined Telemetry Metric Grid */}
               <div className="grid grid-cols-3 gap-2.5 sm:gap-3 pt-1 max-w-lg">
-                <div className="rounded-2xl bg-white/[0.04] border border-amber-400/25 p-3 backdrop-blur-md">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                    Crown Pack
+                <div className="tactical-bezel rounded-xl p-3.5 border-t-2 border-t-amber-400/70">
+                  <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-slate-400 block">
+                    CROWN TIER
                   </span>
-                  <span className="text-base sm:text-lg font-black font-mono text-amber-300">
+                  <span className="text-base sm:text-lg font-black font-mono text-amber-300 tabular-nums mt-0.5 block">
                     $750,000
                   </span>
                 </div>
-                <div className="rounded-2xl bg-white/[0.04] border border-[#14F195]/25 p-3 backdrop-blur-md">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                    Live SOL Equiv.
+                <div className="tactical-bezel rounded-xl p-3.5 border-t-2 border-t-[#14F195]/70">
+                  <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-slate-400 block">
+                    SOL SETTLEMENT
                   </span>
-                  <span className="text-base sm:text-lg font-black font-mono text-[#14F195]">
+                  <span className="text-base sm:text-lg font-black font-mono text-[#14F195] tabular-nums mt-0.5 block">
                     {formatSolAmount(750000, solPriceUsd)} SOL
                   </span>
                 </div>
-                <div className="rounded-2xl bg-white/[0.04] border border-[#CCFF00]/25 p-3 backdrop-blur-md">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                    Peak Grail
+                <div className="tactical-bezel rounded-xl p-3.5 border-t-2 border-t-[#CCFF00]/70">
+                  <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-slate-400 block">
+                    PEAK ALLOCATION
                   </span>
-                  <span className="text-base sm:text-lg font-black font-mono text-[#CCFF00]">
+                  <span className="text-base sm:text-lg font-black font-mono text-[#CCFF00] tabular-nums mt-0.5 block">
                     $5.275M
                   </span>
                 </div>
               </div>
 
-              {/* Primary CTAs */}
+              {/* Primary Command CTAs */}
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <button
                   onClick={() => handleRipClick(sovereignPack, 1)}
@@ -754,38 +777,50 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
                   className="lastpack-btn-lime px-6 py-4 rounded-xl flex items-center gap-2 text-xs font-black uppercase tracking-wider shadow-lg shadow-[#CCFF00]/20 active:scale-95 cursor-pointer"
                 >
                   <Layers className="w-4 h-4" />
-                  <span>ALL PACKS ($15+)</span>
+                  <span>ALL 18 PACKS ($15+)</span>
                 </button>
 
                 <button
                   onClick={() => setIsHowItWorksOpen(true)}
                   className="lastpack-btn-secondary px-5 py-4 rounded-xl flex items-center gap-2 text-xs font-black uppercase tracking-wider active:scale-95 cursor-pointer"
                 >
-                  <span>HOW IT WORKS</span>
+                  <span>PROTOCOL BRIEF</span>
                 </button>
               </div>
             </div>
 
-            {/* Right Column: Bespoke 3D Studio Render — $750,000 Sovereign Trio Pedestal */}
+            {/* Right Column: Bespoke 8K Titanium Sovereign Vault Pedestal Showcase */}
             <div className="lg:col-span-6 flex items-center justify-center relative">
-              <div className="relative w-full max-w-2xl group">
-                <div className="absolute -inset-6 bg-gradient-to-tr from-amber-500/20 via-[#14F195]/10 to-purple-600/20 rounded-full blur-3xl opacity-75 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+              <div
+                onClick={() => {
+                  sound.playCardSlide();
+                  setExploringPack(sovereignPack);
+                }}
+                title="Click to inspect the $750,000 Sovereign Vault Pack pool & odds"
+                className="relative w-full max-w-2xl group cursor-pointer rounded-2xl overflow-hidden border border-amber-400/35 bg-[#020306] shadow-[0_30px_80px_rgba(0,0,0,0.95)]"
+              >
+                <span className="pointer-events-none absolute top-2.5 left-2.5 w-3 h-3 border-t border-l border-amber-300/80 z-20" />
+                <span className="pointer-events-none absolute top-2.5 right-2.5 w-3 h-3 border-t border-r border-amber-300/80 z-20" />
+                <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3 py-0.5 rounded bg-black/85 border border-amber-400/40 text-[9px] font-mono font-bold uppercase tracking-widest text-amber-200 whitespace-nowrap">
+                  SOVEREIGN CONTAINMENT PEDESTAL // CLICK TO INSPECT ODDS
+                </div>
                 <img
-                  src="/packs/hero-750k-showcase.jpg"
-                  alt="PokéMint — Home of the $750,000 Sovereign Pack"
-                  className="relative z-10 w-full h-auto rounded-3xl object-contain studio-render-blend drop-shadow-[0_30px_60px_rgba(0,0,0,0.95)] group-hover:scale-[1.03] transition-transform duration-700 select-none"
+                  src="/packs/enterprise-hero-showcase.jpg"
+                  alt="PokéMint Enterprise Titanium Vault Pedestal — $250K Black Label, $750,000 Sovereign Vault, and $100K Apex Booster Packs"
+                  className="relative z-10 w-full h-auto object-cover group-hover:scale-[1.03] transition-transform duration-700 select-none"
                 />
-                {/* Floating Live Badge Beneath Pedestal */}
-                <div className="relative z-20 -mt-3 flex justify-center">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/85 border border-amber-400/40 backdrop-blur-xl text-[11px] font-mono font-bold text-amber-200 shadow-2xl">
+                {/* Bottom Machined Verification Strip */}
+                <div className="relative z-20 bg-[#06080F]/95 border-t border-white/10 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
+                  <span className="inline-flex items-center gap-1.5 text-[#14F195] font-bold">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#14F195]" />
-                    <span>VERIFIED ON-CHAIN SOL SETTLEMENT · 100% INSTANT SELL-BACK</span>
-                  </div>
+                    <span>ON-CHAIN SOL SETTLEMENT</span>
+                  </span>
+                  <span className="text-amber-200 font-bold">100% INSTANT FAIR-MARKET LIQUIDITY</span>
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
         {/* ====================================================================
             DEDICATED MUSEUM SHOWCASE: "THE $750,000 SOVEREIGN VAULT PACK"
@@ -1487,6 +1522,125 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
             );
           })}
         </div>
+
+        {/* ====================================================================
+            ENTERPRISE VAULT INFRASTRUCTURE, SECURITY & SEO COLLECTOR FAQ
+           ==================================================================== */}
+        <section
+          aria-label="PokéMint Enterprise Vault Security and Collector FAQ"
+          className="pt-8 space-y-8"
+        >
+          {/* 4-Pillar Institutional Custody & Settlement Matrix */}
+          <div className="obsidian-panel rounded-3xl p-6 sm:p-8 lg:p-10 space-y-6 relative overflow-hidden">
+            <span className="pointer-events-none absolute top-3 left-3 w-3.5 h-3.5 border-t border-l border-[#14F195]/50" />
+            <span className="pointer-events-none absolute top-3 right-3 w-3.5 h-3.5 border-t border-r border-[#14F195]/50" />
+
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-5">
+              <div className="space-y-1.5">
+                <span className="text-[10px] font-mono font-black uppercase tracking-[0.25em] text-[#14F195] block">
+                  ARCHITECTURE // ENTERPRISE CUSTODY &amp; PROVABLE SETTLEMENT
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white font-display">
+                  Military-Grade Digital TCG Vault Infrastructure
+                </h2>
+              </div>
+              <span className="text-xs font-mono text-slate-400">
+                18 CURATED TIERS · 436+ INDEXED CARDS · SOLANA MAINNET
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                {
+                  code: '01 // ON-CHAIN ORACLE',
+                  title: 'Solana Mainnet-Beta Settlement',
+                  body: 'Every SOL deposit is cryptographically verified directly against Solana Mainnet-Beta RPC with atomic anti-replay signature locks and real-time SOL/USD spot pricing.',
+                  accent: 'text-[#14F195] border-[#14F195]/30',
+                },
+                {
+                  code: '02 // PROVABLE POOLS',
+                  title: 'Published Pack Odds & Pools',
+                  body: 'Inspect complete card pools, peak payout ceilings ($145 up to $5,275,000), and published tier probabilities inside our 3D Pack Explorer prior to every rip.',
+                  accent: 'text-amber-300 border-amber-400/30',
+                },
+                {
+                  code: '03 // CLOUD CUSTODY',
+                  title: '256-Bit Encrypted Card Vault',
+                  body: 'Pulled digital collectibles synchronize to persistent cloud storage protected by HMAC-SHA256 session tokens, verified email recovery, and instant account audit logs.',
+                  accent: 'text-[#CCFF00] border-[#CCFF00]/30',
+                },
+                {
+                  code: '04 // INSTANT LIQUIDITY',
+                  title: '100% Fair-Market Sell-Back',
+                  body: 'Retain high-conviction WOTC holos, Gold Stars, and Modern SIRs in your vault or recycle any card instantly into PokéCoins at 100% published fair-market credit.',
+                  accent: 'text-cyan-300 border-cyan-400/30',
+                },
+              ].map((pillar) => (
+                <div
+                  key={pillar.code}
+                  className="tactical-bezel rounded-2xl p-5 space-y-2.5 hover:border-white/25 transition-colors"
+                >
+                  <span
+                    className={`inline-block text-[10px] font-mono font-black uppercase tracking-widest px-2 py-0.5 rounded bg-black/60 border ${pillar.accent}`}
+                  >
+                    {pillar.code}
+                  </span>
+                  <h3 className="text-sm font-black uppercase tracking-tight text-white font-display">
+                    {pillar.title}
+                  </h3>
+                  <p className="text-xs text-slate-400 leading-relaxed">{pillar.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Enterprise Collector FAQ (Aligned with Schema.org FAQPage JSON-LD) */}
+          <div className="obsidian-panel rounded-3xl p-6 sm:p-8 space-y-5">
+            <div className="space-y-1">
+              <span className="text-[10px] font-mono font-black uppercase tracking-[0.25em] text-amber-300 block">
+                KNOWLEDGE BASE // COLLECTOR BRIEFING
+              </span>
+              <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white font-display">
+                Frequently Asked Questions — Digital Pokémon TCG Mystery Packs
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[
+                {
+                  q: 'What is PokéMint and the $750,000 Sovereign Vault Pack?',
+                  a: 'PokéMint is an institutional-grade, Solana-settled digital Pokémon TCG mystery pack vault featuring 18 curated pack tiers — from a complimentary Free Welcome Pack on signup and $15 classics (Scarlet & Violet: 151, Team Rocket 2000, Lost Origin, Crown Zenith, Prismatic Evolutions) up to the flagship $750,000 Sovereign Vault Pack containing Pop 1 trophy and 1st Edition Shadowless grails valued up to $5,275,000.',
+                },
+                {
+                  q: 'How do Solana (SOL) deposits and live oracle rates work?',
+                  a: 'PokéMint streams real-time SOL/USD spot rates across every pack, card, and deposit bundle. Connect Phantom or Solflare for 1-click Solana Mainnet funding (or scan Solana Pay QR), and receive instant PokéCoin credit upon on-chain confirmation — with up to +30% bonus PokéCoins on larger bundles.',
+                },
+                {
+                  q: 'Can I inspect every card and drop probability before ripping?',
+                  a: 'Yes. Click any 3D metallic booster pack on PokéMint to launch the interactive Pack Explorer complete with procedural studio audio, full card-by-card market valuations, and transparent tier odds before spending a single PokéCoin.',
+                },
+                {
+                  q: 'How does the Cloud Custody Vault and 100% instant sell-back work?',
+                  a: 'Every card you pull can be stored in your cloud-synced Trainer Vault — contributing to your Global Leaderboard portfolio ranking — or converted immediately back into PokéCoins at 100% fair-market credit so you can chase your next grail without friction.',
+                },
+              ].map((faq) => (
+                <details
+                  key={faq.q}
+                  open
+                  className="group tactical-bezel rounded-2xl p-5 open:border-white/20 transition-all"
+                >
+                  <summary className="flex items-start justify-between gap-3 cursor-pointer list-none font-bold text-sm text-white">
+                    <span>{faq.q}</span>
+                    <ChevronDown className="w-4 h-4 text-[#CCFF00] shrink-0 mt-0.5 group-open:rotate-180 transition-transform" />
+                  </summary>
+                  <p className="text-xs text-slate-400 leading-relaxed mt-3 pt-3 border-t border-white/[0.07]">
+                    {faq.a}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
       </div>
 
       {/* FLOATING BOTTOM-RIGHT DUAL LISTING TOAST */}

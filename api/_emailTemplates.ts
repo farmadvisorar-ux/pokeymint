@@ -109,7 +109,7 @@ export const FEATURED_PACKS: FeaturedPack[] = [
     id: 'pack-151',
     name: 'Scarlet & Violet: 151',
     price: '$15',
-    image: '/packs/pack-vintage-crimson.jpg',
+    image: '/packs/pack-sv151-kanto.jpg',
     blurb: 'The original 151 Kanto legends, starting at just $15 a rip.',
     chase: [CHASE.zard151, CHASE.magikarp, CHASE.giratina],
   },
@@ -133,7 +133,7 @@ export const FEATURED_PACKS: FeaturedPack[] = [
     id: 'pack-lost-origin',
     name: 'Lost Origin: Netherworld',
     price: '$17.50',
-    image: '/packs/pack-100-moonbreon.jpg',
+    image: '/packs/pack-lost-origin-void.jpg',
     blurb: 'Plunge into the Lost Zone — Giratina alt art is the chase.',
     chase: [CHASE.giratina, CHASE.moonbreon, CHASE.magikarp],
   },
@@ -157,7 +157,7 @@ export const FEATURED_PACKS: FeaturedPack[] = [
     id: 'pack-hidden-fates',
     name: 'Hidden Fates: Shiny Vault',
     price: '$50',
-    image: '/packs/pack-cosmic-prism.jpg',
+    image: '/packs/pack-hidden-fates-shiny.jpg',
     blurb: 'Sun & Moon fan favorite — Shiny Charizard GX and Shiny Umbreon GX live inside.',
     chase: [CHASE.zard151, CHASE.moonbreon, CHASE.giratina],
   },
@@ -351,7 +351,7 @@ export function welcomeEmail(user: TemplateUser, ctx: TemplateContext): EmailCon
   const body = `
     ${greeting(user)}
     ${headline('Welcome to the home of the <span style="color:#CCFF00;">$750,000 pack</span>.')}
-    ${heroImage(ctx, '/packs/hero-750k-showcase.jpg', 'The $750,000 Sovereign Vault Pack', cta)}
+    ${heroImage(ctx, '/packs/enterprise-hero-showcase.jpg', 'The $750,000 Sovereign Vault Pack', cta)}
     ${para('Your PokéMint account is live and a <strong style="color:#FFFFFF;">Free Welcome Pack</strong> is sitting in your account, sealed and ready to rip. Here is how to get started:')}
     ${statRow([
       { label: 'Step 1', value: '🎁 Rip free pack' },
@@ -440,7 +440,7 @@ export function sovereignShowcaseEmail(user: TemplateUser, ctx: TemplateContext)
   const body = `
     ${greeting(user)}
     ${headline('Inside the <span style="color:#CCFF00;">$750,000</span> Sovereign Vault.')}
-    ${heroImage(ctx, '/packs/hero-750k-showcase.jpg', 'The $750,000 Sovereign Vault Pack', cta)}
+    ${heroImage(ctx, '/packs/enterprise-hero-showcase.jpg', 'The $750,000 Sovereign Vault Pack', cta)}
     ${para('PokéMint is the only place on the internet with a <strong style="color:#FFFFFF;">$750,000 pack</strong>. Most collectors will never rip it, but everyone wants to see what\u2019s inside. These are the kinds of grails that live in the Sovereign pool:')}
     ${chaseGrid([CHASE.baseZard, CHASE.shiningZard, CHASE.goldStarRay])}
     ${sectionTitle('Find your tier')}

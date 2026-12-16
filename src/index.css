@@ -661,11 +661,14 @@ div[id*="netlify"],
    ============================================================================ */
 
 .nextgen-canvas {
-  background-color: #05060a;
+  background-color: #030509;
   background-image:
-    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(245, 158, 11, 0.10), transparent 65%),
-    radial-gradient(ellipse 60% 35% at 85% 15%, rgba(20, 241, 149, 0.07), transparent 60%),
-    radial-gradient(ellipse 50% 40% at 15% 40%, rgba(168, 85, 247, 0.06), transparent 65%);
+    radial-gradient(ellipse 85% 45% at 50% -10%, rgba(245, 158, 11, 0.11), transparent 65%),
+    radial-gradient(ellipse 60% 35% at 88% 12%, rgba(20, 241, 149, 0.08), transparent 60%),
+    radial-gradient(ellipse 55% 40% at 12% 45%, rgba(56, 189, 248, 0.05), transparent 65%),
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
   background-attachment: fixed;
 }
 
@@ -732,20 +735,23 @@ div[id*="netlify"],
 }
 
 .pack-card-obsidian {
-  background: linear-gradient(165deg, rgba(19, 22, 34, 0.92) 0%, rgba(10, 12, 19, 0.96) 55%, #06070b 100%);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.045), transparent 55%),
+    linear-gradient(170deg, rgba(16, 20, 32, 0.95) 0%, rgba(8, 10, 17, 0.98) 58%, #040509 100%);
   box-shadow:
-    0 20px 50px -20px rgba(0, 0, 0, 0.95),
-    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    0 24px 55px -20px rgba(0, 0, 0, 0.96),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03);
 }
 
 .pack-card-sovereign {
   background:
-    radial-gradient(circle at 50% 18%, rgba(245, 158, 11, 0.16), transparent 60%),
-    linear-gradient(165deg, rgba(28, 22, 12, 0.94) 0%, rgba(11, 11, 16, 0.98) 55%, #05060a 100%);
+    radial-gradient(circle at 50% 16%, rgba(245, 158, 11, 0.18), transparent 60%),
+    linear-gradient(170deg, rgba(26, 21, 12, 0.96) 0%, rgba(9, 10, 16, 0.99) 58%, #040509 100%);
   box-shadow:
-    0 24px 65px -16px rgba(0, 0, 0, 0.95),
-    0 0 40px -12px rgba(245, 158, 11, 0.32),
-    inset 0 1px 0 rgba(253, 224, 71, 0.3);
+    0 28px 70px -16px rgba(0, 0, 0, 0.96),
+    0 0 46px -12px rgba(245, 158, 11, 0.34),
+    inset 0 1px 0 rgba(253, 224, 71, 0.36);
 }
 
 /* Studio dark background seamless blending for newly generated 3D pack renders */
@@ -782,12 +788,14 @@ div[id*="netlify"],
    ============================================================================ */
 
 .obsidian-panel {
-  background: linear-gradient(165deg, rgba(17, 20, 32, 0.92) 0%, rgba(9, 11, 18, 0.96) 60%, rgba(5, 6, 10, 0.98) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background:
+    radial-gradient(ellipse 70% 35% at 50% 0%, rgba(255, 255, 255, 0.035), transparent 70%),
+    linear-gradient(168deg, rgba(14, 18, 29, 0.94) 0%, rgba(7, 9, 15, 0.97) 60%, rgba(4, 5, 9, 0.99) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow:
-    0 24px 60px -20px rgba(0, 0, 0, 0.95),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(18px);
+    0 26px 65px -20px rgba(0, 0, 0, 0.96),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(20px);
 }
 
 .obsidian-modal-shell {
@@ -888,6 +896,76 @@ div[id*="netlify"],
 .animate-breaking-hit {
   animation: breaking-hit-flash 0.9s ease-out;
 }
+
+/* ============================================================================
+   MILITARY / ENTERPRISE VAULT ARCHITECTURE — MACHINED HUD & RETICLE SYSTEM
+   ============================================================================ */
+
+.enterprise-command-deck {
+  position: relative;
+  background:
+    radial-gradient(ellipse 65% 55% at 75% 45%, rgba(245, 158, 11, 0.13), transparent 68%),
+    radial-gradient(ellipse 50% 50% at 15% 15%, rgba(20, 241, 149, 0.08), transparent 65%),
+    linear-gradient(155deg, #090c15 0%, #05070d 52%, #030408 100%);
+  border: 1px solid rgba(250, 204, 21, 0.32);
+  box-shadow:
+    0 35px 110px -20px rgba(0, 0, 0, 0.98),
+    0 0 70px -25px rgba(245, 158, 11, 0.24),
+    inset 0 1px 0 rgba(254, 240, 138, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+.enterprise-grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(ellipse 85% 80% at 50% 50%, #000 35%, transparent 92%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 50%, #000 35%, transparent 92%);
+}
+
+.tactical-bezel {
+  position: relative;
+  background: linear-gradient(170deg, rgba(13, 17, 28, 0.94) 0%, rgba(6, 8, 14, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    0 22px 50px -22px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+@keyframes hud-scan-sweep {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(420%);
+    opacity: 0;
+  }
+}
+
+.enterprise-scanline {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 24%;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(20, 241, 149, 0.05) 75%,
+    rgba(204, 255, 0, 0.14) 98%,
+    transparent 100%
+  );
+  pointer-events: none;
+  animation: hud-scan-sweep 9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 
 
 

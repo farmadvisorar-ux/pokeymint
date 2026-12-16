@@ -64,29 +64,31 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 space-y-8 pb-28 select-none">
-      {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#222636] pb-6">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-black tracking-widest uppercase text-[#CCFF00]">
-            <Trophy className="w-4 h-4 fill-current" />
-            <span>GLOBAL TRAINER RANKINGS · POKÉMINT PREMIER LEAGUE (150 RANKED)</span>
+      {/* Enterprise Institutional Rankings Header */}
+      <div className="enterprise-command-deck rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 relative overflow-hidden">
+        <span className="pointer-events-none absolute top-3 left-3 w-3.5 h-3.5 border-t border-l border-amber-400/60" />
+        <span className="pointer-events-none absolute top-3 right-3 w-3.5 h-3.5 border-t border-r border-amber-400/60" />
+        <div className="space-y-1.5 relative z-10">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono font-black tracking-widest uppercase text-[#CCFF00]">
+            <Trophy className="w-3.5 h-3.5 fill-current text-amber-300" />
+            <span>SYS.REGISTRY // GLOBAL SOVEREIGN HALL OF FAME (150 INDEXED)</span>
           </div>
-          <h1 className="text-3xl md:text-5xl font-black text-white uppercase tracking-tight mt-1">
-            Trainer Leaderboard
+          <h1 className="text-3xl md:text-4xl font-black text-white uppercase tracking-tight font-display">
+            Institutional Collector Rankings
           </h1>
-          <p className="text-xs text-slate-400 mt-1 max-w-2xl font-medium">
-            Trainers battle for the <strong className="text-[#CCFF00]">#1 World Spot</strong>. Pull rare{' '}
-            <strong className="text-amber-400">Secret Illustration Rares (SIR)</strong> & high-roller grails to climb the ranks and take the crown.
+          <p className="text-xs text-slate-300 max-w-2xl font-medium leading-relaxed">
+            Real-time portfolio leaderboard ranked by verified <strong className="text-[#CCFF00]">Vault Valuation</strong>,{' '}
+            <strong className="text-amber-300">Sovereign &amp; SIR Allocations</strong>, and lifetime pack volume.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 relative z-10 shrink-0">
           <button
             onClick={() => {
               sound.playCardSlide();
               onOpenPacks();
             }}
-            className="lastpack-btn-lime flex items-center gap-2 text-black font-black uppercase px-6 py-3 rounded-xl text-xs shadow-xl shadow-[#CCFF00]/20 active:scale-95 cursor-pointer"
+            className="sovereign-btn-gold flex items-center gap-2 uppercase px-6 py-3.5 rounded-xl text-xs cursor-pointer"
           >
             <Flame className="w-4 h-4 fill-current" />
             <span>Rip Packs to Climb #1</span>

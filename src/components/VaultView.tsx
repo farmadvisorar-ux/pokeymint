@@ -301,18 +301,20 @@ export const VaultView: React.FC<VaultViewProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 space-y-6 pb-20">
-      {/* Header & Vault Summary KPI Strip */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-6">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#CCFF00]">
-            <BookOpen className="w-4 h-4" />
-            <span>CLOUD COLLECTION BINDER &amp; DIGITAL VAULT</span>
+      {/* Enterprise Cloud Custody Vault Header */}
+      <div className="enterprise-command-deck rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden">
+        <span className="pointer-events-none absolute top-3 left-3 w-3.5 h-3.5 border-t border-l border-[#CCFF00]/60" />
+        <span className="pointer-events-none absolute top-3 right-3 w-3.5 h-3.5 border-t border-r border-[#CCFF00]/60" />
+        <div className="relative z-10">
+          <div className="flex items-center gap-2 text-[11px] font-mono font-black uppercase tracking-widest text-[#CCFF00]">
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>SYS.CUSTODY // 256-BIT CLOUD COLLECTION VAULT</span>
           </div>
           <h1 className="text-2xl md:text-4xl font-black text-white uppercase tracking-tight font-display mt-1">
-            Your Digital Pokémon Vault
+            Cloud Custody Card Vault
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            All cards are 100% digital collectibles synced to your cloud vault. Sell cards back anytime for 100% PokéCoin credit to rip more packs.
+          <p className="text-xs text-slate-300 mt-1 max-w-2xl">
+            Authenticated digital collectibles synchronized to persistent cloud custody. Liquidate any asset instantaneously at 100% fair-market PokéCoin credit.
           </p>
         </div>
 

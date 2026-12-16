@@ -1,0 +1,24 @@
+# PokéMint — Enterprise Digital TCG Mystery Vault (Home of the $750,000 Pack)
+
+> PokéMint (https://www.pokeymint.com) is an institutional-grade, Solana-settled digital Pokémon TCG mystery pack vault and collector platform. It is home to the flagship $750,000 Sovereign Vault Pack alongside 17 curated tiers spanning $15 vintage/modern boosters up to $750,000 museum-grade grail packs, with peak card valuations up to $5,275,000 USD.
+
+## Core Platform Capabilities
+- **18 Curated Booster Tiers ($0 Free Welcome Pack to $750,000 Sovereign Vault)**:
+  - Sovereign Tier: The $750,000 Sovereign Vault Pack, $250,000 Billionaire Black-Label Vault, $100,000 Apex CoroCoro Reserve.
+  - Whale Tier: $25,000 Shadowless 1999 Holy Grail, $10,000 Neo Destiny Shining Vault, $2,500 Supernova Whale Pack.
+  - High-Roller Tier: $500 Gold Star & EX Legendary Vault, $100 Evolving Skies: Moonbreon Reserve.
+  - Popular & Vintage Tiers ($15–$50): Hidden Fates Shiny Vault ($50), Base Set 1999 Classic ($35), Neo Destiny Shining Legends ($24), Prismatic Evolutions ($20), Crown Zenith Galarian Gallery ($18), Lost Origin Netherworld ($17.50), Paldea Evolved Treasures ($16.50), Team Rocket 2000 Dark Legacy ($16), Scarlet & Violet 151 ($15).
+  - Signup Bonus: 1 complimentary 5-card Free Welcome Pack on trainer account registration.
+- **Verified On-Chain Solana (SOL) Settlement**:
+  - Live real-time SOL/USD oracle pricing across every pack, card, and deposit bundle.
+  - 1-click Phantom & Solflare wallet funding or manual Solana Mainnet-Beta transaction verification with cryptographic anti-replay protection and up to +30% bonus PokéCoins.
+- **Transparent Published Odds & Instant 100% Fair-Market Liquidity**:
+  - Interactive 3D Pack Explorer displays full card pools and published tier probabilities prior to ripping.
+  - Cloud-synced digital card vault with instant 100% fair-market PokéCoin sell-back liquidity.
+- **POKEY Ecosystem Token**:
+  - Jupiter DEX: https://jup.ag/tokens/6Co6T9nJYGkd3jc43MdAobqYptCHRw7mZ3qms9qUjupx
+  - Moonshot: https://moonshot.com/3SmrpzaFWZPVAz26HTyxUnLcTEkY48hTkkrsgZvTmoon?ref=NIHKdt&via=share
+
+## Official Links & Support
+- Website: https://www.pokeymint.com/
+- Support: mailto:support@pokeymint.com

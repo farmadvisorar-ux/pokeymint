@@ -50,17 +50,19 @@ export const TcgExplorer: React.FC<TcgExplorerProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 space-y-6 pb-20">
-      {/* Header */}
-      <div className="border-b border-white/10 pb-6 space-y-2">
-        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#CCFF00]">
-          <Layers className="w-4 h-4" />
-          <span>POKÉMON TCG REFERENCE CATALOG</span>
+      {/* Enterprise Market Oracle & Card Index Header */}
+      <div className="enterprise-command-deck rounded-3xl p-6 sm:p-8 space-y-2 relative overflow-hidden">
+        <span className="pointer-events-none absolute top-3 left-3 w-3.5 h-3.5 border-t border-l border-[#14F195]/60" />
+        <span className="pointer-events-none absolute top-3 right-3 w-3.5 h-3.5 border-t border-r border-[#14F195]/60" />
+        <div className="flex items-center gap-2 text-[11px] font-mono font-black uppercase tracking-widest text-[#14F195]">
+          <Layers className="w-3.5 h-3.5" />
+          <span>SYS.ORACLE // POKÉMON TCG MARKET VALUATION INDEX</span>
         </div>
         <h1 className="text-2xl md:text-4xl font-black text-white uppercase tracking-tight font-display">
-          Live Pokémon Card Explorer
+          Enterprise Pokémon TCG Card Index
         </h1>
-        <p className="text-xs text-slate-400">
-          Browse reference cards from the Pokémon TCG catalog. Inspect market valuation estimates and calculated PokéMint PokéCoin sell-back values.
+        <p className="text-xs text-slate-300 max-w-2xl">
+          Query authenticated reference cards across Vintage WOTC, EX Gold Star, and Modern Scarlet &amp; Violet sets with live PokéCoin liquidity valuations.
         </p>
       </div>
 

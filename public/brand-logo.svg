@@ -1,5 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
-  <path d="M20 2L35.5885 11V29L20 38L4.41154 29V11L20 2Z" stroke="#CCFF00" stroke-width="4" stroke-linejoin="round"/>
-  <circle cx="20" cy="20" r="6" fill="#CCFF00"/>
-  <path d="M20 6V11M20 29V34M8 13L12 15.5M28 24.5L32 27M8 27L12 24.5M28 15.5L32 13" stroke="#CCFF00" stroke-width="2.5" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="pmShieldBg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#151926"/>
+      <stop offset="0.55" stop-color="#090B12"/>
+      <stop offset="1" stop-color="#040509"/>
+    </linearGradient>
+    <linearGradient id="pmGold" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FEF08A"/>
+      <stop offset="0.45" stop-color="#F59E0B"/>
+      <stop offset="1" stop-color="#CCFF00"/>
+    </linearGradient>
+    <linearGradient id="pmCore" x1="20" y1="18" x2="44" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#CCFF00"/>
+      <stop offset="1" stop-color="#14F195"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 3L57 17.5V46.5L32 61L7 46.5V17.5L32 3Z" fill="url(#pmShieldBg)" stroke="url(#pmGold)" stroke-width="2.75" stroke-linejoin="round"/>
+  <path d="M32 9.5L51 20.5V43.5L32 54.5L13 43.5V20.5L32 9.5Z" stroke="#CCFF00" stroke-opacity="0.32" stroke-width="1.2"/>
+  <path d="M32 16L44 23V37L32 44L20 37V23L32 16Z" fill="#0B0F19" stroke="url(#pmCore)" stroke-width="2"/>
+  <circle cx="32" cy="30" r="5.2" fill="url(#pmCore)"/>
+  <path d="M32 9.5V16M32 44V54.5M13 20.5L20 24.5M44 35.5L51 39.5M51 20.5L44 24.5M20 35.5L13 39.5" stroke="url(#pmGold)" stroke-width="1.6" stroke-linecap="round"/>
 </svg>

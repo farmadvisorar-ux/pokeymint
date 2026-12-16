@@ -254,6 +254,35 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     // -------------------------------------------------------------------------
+    // MODE: VERIFY_DOMAIN (Triggers Resend domain DNS verification on demand)
+    // -------------------------------------------------------------------------
+    if (mode === 'verify_domain') {
+      if (!process.env.RESEND_API_KEY) {
+        return res.status(400).json({ success: false, error: 'RESEND_API_KEY is not configured.' });
+      }
+      const listRes = await fetch('https://api.resend.com/domains', {
+        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
+      });
+      const listData = listRes.ok ? await listRes.json() : null;
+      const target = Array.isArray(listData?.data)
+        ? listData.data.find((d: any) => String(d?.name || '').toLowerCase() === 'pokeymint.com')
+        : null;
+      if (!target?.id) {
+        return res.status(404).json({ success: false, error: 'pokeymint.com domain not found in Resend.' });
+      }
+      await fetch(`https://api.resend.com/domains/${target.id}/verify`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
+      });
+      await new Promise((r) => setTimeout(r, 1500));
+      const domainStatus = await fetchResendDomainStatus();
+      return res.status(200).json({
+        success: true,
+        domainStatus,
+      });
+    }
+
+    // -------------------------------------------------------------------------
     // MODE: STATUS (Admin dashboard live telemetry + Resend domain check)
     // -------------------------------------------------------------------------
     if (mode === 'status') {
