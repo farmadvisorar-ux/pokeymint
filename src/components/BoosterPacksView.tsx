@@ -772,27 +772,27 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
                 </div>
               </div>
 
-              {/* Primary Command CTAs */}
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              {/* Primary Command CTAs — Single Razor-Sharp Row on Desktop */}
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-2.5 pt-1">
                 <button
                   onClick={() => handleRipClick(sovereignPack, 1)}
-                  className="sovereign-btn-gold px-5 sm:px-6 py-3.5 rounded-xl flex items-center gap-2 text-xs uppercase tracking-wider active:scale-95 cursor-pointer whitespace-nowrap"
+                  className="sovereign-btn-gold px-4 xl:px-5 py-3.5 rounded-xl flex items-center gap-1.5 text-[11px] xl:text-xs uppercase tracking-wider cursor-pointer whitespace-nowrap"
                 >
-                  <Crown className="w-4 h-4 fill-current" />
+                  <Crown className="w-3.5 h-3.5 fill-current shrink-0" />
                   <span>RIP THE $750,000 PACK</span>
                 </button>
 
                 <button
                   onClick={scrollToPacks}
-                  className="lastpack-btn-lime px-5 py-3.5 rounded-xl flex items-center gap-2 text-xs font-black uppercase tracking-wider shadow-lg shadow-[#CCFF00]/20 active:scale-95 cursor-pointer whitespace-nowrap"
+                  className="lastpack-btn-lime px-4 xl:px-5 py-3.5 rounded-xl flex items-center gap-1.5 text-[11px] xl:text-xs font-black uppercase tracking-wider cursor-pointer whitespace-nowrap"
                 >
-                  <Layers className="w-4 h-4" />
+                  <Layers className="w-3.5 h-3.5 shrink-0" />
                   <span>ALL 18 PACKS ($15+)</span>
                 </button>
 
                 <button
                   onClick={() => setIsHowItWorksOpen(true)}
-                  className="lastpack-btn-secondary px-4 py-3.5 rounded-xl flex items-center gap-2 text-xs font-black uppercase tracking-wider active:scale-95 cursor-pointer whitespace-nowrap"
+                  className="lastpack-btn-secondary px-3.5 xl:px-4 py-3.5 rounded-xl flex items-center gap-1.5 text-[11px] xl:text-xs font-black uppercase tracking-wider cursor-pointer whitespace-nowrap"
                 >
                   <span>PROTOCOL BRIEF</span>
                 </button>
@@ -1051,8 +1051,8 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#CCFF00] opacity-75" />
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-[#CCFF00]" />
                   </span>
-                  <span className="text-[10px] font-black uppercase text-[#CCFF00] tracking-wider bg-[#CCFF00]/15 border border-[#CCFF00]/30 px-2 py-0.5 rounded-full">
-                    🪐 Solana DEX
+                  <span className="text-[10px] font-mono font-black uppercase text-[#CCFF00] tracking-wider bg-[#CCFF00]/15 border border-[#CCFF00]/30 px-2 py-0.5 rounded-md">
+                    SOLANA DEX // VERIFIED
                   </span>
                 </div>
                 <h3 className="text-lg sm:text-xl font-black uppercase tracking-tight text-white font-display">
@@ -1101,8 +1101,8 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-400" />
                   </span>
-                  <span className="text-[10px] font-black uppercase text-amber-300 tracking-wider bg-amber-950/70 border border-amber-400/30 px-2 py-0.5 rounded-full">
-                    🌕 Official Listing
+                  <span className="text-[10px] font-mono font-black uppercase text-amber-300 tracking-wider bg-amber-950/70 border border-amber-400/35 px-2 py-0.5 rounded-md">
+                    OFFICIAL LISTING // LIVE
                   </span>
                 </div>
                 <h3 className="text-lg sm:text-xl font-black uppercase tracking-tight text-white font-display">
@@ -1694,8 +1694,8 @@ export const BoosterPacksView: React.FC<BoosterPacksViewProps> = ({
 
       {/* FLOATING BOTTOM-RIGHT DUAL LISTING TOAST */}
       {showPackToast && (
-        <div className="fixed bottom-4 right-4 z-40 bg-[#070910]/95 border border-white/15 border-t-2 border-t-[#CCFF00] rounded-xl p-3 shadow-2xl flex items-center gap-3 max-w-sm backdrop-blur-xl group transition-all duration-300">
-          <div className="relative w-11 h-11 shrink-0 rounded-lg overflow-hidden border border-[#CCFF00]/50 shadow-md">
+        <div className="fixed bottom-4 right-4 z-40 obsidian-panel border-beam-emerald rounded-2xl p-3.5 shadow-2xl flex items-center gap-3 w-[calc(100vw-2rem)] sm:w-auto sm:min-w-[410px] max-w-md backdrop-blur-xl group transition-all duration-300">
+          <div className="relative w-11 h-11 shrink-0 rounded-xl overflow-hidden border border-[#CCFF00]/50 shadow-md">
             <img
               src="/pokey-coin-jupiter.webp"
               alt="POKEY Coin"
