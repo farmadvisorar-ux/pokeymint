@@ -13,7 +13,7 @@ import { LIVE_PULL_STREAM_POOL as CATALOG_STREAM_POOL, LIVE_TRAINER_HANDLES as C
  * - Extensively expanded with dozens of authentic Pokémon commons and uncommons.
  */
 
-export const POKEMON_CARD_BACK = 'https://images.pokemontcg.io/back.png';
+export const POKEMON_CARD_BACK = '/packs/pokemint-card-back.jpg';
 
 // 1. Scarlet & Violet: 151 Cards (Extensively Expanded Commons & Uncommons)
 const CARDS_SV151: PokemonCard[] = [

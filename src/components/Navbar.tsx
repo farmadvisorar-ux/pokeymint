@@ -358,7 +358,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                   <button
                     onClick={onOpenCoinStore}
-                    className="bg-gradient-to-r from-[#14F195] to-[#CCFF00] hover:brightness-110 text-black text-[11px] font-black uppercase px-3 py-1.5 rounded-lg active:scale-95 shadow-md flex items-center gap-1 cursor-pointer transition-all"
+                    className="btn-sol-emerald text-[11px] font-black uppercase px-3 py-1.5 rounded-lg flex items-center gap-1 cursor-pointer"
                   >
                     <span>+ SOL</span>
                   </button>
@@ -381,7 +381,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className="flex items-center gap-2">
                 <button
                   onClick={onOpenAuth}
-                  className="flex items-center gap-1.5 bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 px-3.5 py-2 rounded-xl text-xs font-bold text-white uppercase tracking-wider transition-all cursor-pointer"
+                  className="btn-machined-glass flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white uppercase tracking-wider cursor-pointer"
                 >
                   <LogIn className="w-3.5 h-3.5 text-slate-300" />
                   <span>Log In</span>

@@ -325,7 +325,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-md obsidian-modal-shell rounded-3xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="relative w-full max-w-md obsidian-modal-shell border-beam-emerald animate-modal-spring rounded-3xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-white/10 bg-black/40">
           <div className="flex items-center gap-2.5">

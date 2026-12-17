@@ -77,8 +77,8 @@ export const CardInspectorModal: React.FC<CardInspectorModalProps> = ({
       }}
     >
       <div
-        className={`relative w-full max-w-2xl obsidian-modal-shell rounded-3xl p-6 sm:p-7 overflow-hidden flex flex-col md:flex-row gap-6 items-center ${
-          isMythic ? 'border-amber-400/50' : ''
+        className={`relative w-full max-w-2xl obsidian-modal-shell animate-modal-spring rounded-3xl p-6 sm:p-7 overflow-hidden flex flex-col md:flex-row gap-6 items-center ${
+          isMythic ? 'border-beam-gold' : 'border-beam-emerald'
         }`}
       >
         {/* Top Metallic Specular Accent */}

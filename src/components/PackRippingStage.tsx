@@ -538,13 +538,47 @@ export const PackRippingStage: React.FC<PackRippingStageProps> = ({
                 }`}
               >
                 {stage === 'sealed' ? (
-                  /* Pristine 3D Pack Floating in Open Space */
-                  <div
-                    className="relative w-72 sm:w-80 md:w-88 h-[490px] flex flex-col items-center justify-center transition-transform duration-150 ease-out"
-                    style={{
-                      transform: `perspective(1100px) rotateX(${packTilt.x}deg) rotateY(${packTilt.y}deg)`,
-                    }}
-                  >
+                  /* Pristine 3D Pack Floating in Open Space with Dual Orbital HUD Rings */
+                  <div className="relative flex items-center justify-center">
+                    <svg
+                      viewBox="0 0 420 420"
+                      className="pointer-events-none absolute w-[390px] h-[390px] sm:w-[440px] sm:h-[440px] opacity-40 orbital-hud-ring"
+                      fill="none"
+                    >
+                      <circle
+                        cx="210"
+                        cy="210"
+                        r="198"
+                        stroke={isSovereign ? '#FACC15' : '#CCFF00'}
+                        strokeOpacity="0.4"
+                        strokeWidth="1.2"
+                        strokeDasharray="8 12"
+                      />
+                      <circle cx="210" cy="12" r="3.5" fill={isSovereign ? '#FACC15' : '#CCFF00'} />
+                      <circle cx="210" cy="408" r="3.5" fill="#14F195" />
+                    </svg>
+                    <svg
+                      viewBox="0 0 340 340"
+                      className="pointer-events-none absolute w-[310px] h-[310px] sm:w-[350px] sm:h-[350px] opacity-35 orbital-hud-ring-reverse"
+                      fill="none"
+                    >
+                      <circle
+                        cx="170"
+                        cy="170"
+                        r="158"
+                        stroke="#14F195"
+                        strokeOpacity="0.4"
+                        strokeWidth="1"
+                        strokeDasharray="28 16 4 16"
+                      />
+                    </svg>
+
+                    <div
+                      className="relative w-72 sm:w-80 md:w-88 h-[490px] flex flex-col items-center justify-center transition-transform duration-150 ease-out"
+                      style={{
+                        transform: `perspective(1100px) rotateX(${packTilt.x}deg) rotateY(${packTilt.y}deg)`,
+                      }}
+                    >
                     <img
                       src={packImage}
                       alt={pack.name}
@@ -596,6 +630,7 @@ export const PackRippingStage: React.FC<PackRippingStageProps> = ({
                         isSovereign ? 'bg-amber-400/35' : 'bg-[#CCFF00]/25'
                       }`}
                     />
+                    </div>
                   </div>
                 ) : (
                   /* PHYSICAL PACK TEARING ANIMATION SEQUENCE */

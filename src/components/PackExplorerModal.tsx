@@ -120,8 +120,8 @@ export const PackExplorerModal: React.FC<PackExplorerModalProps> = ({
       }}
     >
       <div
-        className={`relative w-full max-w-6xl max-h-[92vh] rounded-[2rem] overflow-hidden flex flex-col obsidian-modal-shell ${
-          isSovereign ? 'border-amber-400/50' : 'border-white/15'
+        className={`relative w-full max-w-6xl max-h-[92vh] rounded-[2rem] overflow-hidden flex flex-col obsidian-modal-shell animate-modal-spring ${
+          isSovereign ? 'border-beam-gold' : 'border-beam-emerald'
         }`}
       >
         {/* Top Specular Hairline */}

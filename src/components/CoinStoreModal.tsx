@@ -363,8 +363,8 @@ export const CoinStoreModal: React.FC<CoinStoreModalProps> = ({
       <div
         className={
           variant === 'slide-over'
-            ? 'relative w-full max-w-lg md:max-w-xl h-full obsidian-modal-shell border-l border-white/15 flex flex-col p-5 md:p-6 overflow-hidden animate-in slide-in-from-right duration-300'
-            : 'relative w-full max-w-2xl obsidian-modal-shell rounded-3xl p-6 overflow-hidden max-h-[94vh] flex flex-col'
+            ? 'relative w-full max-w-lg md:max-w-xl h-full obsidian-modal-shell border-l border-[#14F195]/35 flex flex-col p-5 md:p-6 overflow-hidden animate-in slide-in-from-right duration-300'
+            : 'relative w-full max-w-2xl obsidian-modal-shell border-beam-emerald animate-modal-spring rounded-3xl p-6 overflow-hidden max-h-[94vh] flex flex-col'
         }
       >
         {/* Header */}
