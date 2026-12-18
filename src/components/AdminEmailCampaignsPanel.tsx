@@ -91,67 +91,114 @@ export const AdminEmailCampaignsPanel: React.FC = () => {
     <div className="space-y-6">
       {/* Resend Domain Verification Alert (Shown only when pokeymint.com DKIM is not verified yet) */}
       {status?.domainStatus && !domainVerified && (
-        <div className="p-5 rounded-2xl bg-amber-950/60 border border-amber-500/50 space-y-3">
+        <div className="p-5 rounded-2xl bg-amber-950/60 border border-amber-500/50 space-y-3.5">
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
             <div className="space-y-1 flex-1 min-w-0">
               <div className="text-sm font-black text-amber-200">
-                Resend Domain Status: {status.domainStatus.domain} is &ldquo;{status.domainStatus.status}&rdquo;
+                Resend Domain Status: {status.domainStatus.domain} is &ldquo;{status.domainStatus.status}&rdquo; (2 of 3 DNS Records Verified)
               </div>
               <p className="text-xs text-amber-100/85 leading-relaxed">
-                Resend only sends to external customer email addresses once{' '}
-                <strong className="text-white">pokeymint.com</strong> shows{' '}
-                <strong className="text-emerald-300">Verified</strong> in Resend. Update the{' '}
+                Your <code className="font-mono text-emerald-300">send</code> and{' '}
+                <code className="font-mono text-emerald-300">rsend</code> CNAME records are{' '}
+                <strong className="text-emerald-300">Verified</strong>. Only the{' '}
                 <code className="font-mono text-amber-200">resend._domainkey</code> TXT record in
-                Namecheap with the exact value below, then click <strong>Verify</strong> in Resend.
+                Namecheap Advanced DNS still holds an older DKIM key — paste the exact value below in
+                Namecheap, then click <strong>Re-Verify DNS</strong> to unlock sending from{' '}
+                <code className="font-mono text-white">noreply@pokeymint.com</code> to all external
+                customer inboxes.
               </p>
             </div>
           </div>
 
+          {Array.isArray(status.domainStatus.records) && status.domainStatus.records.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] font-mono">
+              {status.domainStatus.records.map((rec) => {
+                const ok = rec.status === 'verified';
+                return (
+                  <div
+                    key={`${rec.type}-${rec.name}`}
+                    className={`px-3 py-2 rounded-xl border flex items-center justify-between gap-2 ${
+                      ok
+                        ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200'
+                        : 'bg-rose-950/50 border-amber-500/50 text-amber-200'
+                    }`}
+                  >
+                    <span className="truncate">
+                      <strong>{rec.type}</strong> {rec.name}
+                    </span>
+                    <span className="font-black uppercase text-[10px] shrink-0">
+                      {ok ? '✓ Verified' : '⚠ Update TXT'}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
           {status.domainStatus.dkimExpected && (
-            <div className="flex items-center gap-2 bg-slate-950/90 border border-amber-500/30 rounded-xl p-2.5">
-              <input
-                type="text"
-                readOnly
-                value={status.domainStatus.dkimExpected}
-                className="flex-1 bg-transparent text-[11px] font-mono text-amber-200 focus:outline-none select-all"
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  navigator.clipboard.writeText(status.domainStatus?.dkimExpected || '');
-                  setFeedback({ text: 'Copied Resend DKIM TXT value to clipboard!' });
-                }}
-                className="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-black flex items-center gap-1 shrink-0 cursor-pointer"
-              >
-                <Copy className="w-3.5 h-3.5" />
-                <span>Copy DKIM</span>
-              </button>
-              <button
-                type="button"
-                disabled={Boolean(busyAction)}
-                onClick={async () => {
-                  setBusyAction('verify_domain');
-                  setFeedback(null);
-                  const res = await runAdminEmailAction({ mode: 'verify_domain' });
-                  setBusyAction(null);
-                  const st = res?.domainStatus?.status || 'pending';
-                  setFeedback({
-                    text:
-                      st === 'verified'
-                        ? 'pokeymint.com is now VERIFIED in Resend! All external customer emails are active.'
-                        : `Resend verification triggered (current status: "${st}"). Allow 1–2 minutes after saving the Namecheap TXT record and click again.`,
-                    error: st === 'failed',
-                  });
-                  refreshStatus();
-                }}
-                className="px-3 py-1.5 rounded-lg bg-[#14F195] text-slate-950 text-xs font-black flex items-center gap-1 shrink-0 cursor-pointer disabled:opacity-50"
-              >
-                <RefreshCw
-                  className={`w-3.5 h-3.5 ${busyAction === 'verify_domain' ? 'animate-spin' : ''}`}
+            <div className="space-y-2">
+              {status.domainStatus.dkimLiveDns &&
+                status.domainStatus.dkimLiveDns !== status.domainStatus.dkimExpected && (
+                  <div className="text-[11px] font-mono text-rose-200/90 bg-rose-950/40 border border-rose-500/30 rounded-lg px-3 py-1.5 truncate">
+                    Live Namecheap DNS currently returns: {status.domainStatus.dkimLiveDns.slice(0, 64)}...
+                  </div>
+                )}
+              <div className="flex flex-wrap items-center gap-2 bg-slate-950/90 border border-amber-500/30 rounded-xl p-2.5">
+                <input
+                  type="text"
+                  readOnly
+                  value={status.domainStatus.dkimExpected}
+                  className="flex-1 min-w-[180px] bg-transparent text-[11px] font-mono text-amber-200 focus:outline-none select-all"
                 />
-                <span>Re-Verify DNS</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText('resend._domainkey');
+                    setFeedback({ text: 'Copied Host "resend._domainkey" to clipboard!' });
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-500/30 text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>Copy Host</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(status.domainStatus?.dkimExpected || '');
+                    setFeedback({ text: 'Copied Resend DKIM TXT value to clipboard!' });
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-black flex items-center gap-1 shrink-0 cursor-pointer"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>Copy TXT Value</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={Boolean(busyAction)}
+                  onClick={async () => {
+                    setBusyAction('verify_domain');
+                    setFeedback(null);
+                    const res = await runAdminEmailAction({ mode: 'verify_domain' });
+                    setBusyAction(null);
+                    const st = res?.domainStatus?.status || 'pending';
+                    setFeedback({
+                      text:
+                        st === 'verified'
+                          ? 'pokeymint.com is now VERIFIED in Resend! All external customer emails are active.'
+                          : `Resend verification triggered (current status: "${st}"). Allow 1–2 minutes after saving the Namecheap TXT record and click again.`,
+                      error: st === 'failed',
+                    });
+                    refreshStatus();
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-[#14F195] text-slate-950 text-xs font-black flex items-center gap-1 shrink-0 cursor-pointer disabled:opacity-50"
+                >
+                  <RefreshCw
+                    className={`w-3.5 h-3.5 ${busyAction === 'verify_domain' ? 'animate-spin' : ''}`}
+                  />
+                  <span>Re-Verify DNS</span>
+                </button>
+              </div>
             </div>
           )}
         </div>

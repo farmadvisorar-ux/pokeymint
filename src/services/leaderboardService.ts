@@ -21,15 +21,44 @@ export function calculateUserSirCount(vault: VaultCard[]): number {
   }).length;
 }
 
+export async function fetchCloudLeaderboardTrainers(): Promise<LeaderboardTrainer[]> {
+  try {
+    const res = await fetch('/api/users');
+    if (!res.ok) return [];
+    const data = await res.json();
+    if (!Array.isArray(data?.summaries)) return [];
+    return data.summaries
+      .filter((s: any) => s?.profile?.id && s?.profile?.role !== 'admin')
+      .map((s: any) => ({
+        rank: 0,
+        id: String(s.profile.id),
+        username: String(s.profile.username || 'Trainer'),
+        avatarSeed: String(s.profile.avatarSeed || s.profile.username || 'trainer'),
+        tcgFundsUsd: Number(s.totalTcgFundsUsd) || 0,
+        totalCards: Number(s.vaultCardCount) || 0,
+        packsRipped: Number(s.wallet?.packsOpened) || 0,
+        sirCount: Number(s.sirCount) || 0,
+        biggestHitUsd: Number(s.biggestHitUsd) || 0,
+        bestCardName: String(s.bestCardName || 'Sealed Vault Reserve'),
+        bestCardImage: String(s.bestCardImage || '/packs/pokemint-card-back.jpg'),
+        isCurrentUser: false,
+        badge: 'Verified Trainer',
+      }));
+  } catch {
+    return [];
+  }
+}
+
 /**
  * Generates sorted global leaderboard dynamically using real registered player accounts,
- * the active player, and the 150 competitive global trainers.
+ * cloud-synced trainers, the active player, and the 150 competitive global trainers.
  */
 export function getLeaderboard(
   currentUser: UserProfile | null,
   currentVault: VaultCard[],
   currentPacksOpened: number,
-  currentLiquidFunds: number = 0
+  currentLiquidFunds: number = 0,
+  cloudTrainers: LeaderboardTrainer[] = []
 ): LeaderboardTrainer[] {
   const accounts = getStoredAccounts();
   const board: LeaderboardTrainer[] = [];
@@ -57,6 +86,9 @@ export function getLeaderboard(
   let currentUserIncluded = false;
 
   accounts.forEach((acc) => {
+    if (acc.profile.role === 'admin' && (!currentUser || acc.profile.id !== currentUser.id)) {
+      return;
+    }
     const isCurrent = currentUser ? acc.profile.id === currentUser.id : false;
     let vault: VaultCard[] = [];
     let packsOpened = 0;
@@ -84,8 +116,8 @@ export function getLeaderboard(
 
     const tcgFundsUsd = calculateUserTcgFunds(vault, liquidFunds);
     const sirCount = calculateUserSirCount(vault);
-    let bestCardName = 'None';
-    let bestCardImage = 'https://images.pokemontcg.io/back.png';
+    let bestCardName = 'Sealed Vault Reserve';
+    let bestCardImage = '/packs/pokemint-card-back.jpg';
     let biggestHitUsd = 0;
 
     if (vault.length > 0) {
@@ -122,12 +154,27 @@ export function getLeaderboard(
     }
   });
 
+  // Merge cloud-registered trainers from Upstash Redis so all real players appear across devices
+  cloudTrainers.forEach((ct) => {
+    const isCurrent = currentUser ? ct.id === currentUser.id : false;
+    if (isCurrent) return; // Active user's live state takes precedence
+    const existingIdx = board.findIndex((b) => b.id === ct.id);
+    if (existingIdx !== -1) {
+      // Prefer whichever snapshot has richer cloud portfolio data
+      if (ct.tcgFundsUsd >= board[existingIdx].tcgFundsUsd || ct.packsRipped >= board[existingIdx].packsRipped) {
+        board[existingIdx] = { ...ct, isCurrentUser: false };
+      }
+    } else {
+      board.push({ ...ct, isCurrentUser: false });
+    }
+  });
+
   // If current user is logged in or guest playing
   if (currentUser && !currentUserIncluded) {
     const tcgFundsUsd = calculateUserTcgFunds(currentVault, currentLiquidFunds);
     const sirCount = calculateUserSirCount(currentVault);
-    let bestCardName = 'None';
-    let bestCardImage = 'https://images.pokemontcg.io/back.png';
+    let bestCardName = 'Sealed Vault Reserve';
+    let bestCardImage = '/packs/pokemint-card-back.jpg';
     let biggestHitUsd = 0;
 
     if (currentVault.length > 0) {
@@ -177,7 +224,8 @@ export function getUserRankStats(
   currentUser: UserProfile | null,
   vault: VaultCard[],
   packsOpened: number,
-  liquidFunds: number = 0
+  liquidFunds: number = 0,
+  cloudTrainers: LeaderboardTrainer[] = []
 ): {
   currentRank: number;
   totalTrainers: number;
@@ -189,7 +237,7 @@ export function getUserRankStats(
   gapToRank1Usd: number;
   isFirstPlace: boolean;
 } {
-  const board = getLeaderboard(currentUser, vault, packsOpened, liquidFunds);
+  const board = getLeaderboard(currentUser, vault, packsOpened, liquidFunds, cloudTrainers);
   const userSirCount = calculateUserSirCount(vault);
   const userFunds = calculateUserTcgFunds(vault, liquidFunds);
   const rank1Leader = board[0] || null;

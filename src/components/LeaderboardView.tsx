@@ -1,7 +1,12 @@
-import React, { useState, useMemo } from 'react';
-import { LeaderboardTrainer, UserProfile, VaultCard } from '../types/pokemon';
-import { getLeaderboard, getUserRankStats } from '../services/leaderboardService';
-import { Trophy, Crown, Flame, ArrowUpRight, Sparkles, Shield, User, Zap, Search, ChevronRight } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { LeaderboardTrainer, PokemonCard, UserProfile, VaultCard } from '../types/pokemon';
+import {
+  getLeaderboard,
+  getUserRankStats,
+  fetchCloudLeaderboardTrainers,
+} from '../services/leaderboardService';
+import { POKEMON_CARD_BACK } from '../services/pokemonTcgApi';
+import { Trophy, Crown, Flame, Search, Zap, Eye } from 'lucide-react';
 import { sound } from '../utils/audio';
 
 interface LeaderboardViewProps {
@@ -11,6 +16,7 @@ interface LeaderboardViewProps {
   liquidTcgFunds?: number;
   onOpenPacks: () => void;
   onOpenCoinStore: () => void;
+  onInspectCard?: (card: PokemonCard) => void;
 }
 
 export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
@@ -19,21 +25,60 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
   packsOpened,
   liquidTcgFunds = 0,
   onOpenPacks,
-  onOpenCoinStore,
+  onInspectCard,
 }) => {
   const [filterTab, setFilterTab] = useState<'all' | 'top_sirs' | 'elite'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [displayCount, setDisplayCount] = useState(30);
+  const [cloudTrainers, setCloudTrainers] = useState<LeaderboardTrainer[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetchCloudLeaderboardTrainers().then((list) => {
+      if (active && list.length > 0) {
+        setCloudTrainers(list);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [currentUser?.id]);
 
   const rawLeaderboard = useMemo(
-    () => getLeaderboard(currentUser, vault, packsOpened, liquidTcgFunds),
-    [currentUser, vault, packsOpened, liquidTcgFunds]
+    () => getLeaderboard(currentUser, vault, packsOpened, liquidTcgFunds, cloudTrainers),
+    [currentUser, vault, packsOpened, liquidTcgFunds, cloudTrainers]
   );
 
   const userRankStats = useMemo(
-    () => getUserRankStats(currentUser, vault, packsOpened, liquidTcgFunds),
-    [currentUser, vault, packsOpened, liquidTcgFunds]
+    () => getUserRankStats(currentUser, vault, packsOpened, liquidTcgFunds, cloudTrainers),
+    [currentUser, vault, packsOpened, liquidTcgFunds, cloudTrainers]
   );
+
+  const handleInspectGrail = (trainer: LeaderboardTrainer) => {
+    if (!onInspectCard || !trainer.bestCardImage || trainer.bestCardImage === POKEMON_CARD_BACK) {
+      return;
+    }
+    const price = Math.max(1, Number(trainer.biggestHitUsd) || 100);
+    const smallImg = trainer.bestCardImage;
+    const largeImg =
+      smallImg.includes('images.pokemontcg.io/') && smallImg.endsWith('.png') && !smallImg.endsWith('_hires.png')
+        ? smallImg.replace(/\.png$/, '_hires.png')
+        : smallImg;
+    const setMatch = smallImg.match(/images\.pokemontcg\.io\/([^/]+)\/([^/.]+)/);
+    onInspectCard({
+      id: `hof-${trainer.id}`,
+      name: trainer.bestCardName,
+      supertype: 'Pokémon',
+      subtypes: ['Hall of Fame Grail'],
+      number: setMatch ? setMatch[2].toUpperCase() : '001',
+      rarity: price >= 1000 ? 'Secret Rare' : 'Special Illustration Rare',
+      images: { small: smallImg, large: largeImg },
+      tcgplayer: { marketPrice: price },
+      coinSellValue: Math.round(price * 1000),
+      setId: setMatch ? setMatch[1] : 'sovereign',
+      setName: `${trainer.username}'s Prized Vault Grail`,
+    });
+  };
 
   // Filter & Search Logic
   const filteredBoard = useMemo(() => {
@@ -71,7 +116,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
         <div className="space-y-1.5 relative z-10">
           <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono font-black tracking-widest uppercase text-[#CCFF00]">
             <Trophy className="w-3.5 h-3.5 fill-current text-amber-300" />
-            <span>SYS.REGISTRY // GLOBAL SOVEREIGN HALL OF FAME (150 INDEXED)</span>
+            <span>SYS.REGISTRY // GLOBAL SOVEREIGN HALL OF FAME ({rawLeaderboard.length} INDEXED)</span>
           </div>
           <h1 className="text-3xl md:text-4xl font-black text-white uppercase tracking-tight font-display">
             Institutional Collector Rankings
@@ -228,28 +273,36 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
               </span>
             </div>
 
-            <div className="flex items-center gap-2.5 text-[11px] text-slate-300 w-full bg-black/50 p-2 rounded-xl border border-white/10">
+            <div
+              onClick={() => handleInspectGrail(top2)}
+              className="flex items-center gap-2.5 text-[11px] text-slate-300 w-full bg-black/50 hover:bg-black/70 p-2 rounded-xl border border-white/10 hover:border-sky-400/50 transition-colors cursor-pointer group"
+              title="Click to inspect 3D Grail Card"
+            >
               <img
                 src={top2.bestCardImage}
                 alt={top2.bestCardName}
-                className="w-8 h-11 object-cover rounded border border-white/20 shadow shrink-0"
+                onError={(e) => {
+                  e.currentTarget.src = POKEMON_CARD_BACK;
+                }}
+                className="w-8 h-11 object-cover rounded border border-white/20 shadow shrink-0 group-hover:scale-105 transition-transform"
               />
-              <div className="text-left overflow-hidden">
+              <div className="text-left overflow-hidden flex-1">
                 <span className="text-[9px] text-slate-400 font-bold block uppercase">Prized Grail</span>
-                <span className="font-bold text-white truncate block max-w-[150px]">
+                <span className="font-bold text-white truncate block max-w-[150px] group-hover:text-[#CCFF00] transition-colors">
                   {top2.bestCardName}
                 </span>
                 <span className="text-[10px] text-[#14F195] font-mono font-bold">
                   ${(top2.biggestHitUsd || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               </div>
+              <Eye className="w-3.5 h-3.5 text-slate-500 group-hover:text-[#CCFF00] shrink-0" />
             </div>
           </div>
         )}
 
         {/* Rank #1 Gold World Champion */}
         {top1 && (
-          <div className="order-1 md:order-2 rounded-3xl obsidian-podium-gold p-6 flex flex-col items-center text-center space-y-3.5 relative -translate-y-3">
+          <div className="order-1 md:order-2 rounded-3xl obsidian-podium-gold border-beam-gold p-6 flex flex-col items-center text-center space-y-3.5 relative -translate-y-3">
             <div className="absolute -top-4 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-[#CCFF00] text-black font-black text-xs flex items-center gap-1.5 shadow-xl shadow-amber-400/35 uppercase tracking-wider">
               <Crown className="w-4 h-4 fill-current" />
               <span>REIGNING WORLD CHAMPION #1</span>
@@ -288,23 +341,31 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
               </span>
             </div>
 
-            <div className="flex items-center gap-3 text-xs text-slate-300 w-full bg-black/55 p-3 rounded-xl border border-amber-400/35 justify-center">
+            <div
+              onClick={() => handleInspectGrail(top1)}
+              className="flex items-center gap-3 text-xs text-slate-300 w-full bg-black/55 hover:bg-black/75 p-3 rounded-xl border border-amber-400/35 hover:border-amber-300 transition-colors justify-center cursor-pointer group"
+              title="Click to inspect 3D Sovereign Grail"
+            >
               <img
                 src={top1.bestCardImage}
                 alt={top1.bestCardName}
-                className="w-10 h-14 object-cover rounded border-2 border-amber-300 shadow-lg shrink-0"
+                onError={(e) => {
+                  e.currentTarget.src = POKEMON_CARD_BACK;
+                }}
+                className="w-10 h-14 object-cover rounded border-2 border-amber-300 shadow-lg shrink-0 group-hover:scale-105 transition-transform"
               />
-              <div className="text-left overflow-hidden">
+              <div className="text-left overflow-hidden flex-1">
                 <span className="text-[10px] text-amber-300 font-black uppercase block tracking-wider">
                   Crown Jewel Grail Hit
                 </span>
-                <span className="font-black text-white truncate block max-w-[165px]">
+                <span className="font-black text-white truncate block max-w-[165px] group-hover:text-amber-300 transition-colors">
                   {top1.bestCardName}
                 </span>
                 <span className="text-xs text-[#14F195] font-mono font-black">
                   ${(top1.biggestHitUsd || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD
                 </span>
               </div>
+              <Eye className="w-4 h-4 text-amber-300/70 group-hover:text-amber-300 shrink-0" />
             </div>
           </div>
         )}
@@ -342,21 +403,29 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
               </span>
             </div>
 
-            <div className="flex items-center gap-2.5 text-[11px] text-slate-300 w-full bg-black/50 p-2 rounded-xl border border-white/10">
+            <div
+              onClick={() => handleInspectGrail(top3)}
+              className="flex items-center gap-2.5 text-[11px] text-slate-300 w-full bg-black/50 hover:bg-black/70 p-2 rounded-xl border border-white/10 hover:border-amber-500/50 transition-colors cursor-pointer group"
+              title="Click to inspect 3D Grail Card"
+            >
               <img
                 src={top3.bestCardImage}
                 alt={top3.bestCardName}
-                className="w-8 h-11 object-cover rounded border border-white/20 shadow shrink-0"
+                onError={(e) => {
+                  e.currentTarget.src = POKEMON_CARD_BACK;
+                }}
+                className="w-8 h-11 object-cover rounded border border-white/20 shadow shrink-0 group-hover:scale-105 transition-transform"
               />
-              <div className="text-left overflow-hidden">
+              <div className="text-left overflow-hidden flex-1">
                 <span className="text-[9px] text-slate-400 font-bold block uppercase">Prized Grail</span>
-                <span className="font-bold text-white truncate block max-w-[150px]">
+                <span className="font-bold text-white truncate block max-w-[150px] group-hover:text-amber-300 transition-colors">
                   {top3.bestCardName}
                 </span>
                 <span className="text-[10px] text-[#14F195] font-mono font-bold">
                   ${(top3.biggestHitUsd || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               </div>
+              <Eye className="w-3.5 h-3.5 text-slate-500 group-hover:text-amber-300 shrink-0" />
             </div>
           </div>
         )}
@@ -373,7 +442,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                 : 'bg-[#12141F] text-slate-300 hover:text-white border border-[#222636]'
             }`}
           >
-            All 150 Trainers
+            All {rawLeaderboard.length} Trainers
           </button>
           <button
             onClick={() => setFilterTab('top_sirs')}
@@ -502,23 +571,31 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
 
                       {/* 4. Prized Pull */}
                       <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-2.5">
+                        <div
+                          onClick={() => handleInspectGrail(trainer)}
+                          className={`flex items-center gap-2.5 group ${
+                            trainer.bestCardImage !== POKEMON_CARD_BACK ? 'cursor-pointer' : ''
+                          }`}
+                        >
                           <img
                             src={trainer.bestCardImage}
                             alt={trainer.bestCardName}
-                            className="w-6 h-9 object-cover rounded border border-slate-700 shadow shrink-0"
+                            onError={(e) => {
+                              e.currentTarget.src = POKEMON_CARD_BACK;
+                            }}
+                            className="w-6 h-9 object-cover rounded border border-slate-700 shadow shrink-0 group-hover:scale-110 transition-transform"
                           />
                           <div className="overflow-hidden">
-                            <span className="text-xs font-semibold text-slate-200 truncate block max-w-[160px]">
+                            <span className="text-xs font-semibold text-slate-200 group-hover:text-[#CCFF00] transition-colors truncate block max-w-[160px]">
                               {trainer.bestCardName}
                             </span>
                             <span className="text-[10px] font-mono text-[#14F195] font-bold">
-                              $
-                              {(trainer.biggestHitUsd || 0).toLocaleString('en-US', {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                              })}{' '}
-                              USD
+                              {(trainer.biggestHitUsd || 0) > 0
+                                ? `$${(trainer.biggestHitUsd || 0).toLocaleString('en-US', {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                  })} USD`
+                                : 'Awaiting First Rip'}
                             </span>
                           </div>
                         </div>

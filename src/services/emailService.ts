@@ -168,7 +168,57 @@ Support: ${SUPPORT_EMAIL}
 }
 
 /**
- * Submit user support inquiry / contact message
+ * Submit user support inquiry / contact message (delivers real email via /api/email-prefs + logs to Cloud Ledger)
+ */
+export async function submitSupportInquiryToCloud(params: {
+  senderEmail: string;
+  senderName: string;
+  category: string;
+  subject: string;
+  message: string;
+  userId?: string;
+}): Promise<{
+  success: boolean;
+  ticketId?: string;
+  delivered?: boolean;
+  error?: string;
+  record?: OutgoingEmail;
+}> {
+  const localRecord = sendSupportInquiry(params);
+  try {
+    const res = await fetch('/api/email-prefs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'support_ticket',
+        ...params,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data?.success) {
+      return {
+        success: false,
+        error: data?.error || 'Could not dispatch support message. Please try again.',
+        record: localRecord,
+      };
+    }
+    return {
+      success: true,
+      ticketId: data.ticketId,
+      delivered: Boolean(data.delivered),
+      record: localRecord,
+    };
+  } catch {
+    return {
+      success: true,
+      delivered: false,
+      record: localRecord,
+    };
+  }
+}
+
+/**
+ * Local outbox record for user support inquiry
  */
 export function sendSupportInquiry(params: {
   senderEmail: string;

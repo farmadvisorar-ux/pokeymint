@@ -171,6 +171,8 @@ async function fetchResendDomainStatus(): Promise<{
   domain: string;
   status: string;
   dkimExpected?: string;
+  dkimLiveDns?: string;
+  records?: { record: string; name: string; type: string; value: string; status: string }[];
 } | null> {
   if (!process.env.RESEND_API_KEY) return null;
   try {
@@ -184,22 +186,53 @@ async function fetchResendDomainStatus(): Promise<{
     if (!target) return null;
 
     let dkimExpected: string | undefined;
-    if (target.status !== 'verified' && target.id) {
-      const detailRes = await fetch(`https://api.resend.com/domains/${target.id}`, {
-        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
-      });
+    let dkimLiveDns: string | undefined;
+    let records:
+      | { record: string; name: string; type: string; value: string; status: string }[]
+      | undefined;
+
+    if (target.id) {
+      const [detailRes, dohRes] = await Promise.all([
+        fetch(`https://api.resend.com/domains/${target.id}`, {
+          headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
+        }),
+        fetch(
+          'https://cloudflare-dns.com/dns-query?name=resend._domainkey.pokeymint.com&type=TXT',
+          { headers: { Accept: 'application/dns-json' } }
+        ).catch(() => null),
+      ]);
+
       if (detailRes.ok) {
         const detail = await detailRes.json();
-        const dkimRec = Array.isArray(detail?.records)
-          ? detail.records.find((r: any) => r.record === 'DKIM')
-          : null;
-        if (dkimRec?.value) dkimExpected = String(dkimRec.value);
+        if (Array.isArray(detail?.records)) {
+          records = detail.records.map((r: any) => ({
+            record: String(r.record || ''),
+            name: String(r.name || ''),
+            type: String(r.type || ''),
+            value: String(r.value || ''),
+            status: String(r.status || 'pending'),
+          }));
+          const dkimRec = detail.records.find((r: any) => r.record === 'DKIM');
+          if (dkimRec?.value) dkimExpected = String(dkimRec.value);
+        }
+      }
+
+      if (dohRes && dohRes.ok) {
+        const dohJson = await dohRes.json().catch(() => null);
+        const answers = Array.isArray(dohJson?.Answer) ? dohJson.Answer : [];
+        const txtAns = answers.find((a: any) => a?.type === 16 && a?.data);
+        if (txtAns?.data) {
+          dkimLiveDns = String(txtAns.data).replace(/^"+|"+$/g, '').replace(/"\s*"/g, '');
+        }
       }
     }
+
     return {
       domain: target.name,
       status: target.status,
       dkimExpected,
+      dkimLiveDns,
+      records,
     };
   } catch {
     return null;

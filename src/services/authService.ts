@@ -240,6 +240,49 @@ export async function loginUser(
 }
 
 /**
+ * Read-only fetch of authoritative user profile, wallet, and vault from Cloud DB (GET /api/sync)
+ * Safe on initial page load / refresh so stale localStorage never overwrites cloud balances.
+ */
+export async function fetchUserSessionFromCloud(
+  userId: string
+): Promise<{
+  notFound?: boolean;
+  profile?: UserProfile;
+  wallet?: UserWallet;
+  vault?: VaultCard[];
+} | null> {
+  if (!userId) return null;
+  try {
+    const token = getAuthToken();
+    const headers: Record<string, string> = {};
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+    const res = await fetch(`/api/sync?userId=${encodeURIComponent(userId)}`, {
+      method: 'GET',
+      headers,
+    });
+    if (res.status === 404) {
+      return { notFound: true };
+    }
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data?.profile) {
+      setCurrentUser(data.profile);
+    }
+    if (data?.wallet) {
+      saveUserWallet(userId, data.wallet);
+    }
+    if (Array.isArray(data?.vault)) {
+      saveUserVault(userId, data.vault);
+    }
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Sync active user profile, gameplay wallet updates, vault cards, and non-deposit ledger events with Cloud DB
  */
 export async function syncUserSessionToCloud(

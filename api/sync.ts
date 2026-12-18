@@ -133,10 +133,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       );
       const requestedCoins = Math.max(0, Number(wallet.coins) || 0);
 
+      // Protect server-side coin grants / deposits on another tab: if client didn't spend any new coins
+      // (spentDelta === 0 and not a pack_rip event), never drop coins below existing server balance.
+      const effectiveCoins =
+        spentDelta === 0 && ledgerEntry?.type !== 'pack_rip'
+          ? Math.max(existing.wallet.coins || 0, Math.min(requestedCoins, maxAllowedCoins))
+          : Math.min(requestedCoins, maxAllowedCoins);
+
       existing.wallet = {
         ...existing.wallet,
         // Prevent any client-side DevTools tampering from minting unverified coins
-        coins: Math.min(requestedCoins, maxAllowedCoins),
+        coins: effectiveCoins,
         // totalDepositedUsd is strictly controlled ONLY by /api/verify-sol-deposit
         totalDepositedUsd: existing.wallet.totalDepositedUsd || 0,
         totalCoinsSpent: nextSpent,
@@ -147,7 +154,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     if (Array.isArray(vault)) {
-      existing.vault = vault.slice(0, 500);
+      // Never wipe a non-empty cloud vault with an empty local vault unless user explicitly sold cards
+      const isSellback = ledgerEntry?.type === 'sellback';
+      if (vault.length > 0 || isSellback || !Array.isArray(existing.vault) || existing.vault.length === 0) {
+        existing.vault = vault.slice(0, 500);
+      }
     }
 
     await saveUserRecord(existing);

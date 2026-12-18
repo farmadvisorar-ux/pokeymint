@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { PokemonCard } from '../types/pokemon';
+import { POKEMON_CARD_BACK } from '../services/pokemonTcgApi';
 import { X, Coins, ShieldCheck, Crown } from 'lucide-react';
 import { sound } from '../utils/audio';
 import { useLiveSolPrice, formatSolAmount } from '../hooks/useLiveSolPrice';
@@ -133,6 +134,13 @@ export const CardInspectorModal: React.FC<CardInspectorModalProps> = ({
             <img
               src={card.images.large || card.images.small}
               alt={card.name}
+              onError={(e) => {
+                if (card.images.small && e.currentTarget.src !== card.images.small) {
+                  e.currentTarget.src = card.images.small;
+                } else {
+                  e.currentTarget.src = POKEMON_CARD_BACK;
+                }
+              }}
               className="w-full h-full object-cover card-img-crisp"
               referrerPolicy="no-referrer"
             />

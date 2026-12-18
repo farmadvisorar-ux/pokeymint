@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Lock } from 'lucide-react';
 import { BoosterPack, PokemonCard, VaultCard, UserWallet, UserProfile } from './types/pokemon';
 import { sound } from './utils/audio';
@@ -27,6 +27,7 @@ import {
   saveUserWallet,
   loadUserVault,
   saveUserVault,
+  fetchUserSessionFromCloud,
   syncUserSessionToCloud,
 } from './services/authService';
 
@@ -244,20 +245,41 @@ export default function App() {
     }
   };
 
-  // Sync active user profile & balance with Cloud DB on page load
+  // Keep live wallet ref so immediate post-rip vault syncs never capture a stale pre-deduction closure
+  const walletRef = useRef<UserWallet>(wallet);
+  walletRef.current = wallet;
+
+  // Authoritative read-only sync on page load (GET /api/sync) so stale localStorage never clobbers cloud coins/vault
   useEffect(() => {
-    if (!currentUser) return;
-    syncUserSessionToCloud(currentUser, wallet, vault).then((cloudData) => {
-      if (cloudData?.wallet) {
+    if (!currentUser?.id) return;
+    let active = true;
+    fetchUserSessionFromCloud(currentUser.id).then((cloudData) => {
+      if (!active || !cloudData) return;
+      if (cloudData.notFound) {
+        // Legacy browser-only profile not yet in Cloud DB: migrate once via POST /api/sync
+        syncUserSessionToCloud(currentUser, walletRef.current, vault).then((migrated) => {
+          if (!active || !migrated) return;
+          if (migrated.wallet) setWallet(migrated.wallet);
+          if (Array.isArray(migrated.vault) && migrated.vault.length > 0 && vault.length === 0) {
+            setVault(migrated.vault);
+          }
+          if (migrated.profile) setProfile(migrated.profile);
+        });
+        return;
+      }
+      if (cloudData.wallet) {
         setWallet(cloudData.wallet);
       }
-      if (Array.isArray(cloudData?.vault) && cloudData.vault.length > 0 && vault.length === 0) {
+      if (Array.isArray(cloudData.vault) && (cloudData.vault.length > 0 || vault.length === 0)) {
         setVault(cloudData.vault);
       }
-      if (cloudData?.profile) {
+      if (cloudData.profile) {
         setProfile(cloudData.profile);
       }
     });
+    return () => {
+      active = false;
+    };
   }, [currentUser?.id]);
 
   const handleLogout = () => {
@@ -330,6 +352,7 @@ export default function App() {
       markFreePackClaimed(currentUser.id);
       setProfile(updatedProfile);
       setWallet(updatedWallet);
+    walletRef.current = updatedWallet;
 
       const details = 'Ripped 1x FREE New Trainer Welcome Booster (Strictly 1 per account on signup).';
       recordAuditLedgerEntry({
@@ -370,6 +393,7 @@ export default function App() {
       packsOpened: wallet.packsOpened + count,
     };
     setWallet(updatedWallet);
+    walletRef.current = updatedWallet;
 
     const details = `Ripped ${count}x ${pack.name} (-${totalCost.toLocaleString()} PokéCoins).`;
     recordAuditLedgerEntry({
@@ -402,7 +426,7 @@ export default function App() {
       const updated = [...newVaultItems, ...prev];
       if (currentUser?.id) {
         saveUserVault(currentUser.id, updated);
-        syncUserSessionToCloud(currentUser, wallet, updated);
+        syncUserSessionToCloud(currentUser, walletRef.current, updated);
       }
       return updated;
     });
@@ -429,6 +453,7 @@ export default function App() {
 
     setVault(updatedVault);
     setWallet(updatedWallet);
+    walletRef.current = updatedWallet;
 
     if (currentUser) {
       saveUserVault(currentUser.id, updatedVault);
@@ -461,6 +486,7 @@ export default function App() {
 
     setVault(updatedVault);
     setWallet(updatedWallet);
+    walletRef.current = updatedWallet;
 
     if (currentUser) {
       const details = `Vault card sellback: ${card.name} for +${card.coinSellValue.toLocaleString()} PokéCoins.`;
@@ -494,6 +520,7 @@ export default function App() {
 
     setVault(updatedVault);
     setWallet(updatedWallet);
+    walletRef.current = updatedWallet;
 
     if (currentUser) {
       const details = `Batch sellback of ${cards.length} vault cards for +${totalCoins.toLocaleString()} PokéCoins.`;
@@ -551,6 +578,7 @@ export default function App() {
       liquidTcgFundsUsd: Math.max(0, (wallet.liquidTcgFundsUsd || 0) - amountUsd),
     };
     setWallet(updatedWallet);
+    walletRef.current = updatedWallet;
 
     if (currentUser) {
       const details = `Converted $${amountUsd.toFixed(2)} accumulated TCG Funds into +${coinsGranted.toLocaleString()} PokéCoins.`;
@@ -585,6 +613,7 @@ export default function App() {
       coins: wallet.coins + 1000,
     };
     setWallet(updatedWallet);
+    walletRef.current = updatedWallet;
     if (currentUser) {
       syncUserSessionToCloud(currentUser, updatedWallet, vault);
     }
@@ -663,6 +692,7 @@ export default function App() {
             liquidTcgFunds={wallet.liquidTcgFundsUsd || 0}
             onOpenPacks={() => setCurrentTab('packs')}
             onOpenCoinStore={() => setIsCoinStoreOpen(true)}
+            onInspectCard={(card) => handleOpenInspector(card, false)}
           />
         ) : currentTab === 'vault' ? (
           <VaultView

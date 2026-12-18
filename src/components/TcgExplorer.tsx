@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { PokemonCard } from '../types/pokemon';
-import { searchPokemonTcgLive } from '../services/pokemonTcgApi';
+import { searchPokemonTcgLive, POKEMON_CARD_BACK } from '../services/pokemonTcgApi';
 import { Search, Sparkles, Layers, Eye, Coins, Flame } from 'lucide-react';
 import { sound } from '../utils/audio';
 
@@ -159,6 +159,9 @@ export const TcgExplorer: React.FC<TcgExplorerProps> = ({
                     <img
                       src={card.images.small}
                       alt={card.name}
+                      onError={(e) => {
+                        e.currentTarget.src = POKEMON_CARD_BACK;
+                      }}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 card-img-crisp"
                       referrerPolicy="no-referrer"
                     />

@@ -482,7 +482,13 @@ export async function adminUpdateUserEmail(
 export interface EmailAutomationStatus {
   success: boolean;
   provider?: { configured: boolean; provider: string; fromAddress: string };
-  domainStatus?: { domain: string; status: string; dkimExpected?: string } | null;
+  domainStatus?: {
+    domain: string;
+    status: string;
+    dkimExpected?: string;
+    dkimLiveDns?: string;
+    records?: { record: string; name: string; type: string; value: string; status: string }[];
+  } | null;
   schedule?: {
     cron: string;
     newsletters: string;

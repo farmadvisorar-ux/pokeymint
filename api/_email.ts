@@ -79,6 +79,8 @@ export interface OutboundEmail {
   subject: string;
   html: string;
   text: string;
+  /** Optional Reply-To override (defaults to support@pokeymint.com). */
+  replyTo?: string;
   /** Extra headers, e.g. List-Unsubscribe for marketing mail. */
   headers?: Record<string, string>;
   /** Resend tags for analytics (letters, numbers, _ and - only). */
@@ -112,7 +114,7 @@ export async function sendTransactionalEmail(params: OutboundEmail): Promise<Ema
             body: JSON.stringify({
               from: fromAddr,
               to: [params.to],
-              reply_to: 'support@pokeymint.com',
+              reply_to: params.replyTo || 'support@pokeymint.com',
               subject: params.subject,
               html: params.html,
               text: params.text,

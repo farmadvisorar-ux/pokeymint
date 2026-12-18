@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, Mail, Send, CheckCircle2, ShieldCheck, MessageSquare, ExternalLink } from 'lucide-react';
 import { UserProfile } from '../types/pokemon';
-import { SUPPORT_EMAIL, sendSupportInquiry } from '../services/emailService';
+import { SUPPORT_EMAIL, submitSupportInquiryToCloud } from '../services/emailService';
 import { sound } from '../utils/audio';
 
 interface SupportEmailModalProps {
@@ -21,11 +21,13 @@ export const SupportEmailModal: React.FC<SupportEmailModalProps> = ({
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [ticketId, setTicketId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -43,15 +45,24 @@ export const SupportEmailModal: React.FC<SupportEmailModalProps> = ({
       return;
     }
 
+    setIsSending(true);
     sound.playCardSlide();
-    sendSupportInquiry({
+    const res = await submitSupportInquiryToCloud({
       senderEmail: emailTrimmed,
-      senderName: senderName.trim() || 'Trainer',
+      senderName: senderName.trim() || currentUser?.username || 'Trainer',
       category,
       subject: subject.trim(),
       message: message.trim(),
+      userId: currentUser?.id,
     });
+    setIsSending(false);
 
+    if (!res.success) {
+      setError(res.error || 'Could not dispatch message. Please retry.');
+      return;
+    }
+
+    setTicketId(res.ticketId || null);
     setIsSubmitted(true);
   };
 
@@ -110,7 +121,8 @@ export const SupportEmailModal: React.FC<SupportEmailModalProps> = ({
               Your inquiry has been logged in our system and forwarded directly to the PokéMint management desk. Our team typically responds within 12 to 24 hours.
             </p>
             <div className="p-3 bg-[#141622] rounded-xl border border-white/10 text-xs font-mono text-slate-400">
-              Receipt: <strong className="text-[#CCFF00]">support@pokeymint.com</strong>
+              Ticket ID: <strong className="text-[#14F195]">{ticketId || 'LOGGED'}</strong> · Desk:{' '}
+              <strong className="text-[#CCFF00]">support@pokeymint.com</strong>
             </div>
             <button
               onClick={handleReset}
@@ -219,10 +231,11 @@ export const SupportEmailModal: React.FC<SupportEmailModalProps> = ({
               </button>
               <button
                 type="submit"
-                className="lastpack-btn-lime px-6 py-2.5 rounded-xl text-xs font-black uppercase text-black flex items-center gap-1.5 shadow-md active:scale-95 cursor-pointer"
+                disabled={isSending}
+                className="lastpack-btn-lime px-6 py-2.5 rounded-xl text-xs font-black uppercase text-black flex items-center gap-1.5 shadow-md active:scale-95 cursor-pointer disabled:opacity-50"
               >
                 <Send className="w-3.5 h-3.5" />
-                <span>Send to {SUPPORT_EMAIL}</span>
+                <span>{isSending ? 'Dispatching...' : `Send to ${SUPPORT_EMAIL}`}</span>
               </button>
             </div>
           </form>
