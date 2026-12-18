@@ -7,6 +7,7 @@ import {
   getUserById,
   verifyEmailPrefsToken,
 } from './_db.js';
+import { getCanonicalSiteUrl } from './_email.js';
 import { escapeHtml } from './_emailTemplates.js';
 
 function renderPrefsPage(opts: {
@@ -69,7 +70,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).end();
   }
 
-  const siteUrl = (process.env.PUBLIC_SITE_URL || 'https://pokeymint.com').replace(/\/$/, '');
+  const siteUrl = getCanonicalSiteUrl();
   const uid = String(req.query?.uid || req.body?.uid || '').trim();
   const token = String(req.query?.token || req.body?.token || '').trim();
   const rawAction = String(req.query?.action || req.body?.action || 'unsubscribe')

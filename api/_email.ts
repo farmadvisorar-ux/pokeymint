@@ -18,6 +18,44 @@ export interface EmailSendResult {
   error?: string;
 }
 
+/**
+ * Returns the canonical non-redirecting public site URL so RFC 8058 One-Click
+ * POST unsubscribe webhooks, password-reset links, and email image assets hit
+ * HTTP 200 directly without an apex->www HTTP 308 redirect hop.
+ */
+export function getCanonicalSiteUrl(overrideUrl?: string): string {
+  const raw = String(overrideUrl || process.env.PUBLIC_SITE_URL || 'https://www.pokeymint.com')
+    .trim()
+    .replace(/\/$/, '');
+  if (raw === 'https://pokeymint.com' || raw === 'http://pokeymint.com') {
+    return 'https://www.pokeymint.com';
+  }
+  return raw || 'https://www.pokeymint.com';
+}
+
+const RESEND_FALLBACK_FROM = 'PokéMint <onboarding@resend.dev>';
+let resendDomainFallbackUntilMs = 0;
+
+async function fetchWithResend429Retry(
+  doFetch: () => Promise<Response>,
+  maxRetries = 3
+): Promise<Response> {
+  let attempt = 0;
+  while (true) {
+    const res = await doFetch();
+    if (res.status !== 429 || attempt >= maxRetries) {
+      return res;
+    }
+    attempt++;
+    const retryAfterSec = Number(res.headers.get('retry-after'));
+    const waitMs =
+      Number.isFinite(retryAfterSec) && retryAfterSec > 0
+        ? Math.min(retryAfterSec * 1000, 3000)
+        : 650 * attempt;
+    await new Promise((r) => setTimeout(r, waitMs));
+  }
+}
+
 export function getEmailProviderStatus(): {
   configured: boolean;
   provider: 'resend' | 'brevo' | 'sendgrid' | 'none';
@@ -64,34 +102,39 @@ export async function sendTransactionalEmail(params: OutboundEmail): Promise<Ema
     try {
       const entityRefId = crypto.randomUUID();
       const attemptSend = async (fromAddr: string) =>
-        fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            from: fromAddr,
-            to: [params.to],
-            reply_to: 'support@pokeymint.com',
-            subject: params.subject,
-            html: params.html,
-            text: params.text,
+        fetchWithResend429Retry(() =>
+          fetch('https://api.resend.com/emails', {
+            method: 'POST',
             headers: {
-              'X-Entity-Ref-ID': entityRefId,
-              ...(params.headers || {}),
+              Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+              'Content-Type': 'application/json',
             },
-            ...(params.tags ? { tags: params.tags } : {}),
-          }),
-        });
+            body: JSON.stringify({
+              from: fromAddr,
+              to: [params.to],
+              reply_to: 'support@pokeymint.com',
+              subject: params.subject,
+              html: params.html,
+              text: params.text,
+              headers: {
+                'X-Entity-Ref-ID': entityRefId,
+                ...(params.headers || {}),
+              },
+              ...(params.tags ? { tags: params.tags } : {}),
+            }),
+          })
+        );
 
-      let res = await attemptSend(status.fromAddress);
+      const useCachedFallback =
+        !process.env.EMAIL_FROM && Date.now() < resendDomainFallbackUntilMs;
+      let res = await attemptSend(useCachedFallback ? RESEND_FALLBACK_FROM : status.fromAddress);
 
-      // If custom domain isn't verified in Resend yet, gracefully retry with Resend's default verified sender
-      if (!res.ok && !process.env.EMAIL_FROM) {
+      // If custom domain isn't verified in Resend yet, cache fallback briefly & retry with Resend's onboarding sender
+      if (!res.ok && !useCachedFallback && !process.env.EMAIL_FROM) {
         const errText = await res.text().catch(() => '');
         if (errText.toLowerCase().includes('domain') || res.status === 403) {
-          res = await attemptSend('PokéMint <onboarding@resend.dev>');
+          resendDomainFallbackUntilMs = Date.now() + 2 * 60 * 1000;
+          res = await attemptSend(RESEND_FALLBACK_FROM);
         } else {
           return {
             delivered: false,
@@ -222,34 +265,39 @@ export async function sendBulkEmails(
       const chunk = messages.slice(i, i + 100);
       try {
         const postBatch = (fromAddr: string) =>
-          fetch('https://api.resend.com/emails/batch', {
-            method: 'POST',
-            headers: {
-              Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(
-              chunk.map((m) => ({
-                from: fromAddr,
-                to: [m.to],
-                reply_to: 'support@pokeymint.com',
-                subject: m.subject,
-                html: m.html,
-                text: m.text,
-                headers: {
-                  'X-Entity-Ref-ID': crypto.randomUUID(),
-                  ...(m.headers || {}),
-                },
-                ...(m.tags ? { tags: m.tags } : {}),
-              }))
-            ),
-          });
+          fetchWithResend429Retry(() =>
+            fetch('https://api.resend.com/emails/batch', {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify(
+                chunk.map((m) => ({
+                  from: fromAddr,
+                  to: [m.to],
+                  reply_to: 'support@pokeymint.com',
+                  subject: m.subject,
+                  html: m.html,
+                  text: m.text,
+                  headers: {
+                    'X-Entity-Ref-ID': crypto.randomUUID(),
+                    ...(m.headers || {}),
+                  },
+                  ...(m.tags ? { tags: m.tags } : {}),
+                }))
+              ),
+            })
+          );
 
-        let res = await postBatch(status.fromAddress);
-        if (!res.ok && !process.env.EMAIL_FROM) {
+        const useCachedFallback =
+          !process.env.EMAIL_FROM && Date.now() < resendDomainFallbackUntilMs;
+        let res = await postBatch(useCachedFallback ? RESEND_FALLBACK_FROM : status.fromAddress);
+        if (!res.ok && !useCachedFallback && !process.env.EMAIL_FROM) {
           const errText = await res.text().catch(() => '');
           if (errText.toLowerCase().includes('domain') || res.status === 403) {
-            res = await postBatch('PokéMint <onboarding@resend.dev>');
+            resendDomainFallbackUntilMs = Date.now() + 2 * 60 * 1000;
+            res = await postBatch(RESEND_FALLBACK_FROM);
           } else {
             out.failed += chunk.length;
             out.errors.push(`Resend batch HTTP ${res.status}: ${errText}`);
@@ -293,10 +341,7 @@ export async function sendPasswordResetEmail(params: {
   token: string;
   originUrl?: string;
 }): Promise<EmailSendResult> {
-  const baseUrl = (params.originUrl || process.env.PUBLIC_SITE_URL || 'https://pokeymint.com').replace(
-    /\/$/,
-    ''
-  );
+  const baseUrl = getCanonicalSiteUrl(params.originUrl);
   const resetLink = `${baseUrl}/?reset_token=${encodeURIComponent(
     params.token
   )}&email=${encodeURIComponent(params.to)}`;

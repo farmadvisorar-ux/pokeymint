@@ -15,6 +15,7 @@ import {
   appendLedgerEntry,
 } from './_db.js';
 import {
+  getCanonicalSiteUrl,
   sendPasswordResetEmail,
   sendAccountSecurityEmail,
   getEmailProviderStatus,
@@ -100,8 +101,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const originHeader = String(req.headers?.origin || '').trim();
       const originUrl =
         originHeader.startsWith('https://') || originHeader.startsWith('http://')
-          ? originHeader
-          : 'https://pokeymint.com';
+          ? getCanonicalSiteUrl(originHeader)
+          : getCanonicalSiteUrl();
 
       const mailRes = await sendPasswordResetEmail({
         to: cleanEmail,

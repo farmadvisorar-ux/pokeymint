@@ -13,6 +13,7 @@ import {
   EmailEngagementState,
 } from './_db.js';
 import {
+  getCanonicalSiteUrl,
   getEmailProviderStatus,
   sendTransactionalEmail,
   sendBulkEmails,
@@ -244,7 +245,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
-  const siteUrl = (process.env.PUBLIC_SITE_URL || 'https://pokeymint.com').replace(/\/$/, '');
+  const siteUrl = getCanonicalSiteUrl();
   const nowDate = new Date();
   const nowMs = nowDate.getTime();
   const todayIso = nowDate.toISOString().slice(0, 10);

@@ -14,7 +14,7 @@ import {
   getEmailState,
   saveEmailState,
 } from './_db.js';
-import { sendTransactionalEmail } from './_email.js';
+import { getCanonicalSiteUrl, sendTransactionalEmail } from './_email.js';
 import { welcomeEmail } from './_emailTemplates.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -101,7 +101,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Send branded Welcome Email (awaited so Vercel doesn't kill the lambda early, never blocks signup)
     let welcomeEmailSent = false;
     try {
-      const siteUrl = (process.env.PUBLIC_SITE_URL || 'https://pokeymint.com').replace(/\/$/, '');
+      const siteUrl = getCanonicalSiteUrl();
       const content = welcomeEmail(
         {
           username: profile.username,

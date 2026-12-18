@@ -18,7 +18,7 @@ import {
   fetchLiveSolPriceUsd,
   verifySolanaDepositOnChain,
 } from './_solana.js';
-import { sendTransactionalEmail } from './_email.js';
+import { getCanonicalSiteUrl, sendTransactionalEmail } from './_email.js';
 import { depositReceiptEmail } from './_emailTemplates.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -180,7 +180,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // 9. Send verified SOL deposit receipt email (awaited safely so never dropped by serverless exit)
     let receiptEmailSent = false;
     try {
-      const siteUrl = (process.env.PUBLIC_SITE_URL || 'https://pokeymint.com').replace(/\/$/, '');
+      const siteUrl = getCanonicalSiteUrl();
       const content = depositReceiptEmail(
         {
           username: user.profile.username,
